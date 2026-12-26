@@ -1,0 +1,108 @@
+# jd make lofi 12
+title Late Vending Machine
+tempo 73
+loudness -16
+swing 59
+tape 0.35
+vinyl 0.40
+space 1.7
+
+inst  keys:            rhodes gain=-12.2
+inst  bells:           vibes pan=0.18 gain=-5.8
+inst  lead:            flute pan=-0.12 gain=-9.0
+inst  pad:             pad center=62 cut=817 bare=1 gain=-21.7
+inst  strings:         strings cut=1500 env=0 a=0.4 d=1 r=0.9 vib=9 det=9 gain=-19.5
+inst  bass:            round gain=-8.9
+inst  kick:            thud gain=-3.4
+inst  snare:           dust gain=6.4
+inst  hat:             tick cut=5000 late=4 loose=2 gain=0.5
+inst  shaker:          shaker cut=4500 gain=-4.9
+inst  rim:             rim pan=0.25 gain=-6.4
+inst  radio:           rhodes hp=420 cut=1500 gain=-11.1
+inst  far:             dust rev=0.7 gain=-2.5
+
+[1-break 4]
+chords: Dbm9 | Amaj9 | Am9 | Ebm7b5:8 Ab7b9:8
+radio: [E3 B3 Eb4 Ab4]:6 [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [G3 C4 E4 B4]:6 [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:6? | [F#3 C#4]:2 [Eb4 A4]:4 -:2 [C4 Eb4 F#4]:8
+bells: C#5:4? Ab4:3? B4:2? Eb5:1? -:6 | - | B4:4? A4:3? B4:2? A4:1? -:6 | -
+
+[2-tune 4]
+chords: Dbm9 | Amaj9 | Am9 | Ebm7b5:8 Ab7b9:8
+keys: [E3 B3 Eb4 Ab4]:6 [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [G3 C4 E4 B4]:6 [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:6? | [F#3 C#4]:2 [Eb4 A4]:4 -:2 [C4 Eb4 F#4]:8
+pad: [E3 B3 Eb4 Ab4]:16 | [B3 C#4 E4 Ab4]:16 | [G3 C4 E4 B4]:16 | [F#3 C#4 Eb4 A4]:8 [C4 Eb4 F#4]:8
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 G2:1? | A2:6 -:2 E2:4 A2:4 | Eb2:5 -:1 F#2:2? Ab2:5 -:1 B1:2?
+kick: x.......x..x.... | % | % | x......xx......o
+snare: ....x.......x... | ....x..o....x... | ....x.......x... | ....x....o..x..o
+lead: C#5:4! Ab4:3 B4:2? Eb5:1? -:6 | C#5:4! Ab4:4 B4:2~ C#5:2? -:4 | B4:4! A4:3~ B4:2? A4:1? -:6 | B4:4! A4:4~ B4:2 Eb5:2? -:4
+bells: - | -:12 E5:2? Ab5:2? | - | -:12 C5:2? Eb5:2?
+
+[3-tune 4]
+chords: Dbm9 | Amaj9 | Emaj9 | Abm7
+keys: [B3 Eb4 Ab4]:6 [B3 Eb4 Ab4]:2? [B3 Eb4 Ab4]:2? [B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [B3 Eb4 F#4 Ab4]:6 [B3 Eb4 F#4 Ab4]:2? [B3 Eb4 F#4 Ab4]:2? [B3 Eb4 F#4 Ab4]:6? | [B3 Eb4]:2 [F#4 Ab4]:4 -:2 -:2 [B3 Eb4 F#4 Ab4]:6
+pad: [B3 Eb4 Ab4]:16 | [B3 C#4 E4 Ab4]:16 | [B3 Eb4 F#4 Ab4]:16 | %
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 F#2:1? | E2:6 -:2 B2:4 E2:4 | Ab2:6 -:2 Eb2:4 B1:4?
+kick: x.......x..x.... | % | % | x......xx.......
+snare: ....x.......x... | ....x..o....x... | ....x.......x... | ....x....o..x..o
+hat: o.x.o.x.o.x.o.x. | o.x.o.xoo.xoo.xo | o.x.o.x.o.x.o.x. | o.x.o.xo........
+shaker: o.o.o.o.o.o.o.o. | % | % | %
+lead: Eb5:4! Ab4:3 B4:2? Eb5:1? -:6 | Eb5:4! B4:4~ C#5:2~ Eb5:2? -:4 | F#5:3! Ab5:3 B5:2? Ab5:2 -:6 | F#5:3! B5:6! -:7
+bells: - | -:12 C#5:2? B4:2? | - | -:10 F#5:3? Eb5:3?
+far: - | % | % | ............x...
+
+[4-groove 4]
+chords: Dbm9 | Amaj9 | Am9 | Ebm7b5:8 Ab7b9:8
+keys: [E3 B3 Eb4 Ab4]:6 [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [G3 C4 E4 B4]:6 [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:6? | [F#3 C#4]:2 [Eb4 A4]:4 -:2 [C4 Eb4 F#4]:8
+pad: [E3 B3 Eb4 Ab4]:16 | [B3 C#4 E4 Ab4]:16 | [G3 C4 E4 B4]:16 | [F#3 C#4 Eb4 A4]:8 [C4 Eb4 F#4]:8
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 G2:1? | A2:6 -:2 E2:4 A2:4 | Eb2:5 -:1 F#2:2? Ab2:5 -:1 B1:2?
+kick: x.......x..x.... | % | % | x......xx......o
+snare: ....x.......x... | ....x..o....x... | ....x.......x... | ....x....o..x..o
+hat: o.x.o.x.o.x.o.x. | o.x.o.xoo.xoo.xo | o.x.o.x.o.x.o.x. | o.x.o.xoo.xoo.xo
+rim: - | ...........o..o. | - | ...........o..o.
+bells: C#5:4? Ab4:3? B4:2? Eb5:1? -:6 | - | B4:4? A4:3? B4:2? A4:1? -:6 | -
+
+[5-groove 4]
+chords: Dbm9 | Amaj9 | Emaj9 | Abm7
+keys: [B3 Eb4 Ab4]:6 [B3 Eb4 Ab4]:2? [B3 Eb4 Ab4]:2? [B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [B3 Eb4 F#4 Ab4]:6 [B3 Eb4 F#4 Ab4]:2? [B3 Eb4 F#4 Ab4]:2? [B3 Eb4 F#4 Ab4]:6? | [B3 Eb4]:2 [F#4 Ab4]:4 -:2 -:2 [B3 Eb4 F#4 Ab4]:6
+pad: [B3 Eb4 Ab4]:16 | [B3 C#4 E4 Ab4]:16 | [B3 Eb4 F#4 Ab4]:16 | %
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 F#2:1? | E2:6 -:2 B2:4 E2:4 | Ab2:6 -:2 Eb2:4 B1:4?
+kick: x.......x..x.... | % | % | x......xx.......
+snare: ....x.......x... | ....x..o....x... | ....x.......x... | ....x....o..x..o
+hat: o.x.o.x.o.x.o.x. | o.x.o.xoo.xoo.xo | o.x.o.x.o.x.o.x. | o.x.o.xo........
+rim: - | ...........o..o. | - | ..........o.o.o.
+bells: Eb5:4? Ab4:3? B4:2? Eb5:1? -:6 | - | F#5:3? Ab5:3? B5:2? Ab5:2? -:6 | -
+
+[6-again 4]
+chords: Dbm9 | Amaj9 | Am9 | Ebm7b5:8 Ab7b9:8
+keys: [E3 B3 Eb4 Ab4]:6 [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [G3 C4 E4 B4]:6 [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:6? | [F#3 C#4]:2 [Eb4 A4]:4 -:2 [C4 Eb4 F#4]:8
+pad: [E3 B3 Eb4 Ab4]:16 | [B3 C#4 E4 Ab4]:16 | [G3 C4 E4 B4]:16 | [F#3 C#4 Eb4 A4]:8 [C4 Eb4 F#4]:8
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 G2:1? | A2:6 -:2 E2:4 A2:4 | Eb2:5 -:1 F#2:2? Ab2:5 -:1 B1:2?
+kick: x.......x..x.... | % | % | x......xx......o
+snare: ....x.......x... | ....x..o....x... | ....x.......x... | ....x....o..x..o
+hat: o.x.o.xoo.x.o.xo | o.x.o.xoo.xoo.xo | o.x.o.xoo.x.o.xo | o.x.o.xoo.xoo.xo
+shaker: o.o.o.o.o.o.o.o. | % | % | %
+lead: C#5:2! B4:2? Ab4:3 B4:2? Eb5:1? -:6 | C#5:4! Ab4:2 C#5:2? B4:2~ C#5:2? -:4 | B4:4! A4:3~ B4:2? B4:1? -:6 | B4:2! C#5:2? A4:4~ B4:2 B4:2? -:4
+bells: - | -:12 E5:2? C#5:2? | - | -:12 F#5:2? Eb5:2?
+rim: - | ...........o..o. | - | ...........o..o.
+
+[7-again 4]
+chords: Dbm9 | Amaj9 | Emaj9 | Abm7
+keys: [B3 Eb4 Ab4]:6 [B3 Eb4 Ab4]:2? [B3 Eb4 Ab4]:2? [B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [B3 Eb4 F#4 Ab4]:6 [B3 Eb4 F#4 Ab4]:2? [B3 Eb4 F#4 Ab4]:2? [B3 Eb4 F#4 Ab4]:6? | [B3 Eb4]:2 [F#4 Ab4]:4 -:2 -:2 [B3 Eb4 F#4 Ab4]:6
+pad: [B3 Eb4 Ab4]:16 | [B3 C#4 E4 Ab4]:16 | [B3 Eb4 F#4 Ab4]:16 | %
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 F#2:1? | E2:6 -:2 B2:4 E2:4 | Ab2:6 -:2 Eb2:4 B1:4?
+kick: x.......x..x.... | % | % | x......xx.......
+snare: ....x.......x... | ....x..o....x... | ....x.......x... | ....x....o..x..o
+hat: o.x.o.xoo.x.o.xo | o.x.o.xoo.xoo.xo | o.x.o.xoo.x.o.xo | o.x.o.xo........
+shaker: o.o.o.o.o.o.o.o. | % | % | %
+lead: Eb5:4! Ab4:3 B4:2? Eb5:1? -:6 | E5:4! C#5:4~ Eb5:2~ E5:2? -:4 | F#5:3! Ab5:3 B5:2? Ab5:2 -:6 | F#5:3! B5:6! -:7
+bells: - | -:14 Ab5:2? | - | -:10 B4:3? Eb5:3?
+rim: - | ...........o..o. | - | ..........o.o.o.
+strings: [Ab4 C#5]:16 | [Ab4 B4]:16 | % | %
+mix.lp: 17000 13250 | 10328 8050 | 6274 4890 | 3812 2971
+
+[8-outro 4]
+chords: Dbm9 | Amaj9 | Am9 | Emaj9
+keys: [E3 B3 Eb4 Ab4]:6 [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:2? [E3 B3 Eb4 Ab4]:6? | [B3 C#4]:2 [E4 Ab4]:4 -:2 -:2 [B3 C#4 E4 Ab4]:6 | [G3 C4 E4 B4]:6 [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:2? [G3 C4 E4 B4]:6? | [Ab3 B3 Eb4 F#4]:16?
+bass: C#2:6 -:2 Ab2:4 C#2:4 | A2:7 -:1 A2:6 -:1 G2:1? | A2:6 -:2 E2:4 A2:4 | E2:16?
+mix.lp: 2316 1805 | 1407 1096 | 855 666 | 519 405
+
+play 1-break 2-tune 3-tune 4-groove 5-groove 6-again 7-again 8-outro

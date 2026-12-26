@@ -1,0 +1,238 @@
+# jd make trap 13
+title Twisted Traffic Light
+tempo 130
+loudness -8.5
+swing 51
+space 1.4
+plate 2.1
+pump 0
+dip 1.2
+drums 0.35
+clip 2
+multi 0.4
+mono 140
+wide 0.5
+tone -1.0 1.1 -2.3 2.7 -0.5
+
+inst  lead:            ember del=0.35 plt=0.4 front=1 pres=-3 drive=0.15 cho=0.2 duck=0 gain=-11.7
+layer shade of lead:   lantern oct=1 cut=3000 duck=0 gain=-17.0
+inst  flip:            chops oct=-1 plt=0.45 del=0.35 cut=4000 front=1 pres=-2 duck=0 gain=-4.3
+inst  top:             glass rev=0 plt=0.6 cut=4500 pres=-3 gain=-15.3
+inst  reply:           glass rev=0 plt=0.5 del=0.4 gain=-19.7
+inst  bed:             gem cut=500 plt=0.4 del=0.3 give=0.6 duck=0 gain=-11.8
+inst  dark:            choir cut=1700 plt=0.7 give=0.7 mud=-3 duck=0 gain=-17.7
+layer warm of dark:    aurora a=0.25 r=0.8 cut=1300 env=0 plt=0.6 mud=-3 duck=0 gain=-19.7
+inst  bell:            lantern d=0.7 cut=3000 plt=0.55 del=0.4 give=0.6 mud=-3 duck=0 gain=-12.5
+inst  low:             b808 duck=0.55 drive=0.75 gain=-1.4
+inst  kick:            bang live=0.3 hp=38 pres=3 gain=-5.7
+inst  snare:           snap live=0.5 tune=1 plt=0.1 pres=2 gain=-9.8
+layer clap of snare:   clap live=0.6 rev=0 plt=0.16 cho=0.4 gain=-2.6
+inst  hat:             metal live=1 pan=0.15 gain=-5.9
+inst  rolls:           metal live=0.5 tune=-4 pan=-0.35 gain=-8.0
+inst  ohat:            metalo pan=0.25 gain=-8.7
+inst  click:           rim live=0.6 late=0 pan=0.4 plt=0.25 gain=4.3
+inst  skin:            conga live=1 tune=-2 pan=-0.3 plt=0.2 gain=-1.3
+inst  tom:             tom live=0.7 plt=0.2 gain=-13.9
+inst  hey:             chops oct=-1 plt=0.4 duck=0 gain=-2.8
+inst  crash:           crash rev=0 plt=0.3 cho=0.4 gain=-19.1
+inst  back:            swell gain=-11.5
+inst  fall:            boom gain=-16.5
+lfo   low: drive 0.4 0.85 sine 128
+lfo   bed: cut 700 3200 tri 256
+arp   bed: updown 2 2 xx.xx.x.
+arp   bell: up 2 1 xx.x
+lfo   bell: cut 1500 4200 tri 256
+
+[1-in_slow 4]
+chords: Dm | % | Ebmaj7 | Eb
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+click: ......o........o | % | % | %
+dark+warm.lp: 301 346 | 402 472 | 560 673 | 817 1002
+dark+warm.lpq: 0.43! | - | - | -
+
+[2-in_slow 4]
+chords: Dm | % | Ebmaj7 | Eb
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+lead: F5:4! A4:2 A4:4 A4:4 -:2 | -:2 F5:2? D5:4 F5:4 -:4 | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2? A5:2 A5:2? Bb5:4
+click: ......o........o | % | % | %
+skin: ..o.........o..o | % | % | %
+back: - | % | % | x...............
+dark+warm.lp: 1244 1561 | 1981 2542 | 3299 4327 | 5740 7700
+dark+warm.lpq: 0.43! | - | - | -
+bell.lp: 430 554 | 743 1037 | 1504 2269 | 3560 5808
+bell.lpq: 0.12! | - | - | -
+lead+shade.plt: 0.40 0.46 | 0.51 0.57 | 0.62 0.68 | 0.74 0.79
+
+[3-drop 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4! A4:2 A4:4 A4:4 -:2 | -:2 F5:2? D5:4 F5:4 -:4 | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2? A5:2 A5:2? Bb5:4
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:6 Eb2:2 -:2 Eb2:6
+kick: X..x......x..... | % | % | X.....x...x.....
+snare: ........X....... | % | % | %
+hat: X.oox.o.x.oox.oo | X.o.xoo.X.o.xoxo | X.oox.o.x.oox.oo | XooxooXoXooxooXo
+click: ......o........o | % | % | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+
+[4-drop 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4! A4:2 A4:4 A4:4 -:2 | -:2 F5:2? D5:4 F5:4 -:4 | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2? A5:2 A5:2? Bb5:4
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:7 -:3 Eb2:2 Eb2:2~ Eb3:2
+kick: X..x......x..... | % | % | X.........x.x...
+snare: ........X....... | % | % | %
+hat: X.oox.o.x.oox.oo | X.o.xoo.X.o.xoxo | XooxooXoXooxooXo | X.oox.o.........
+rolls: - | ............2244 | ......3......... | ..........2.44..
+ohat: - | ......x......... | - | %
+click: ......o........o | % | % | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+tom: - | % | % | ............xxox
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+
+[5-verse 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4? A4:2? A4:4? A4:4? -:2 | -:2 F5:2? D5:4? F5:4? -:4 | - | %
+reply: - | % | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2 A5:2 A5:2 Bb5:4
+bed: [D4 F4 A4]:16 | % | [Eb4 G4 Bb4 D5]:16 | [Eb4 G4 Bb4]:16
+low: D2:7 -:3 D2:6 | % | Eb2:7 -:3 Eb2:6 | %
+kick: X.........x..... | % | % | %
+snare: ........X....... | % | % | %
+hat: X.oox.o.x.oox.oo | % | % | %
+click: ......o........o | % | % | %
+
+[6-verse 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4? A4:2? A4:4? A4:4? -:2 | -:2 F5:2? D5:4? F5:4? -:4 | - | %
+reply: - | % | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2 A5:2 A5:2 Bb5:4
+bed: [D4 F4 A4]:16 | % | [Eb4 G4 Bb4 D5]:16 | [Eb4 G4 Bb4]:16
+low: D2:7 -:3 D2:6 | % | Eb2:7 -:3 Eb2:6 | %
+kick: X.........x..... | % | % | %
+snare: ........X....... | % | % | %
+hat: X.oox.o.x.oox.oo | % | % | X.oox.o.........
+click: ......o........o | % | % | %
+skin: ..o.........o..o | % | % | %
+back: - | % | % | x...............
+
+[7-drop_turn 4]
+chords: Dm | % | Ebmaj7 | Eb
+flip: D5:3! F5:4 -:1 D5:2 F5:4 -:2 | A5:3! F5:3 D5:4 -:6 | D5:3! F5:4 -:1 D5:2 F5:4 -:2 | A5:4! F5:4 D5:3 Bb4:3 Bb4:2?
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:7 -:3 Eb2:2 Eb2:2~ Eb3:2
+kick: X..x......x..... | % | % | X.........x.x...
+snare: ........X....... | % | % | %
+hat: X.oox.o.x.oox.oo | % | % | %
+skin: ..o.........o..o | % | % | %
+tom: - | % | % | ............xxox
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+
+[8-drop_turn 4]
+chords: Dm | % | Ebmaj7 | Eb
+flip: D5:3! F5:4 -:1 D5:2 F5:4 -:2 | A5:3! F5:3 D5:4 -:6 | D5:3! F5:4 -:1 D5:2 F5:4 -:2 | A5:4! F5:4 D5:3 Bb4:3 Bb4:2?
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:6 Eb2:2 -:2 Eb2:4~ Eb3:2
+kick: X..x......x..... | % | % | X.....x...x.....
+snare: ........X....... | % | % | %
+hat: X.oox.o.x.oox.oo | % | % | X.oox.o.........
+rolls: - | ............2244 | ......3......... | ..........2.44..
+skin: ..o.........o..o | % | % | %
+tom: - | % | % | ............xxox
+flip.plt: 0.45! | - | - | 0.45! 0.45! 0.45! 0.9!
+
+[9-break 4]
+chords: Dm | % | Ebmaj7 | Eb
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+hat: X.oox.o.x.oox.oo | % | % | -
+rolls: - | % | % | ..........2.44..
+back: - | % | % | x...............
+fall: X............... | - | % | %
+bell+dark+warm+hey+hat+rolls.vol: 0! | - | - | 0! 0! -60! -60!
+hey.lp: 299 397 | 551 800 | 1213 1921 | 3179 5497
+hey.lpq: 0.15! | - | - | -
+dark+warm.plt: 0.70 0.72 | 0.74 0.76 | 0.77 0.79 | 0.81 0.83
+
+[10-peak 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4! A4:2 A4:4 A4:4 -:2 | -:2 F5:2? D5:4 F5:4 -:4 | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2? A5:2 A5:2? Bb5:4
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:7 -:3 Eb2:2 Eb2:2~ Eb3:2
+kick: X..x......x..... | % | % | X.........x.x...
+snare: ........X....... | % | % | %
+hat: XooxooXoXooxooXo | X.o.xoo.X.o.xoxo | XooxooXoXooxooXo | X.oox.o.x.oox.oo
+rolls: - | ............2244 | ......3......... | ..........2.44..
+click: ......o........o | % | % | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+tom: - | % | % | ............xxox
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+skin: ..o.........o..o | % | % | %
+top: F6:4? A5:2? A5:4? A5:4? -:2 | -:2 F6:2? D6:4? F6:4? -:4 | F6:4? Bb5:2? Bb5:4? Bb5:4? -:2 | F6:3? D6:3? F6:2? A6:2? A6:2? Bb6:4?
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+
+[11-peak 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4! A4:2 A4:4 A4:4 -:2 | -:2 F5:2? D5:4 F5:4 -:4 | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2? A5:2 A5:2? Bb5:4
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:6 Eb2:2 -:2 Eb2:4~ Eb3:2
+kick: X..x......x..... | % | % | X.....x...x.....
+snare: ........X....... | % | % | %
+hat: XooxooXoXooxooXo | X.o.xoo.X.o.xoxo | XooxooXoXooxooXo | X.o.xoo.........
+rolls: - | ............2244 | ......3......... | ..........2.44..
+ohat: - | ......x......... | - | %
+click: ......o........o | % | % | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+tom: - | % | % | ............xxox
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+reply: - | F6:3! A6:3 A6:4 -:6 | - | %
+skin: ..o.........o..o | % | % | %
+top: F6:4? A5:2? A5:4? A5:4? -:2 | -:2 F6:2? D6:4? F6:4? -:4 | F6:4? Bb5:2? Bb5:4? Bb5:4? -:2 | F6:3? D6:3? F6:2? A6:2? A6:2? Bb6:4?
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+
+[12-peak_last 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4! A4:2 A4:4 A4:4 -:2 | -:2 F5:2? D5:4 F5:4 -:4 | F5:4! Bb4:2 Bb4:4 Bb4:4 -:2 | F5:3! D5:3 F5:2? A5:2 A5:2? Bb5:4
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | -
+kick: X..x......x..... | % | % | -
+snare: ........X....... | % | % | %
+hat: XooxooXoXooxooXo | X.o.xoo.X.o.xoxo | XooxooXoXooxooXo | X.oox.o.x.oox.oo
+rolls: - | ............2244 | ......3......... | ..........2.44..
+ohat: - | ......x......... | - | %
+click: ......o........o | % | % | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+tom: - | % | % | ............xxox
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+skin: ..o.........o..o | % | % | %
+top: F6:4? A5:2? A5:4? A5:4? -:2 | -:2 F6:2? D6:4? F6:4? -:4 | F6:4? Bb5:2? Bb5:4? Bb5:4? -:2 | F6:3? D6:3? F6:2? A6:2? A6:2? Bb6:4?
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+lead+shade+flip+low+kick+snare+clap+hat+rolls+ohat+click+hey+tom+dark+warm+skin+top+bell.vol: 0! | - | - | 0! 0! 0! -60!
+
+[13-peak_last 4]
+chords: Dm | % | Ebmaj7 | Eb
+flip: D5:3! F5:4 -:1 D5:2 F5:4 -:2 | A5:3! F5:3 D5:4 -:6 | D5:3! F5:4 -:1 D5:2 F5:4 -:2 | A5:4! F5:4 D5:3 Bb4:3 Bb4:2?
+low: D2:3 D2:4 -:3 D2:6 | % | Eb2:3 Eb2:4 -:3 Eb2:6 | Eb2:6 Eb2:2 -:2 Eb2:4~ Eb3:2
+kick: X..x......x..... | % | % | X.....x...x.....
+snare: ........X....... | % | % | %
+hat: XooxooXoXooxooXo | X.o.xoo.X.o.xoxo | XooxooXoXooxooXo | X.o.xoo.........
+rolls: - | ............2244 | ......3......... | ..........2.44..
+ohat: - | ......x......... | - | %
+click: ......o........o | % | % | %
+hey: - | -:4 D4:2 -:10 | - | -:4 Eb4:2 -:10
+tom: - | % | % | ............xxox
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+skin: ..o.........o..o | % | % | %
+bell: [A3 D4 F4]:16 | % | [Bb3 Eb4 G4]:16 | %
+mix.lp: 17000 13728 | 11087 8953 | 7230 5839 | 4715 3808
+
+[14-out 4]
+chords: Dm | % | Ebmaj7 | Eb
+lead: F5:4? A4:2? A4:4? A4:4? -:2 | -:2 F5:2? D5:4? F5:4? -:4 | F5:4? Bb4:2? Bb4:4? Bb4:4? -:2 | F5:3? D5:3? F5:2? A5:2? A5:2? Bb5:4?
+dark: [F3 A3 D4]:16 | % | [G3 Bb3 Eb4]:16 | %
+low: D2:16 | - | % | %
+kick: X............... | - | % | %
+mix.lp: 3075 2483 | 2005 1619 | 1308 1056 | 853 689
+
+play 1-in_slow 2-in_slow 3-drop 4-drop 5-verse 6-verse 7-drop_turn 8-drop_turn 9-break 10-peak 11-peak 12-peak_last 13-peak_last 14-out
