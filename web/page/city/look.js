@@ -27,11 +27,11 @@ export const U = {
   uKick: { value: new T.Vector4() }, uRise: { value: 1 }, uLife: { value: null }, uSides: { value: 2 }, uCalm: { value: 0.4 }, uCount: { value: [0, 0, 0, 0, 0] }, uGrow: { value: [1, 1, 1, 1, 1] }, uSolo: { value: new T.Vector2(-1, 0) }, uFire: { value: new T.Vector4() }, uTall: { value: 1 }, uSnow: { value: 0 }, uOut: { value: 0 }, uMist: { value: 0 }, uStar: { value: 0 }, uMilky: { value: 0 }, uAurora: { value: 0 }, uMeteor: { value: -99 }, uSun: { value: new T.Vector3(0.05, 0.075, 1) }, uLay: { value: new T.Vector4(0, 0, 1, 0) }, uDark: { value: 1e5 }, uBreath: { value: 0 }, uFrom: { value: new T.Vector2() }, uBrush: NIGHT.uBrush,
 };
 export function paint(name) { const [s, e, f, l, w] = LOOK[name]; s.forEach((c, i) => U.uSky.value[i].copy(raw(c))); U.uEarth.value.copy(raw(e)); f.forEach((c, i) => U.uFace.value[i].copy(raw(c))); l.forEach((c, i) => U.uLight.value[i].copy(raw(c))); w.forEach((c, i) => U.uWarm.value[i].copy(raw(c))); }
-export const G = -262, TURN = 0.36, PX = 18, PZ = 15;             // 땅의 높이, 길의 기울기, 블록의 간격
+export const G = -262, TURN = 0, PX = 18, PZ = 15;             // 땅의 높이, 길의 기울기, 블록의 간격
 export const AIR = /* glsl */`
 precision highp float; precision highp int;
 uniform vec3 uSky[3], uEarth, uFace[3], uLight[5], uWarm[3]; uniform float uTime, uHot, uNight, uBeat, uBass, uRise, uTall, uNote, uNoteOn, uDark, uSnow, uOut, uMist; uniform vec2 uSolo; uniform vec4 uWave[6], uKick, uFire; uniform vec2 uFrom; uniform sampler2D uBrush;
-const float GY = ${G.toFixed(1)}; const mat2 GRID = mat2(${Math.cos(TURN)}, ${Math.sin(TURN)}, ${-Math.sin(TURN)}, ${Math.cos(TURN)});
+const float GY = ${G.toFixed(1)}; const mat2 GRID = mat2(${Math.cos(TURN).toFixed(5)}, ${Math.sin(TURN).toFixed(5)}, ${(-Math.sin(TURN)).toFixed(5)}, ${Math.cos(TURN).toFixed(5)});
 float h1(vec2 p){ p = fract(p * vec2(0.1031, 0.1030) + 0.17); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
 // 길을 따라 잰 거리: 둥근 마름모로 퍼진다.
 float walk(vec2 a, vec2 b){ vec2 d = abs(GRID * (a - b)); return mix(d.x + d.y, length(d), 0.62); }
