@@ -2,6 +2,7 @@
 import * as T from './lib/three.module.js';
 import { Painter, NIGHT } from './ink.js';
 import { brushes } from './hand.js';
+import { Meter, LIFT, PEAK } from './vu.js';
 import { U, G, paint, raw, LOOK } from './look.js';
 import { town } from './town.js';
 import { towers, NAMES } from './towers.js';
@@ -25,7 +26,7 @@ export class City {
     // 다섯 채의 폭과 층 높이. 자리와 방향은 격자가 정한다(lots.js).
     const put = tall ? [[27, 14.7], [28, 16.1], [26, 16.6], [28, 15.5], [27, 16.0]] : [[46, 14.6], [48, 16.2], [43, 16.8], [48, 15.4], [46, 16.1]];
     this.spots = put.map(([w, H], i) => { const b = lots(tall)[i], [x, z] = world(b.x, b.z), look = Math.atan2(-x, -z); return { x, z, w, H, r: w * 0.62, look, turn: facing(look), sign: tall ? w * 1.12 : w * 0.86 }; });
-    this.town = town(this.scene, this.spots, tall); this.life = new Life(this.spots, tall, this.town.blocks); this.town.lay('start', genre, [], 0, true); this.sky = sky(this.scene, tall); this.fired = -1; this.lastFire = -9; this.tw = towers(this.scene, this.spots, still); this.sky.roof = (i) => { const a = this.tw.all[i]; return [a.x, G + a.H * 16 + a.b.top * 0.4, a.z]; }; this.ledge = ledge(this.scene); U.uFrom.value.set(0, 0);
+    this.town = town(this.scene, this.spots, tall); this.life = new Life(this.spots, tall, this.town.blocks); this.town.lay('start', genre, [], 0, true); this.sky = sky(this.scene, tall); this.fired = -1; this.lastFire = -9; this.tw = towers(this.scene, this.spots, still); this.sky.roof = (i) => { const a = this.tw.all[i]; return [a.x, (a.y ?? G + a.H * 16) + a.b.top * 0.4, a.z]; }; this.life.vu = !still; this.meters = Array.from({ length: 5 }, () => []); this.ledge = ledge(this.scene); U.uFrom.value.set(0, 0);
     this.resize();
   }
   resize() { const w = innerWidth, h = innerHeight; this.p.resize(w, h); this.cam.aspect = w / h; this.w = w; this.h = h; this.base = this.tall ? { fov: 70, pitch: -24, y: 0 } : { fov: 62, pitch: -22, y: 0 }; const s = this.tall ? 0.62 : 1; this.ledge.all.scale.setScalar(s * 0.36); this.ledge.cat.all.position.set(this.tall ? 2.35 : 6.4, 0.02, 0.1); this.ledge.cat.all.scale.setScalar(this.tall ? 0.50 : 0.66); }
@@ -78,7 +79,9 @@ export class City {
     lf.update(dt, t, this.tick, { playing: live, dark: this.tw.all.map((a) => !a.on), loud: this.loud ?? null }); this.#heaven(t);
     if (this.note && live && !this.busy && !this.drop && this.open < 0.02 && this.soar < 0.05 && !this.focus) { this.sky.fly(this.note); this.note = null; } this.sky.search(dt, t, this.filter ?? null, this.busy || this.hot > 0.05 || this.near > 0.05 || this.sky.ship.visible, this.still); this.sky.drift(dt, c, !this.busy && !this.focus && this.near < 0.05 && this.soar < 0.3 && this.open < 0.05);
     { const pulse = live && !this.busy && this.drop ? Math.max(0, 1 - ((this.tick / 960 / ((this.spb ?? 0.0005) * 960 < 0.35 ? 2 : 1)) % 1) * 1.5) ** 1.4 : 0; U.uBreath.value = pulse * (this.still ? 0.3 : 1) * (1 - this.hot); }
-    this.tw.update(dt, t, live); this.town.update(dt, t, { open: this.open, wet: this.wet * (this.drop ? 0.3 : this.hush ? 0.35 : 1), solo: lf.dim, air: smooth(this.air), yaw: this.air > 0 ? this.yaw : 0 });
+    // 들썩이기: levels = 릴마다 [크기, …]. 여럿이면 저마다 재어 평균한다
+    { const lv = !this.still && live ? this.levels : null, amp = (this.amp = (this.amp ?? LIFT) + ((this.drop ? PEAK : LIFT) - (this.amp ?? LIFT)) * Math.min(1, dt * 6)); this.tw.all.forEach((a, i) => { const v = lv?.[i] ?? [], M = this.meters[i]; let e = 0; for (let k = 0; k < Math.max(v.length, M.length); k++) e += (M[k] ??= new Meter()).step(dt, v[k] ?? 0); a.vu = M.length && !this.still ? (e / M.length) * amp : 0; }); }
+    this.tw.update(dt, t, live); this.sky.follow(t); this.town.update(dt, t, { open: this.open, wet: this.wet * (this.drop ? 0.3 : this.hush ? 0.35 : 1), solo: lf.dim, air: smooth(this.air), yaw: this.air > 0 ? this.yaw : 0 });
     this.ledge.update(dt, t, this.pull, { playing: live, tick: this.tick, power: this.busy ? 0.2 : 0.8 }, this.still);
     // 창가는 방에 붙어 있다: 카메라가 몸을 내밀면 아래로 빠진다.
     const e = this.ledge.all; e.position.set(0, 0, -3); e.rotation.x = 0; { const an = (b.pitch + (this.sway?.[3] ?? 0) * 0.75 * (1 - clamp(this.lean)) - (b.fov + (this.sway?.[4] ?? 0)) / 2 * (tall ? 0.93 : 1.0)) * D2R; const gone = Math.max(0, L - 0.06) * 5 + Math.max(0, S) * 9 + F * 9 + smooth(this.air) * 14 + (this.away = (this.away ?? 0) + ((this.busy ? 1 : 0) - (this.away ?? 0)) * Math.min(1, dt * (this.busy ? 1.6 : 1.2))) * 3.6; e.position.set(c.position.x * 0.98, c.position.y + Math.sin(an) * 3.6 - gone, c.position.z - Math.cos(an) * 3.6); { const g = (this.pan ?? 0) * 0.93, x = -(c.position.x - (this.slid ?? 0)) * 0.02, z = e.position.z - c.position.z; e.position.x = c.position.x + x * Math.cos(g) + z * Math.sin(g); e.position.z = c.position.z - x * Math.sin(g) + z * Math.cos(g); e.rotation.y = g; } e.visible = gone < 3.2; } 
@@ -87,7 +90,7 @@ export class City {
   /** 손길이 닿았다. 날고 있었으면 창가로 돌아오고 true */
   touch() { this.idle = 0; if (!this.aloft) return this.air > 0.02; this.aloft = false; return true; }
   /** 길을 짠다(7~20ms). 멈칫하지 않게 이륙하기 전 조용한 때에 한 번 */
-  #plot() { const s = this.life.song, w = this.town.w; if (!s || !this.town.roof) return null; this.posts = this.tw.all.map((a) => ({ x: a.x, z: a.z, H: a.H, top: a.b.top, rad: a.b.rad })); return flight({ key: this.key ?? 'x', spots: this.spots, tall: this.tall, posts: this.posts, sections: s.sections, bars: s.bars, spb: this.spb0(), full: this.life.full, drop: (k) => this.life.drop(k), roof: this.town.roof, river: [w.river[0], w.river[1], w.river[2], w.tilt] }); }
+  #plot() { const s = this.life.song, w = this.town.w; if (!s || !this.town.roof) return null; this.posts = this.tw.all.map((a) => ({ x: a.x, z: a.z, H: a.H, top: a.b.top + a.H * 16 * PEAK, rad: a.b.rad })); return flight({ key: this.key ?? 'x', spots: this.spots, tall: this.tall, posts: this.posts, sections: s.sections, bars: s.bars, spb: this.spb0(), full: this.life.full, drop: (k) => this.life.drop(k), roof: this.town.roof, river: [w.river[0], w.river[1], w.river[2], w.tilt] }); }
   /** 한 마디의 초 */
   spb0() { const s = this.life.song; return this.beat ? this.beat * (s.bar / 960) : (60 / s.tempo) * (s.bar / 960); }
   /** 가만 두면 난다: 12초 동안 손길이 없으면 다음 구간의 첫 박에 떠오르고, 손이 닿으면 1.2초에 돌아온다 */
@@ -134,7 +137,7 @@ export class City {
   spot(x, y, z) { const v = new T.Vector3(x, y, z).project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
   draw() { this.p.draw(this.scene, this.cam, this.t); }
   /** 덩이의 화면 자리(누르기와 이름에 쓴다) */
-  where(i, k = 0) { const a = this.tw.all[i], v = new T.Vector3(a.x, a.y - k * a.H, a.z).project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
+  where(i, k = 0) { const a = this.tw.all[i], v = new T.Vector3(a.x, G + (16 - k) * a.H, a.z).project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
 }
 City.prototype.wide = function (i) { const a = this.tw.all[i]; return (2.1 * a.R * this.h) / (2 * Math.tan((this.cam.fov / 2) * D2R)) / Math.hypot(a.x - this.cam.position.x, a.z - this.cam.position.z, 60); };
 /** 단추의 화면 자리와 반지름 */
