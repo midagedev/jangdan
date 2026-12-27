@@ -122,8 +122,6 @@ The full language is in [score.md](skills/jangdan/references/score.md).
 | [`web/`](web) | The demo |
 | [`proof/`](proof) | Contracts and proofs for the music theory |
 
-If a song made you nod along, **a star ★ helps other people find it.** The cat in the window would like one too.
-
 *Jangdan* (장단) is the Korean word for the rhythmic cycles that hold a piece of music together.
 
 ## License
