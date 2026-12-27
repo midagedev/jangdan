@@ -48,8 +48,11 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
   // ── 보고 듣기: 누르면 다가가 그 소리만, 아무 데나 다시 누르면 돌아온다 ──
   function visit(o) {
     if (o && (R.busy || !R.song || city.focus)) return; if (!o && !city.focus) return; const ps = !o ? null : o.whole ? R.parts(o.t) : o.ps;
-    city.visit(o); city.life.solo = ps?.length ? o : null; if (!R.busy) R.e?.solo(ps?.length ? ps : null, -60); body.toggle('near', !!o);
+    city.visit(o); city.life.solo = ps?.length ? o : null; if (!R.busy) R.e?.solo(ps?.length ? ps : null, -60); if (o) $('what').textContent = ps?.length ? call(o) : 'THE WHOLE SONG'; body.toggle('near', !!o);
   }
+  // 다가갔을 때 무엇을 듣는지. 엔진의 줄임 이름은 사람이 아는 이름으로 바꾼다
+  const CALL = { ohat: 'open hat', hat: 'hi-hat', gtl: 'guitar', song: 'melody', twin: 'melody double', reply: 'answer', one: 'riff 1', two: 'riff 2', sub: 'sub bass', low: 'low bass', under: 'low melody', keys: 'keys', gem: 'sparkle', crown: 'high melody', high: 'high melody', wall: 'chord wall', bed: 'soft pad', bloom: 'chord swell', grr: 'growl', talk: 'talking bass', bite: 'bass bite', acid: 'acid bass', deep: 'deep bass', skin: 'hand drum', tap: 'soft kick', off: 'off-beat hat', top: 'top hat', dust: 'vinyl dust', hum: 'humming', chop: 'chopped chords', gate: 'gated chords', arp: 'arpeggio', harmony: 'harmony', snaps: 'finger snap', snap: 'finger snap' };
+  const call = (o) => (o.whole ? `Only the ${R.reels[o.t].name}` : (() => { const n = [...new Set(o.ps.map((p) => CALL[R.song.parts[p].name] ?? R.song.parts[p].name.replace(/_/g, ' ')))]; return n.length > 2 ? `${n[0]} + ${n.length - 1} more` : n.join(' + '); })()).toUpperCase();
   // click만 듣는다. 손을 뗄 때 돌아오면, 되살아난 마천루의 자리가 같은 손길을 또 받는다.
   const cv = $('c'); let down = [0, 0]; cv.addEventListener('pointerdown', (v) => { down = [v.clientX, v.clientY]; });
   cv.addEventListener('click', (v) => { if (Math.hypot(v.clientX - down[0], v.clientY - down[1]) > 12) return; if (city.focus) return visit(null); const o = R.busy || !R.song ? null : city.ground(v.clientX, v.clientY); if (o && o.far === undefined) visit(o); });
