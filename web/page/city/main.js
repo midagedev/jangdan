@@ -60,7 +60,7 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
   const go = () => { if (R.busy || going) return; going = true; if (!R.song || R.mute) R.eager = true; want = 1; R.tension(1); wake(); setTimeout(() => { want = 0; warm.then(() => R.pull()).finally(() => { going = false; }); }, 170); };
   big.addEventListener('pointerdown', () => { if (!R.busy) { held = true; want = 1; } }); for (const k of ['pointerup', 'pointercancel', 'pointerleave']) big.addEventListener(k, () => { if (held) { held = false; if (!going) want = 0; } }); big.onclick = go;
   addEventListener('keydown', (v) => { if ((v.key === ' ' || v.key === 'Enter') && !v.repeat && document.activeElement === document.body) { v.preventDefault(); go(); } });
-  const place = () => { if (city.focus || city.near > 0.02 || city.busy) return; R.reels.forEach((r, i) => { const [x, y] = city.where(i, -1.1), [x2, y2] = city.where(i, 15), w = Math.max(44, city.wide(i)), y1 = Math.min(y2, innerHeight * 0.8); over[i].style.cssText = `width:${w}px;height:${Math.max(44, y1 - y)}px;transform:translate(${clamp((x + x2) / 2 - w / 2, 0, innerWidth - w)}px,${y}px)`; }); const [bx, by, br] = city.buttonAt(), d = Math.max(84, br * 2); big.style.cssText = `width:${d}px;height:${d}px;transform:translate(${bx - d / 2}px,${by - d / 2}px);font-size:${Math.round(d * 0.24)}px`; };
+  const place = () => { if (city.air > 0.02 || city.focus || city.near > 0.02 || city.busy) return; R.reels.forEach((r, i) => { const [x, y] = city.where(i, -1.1), [x2, y2] = city.where(i, 15), w = Math.max(44, city.wide(i)), y1 = Math.min(y2, innerHeight * 0.8); over[i].style.cssText = `width:${w}px;height:${Math.max(44, y1 - y)}px;transform:translate(${clamp((x + x2) / 2 - w / 2, 0, innerWidth - w)}px,${y}px)`; }); const [bx, by, br] = city.buttonAt(), d = Math.max(84, br * 2); big.style.cssText = `width:${d}px;height:${d}px;transform:translate(${bx - d / 2}px,${by - d / 2}px);font-size:${Math.round(d * 0.24)}px`; };
   // ── 도시 고르기, 되돌리기, 보내기, 데려가기 ──
   const pick = (on) => { $('genres').hidden = !on; body.toggle('pick', on); if (on) $('genres').querySelector('button').focus({ preventScroll: true }); }; for (const k of GENRES) { const b = document.createElement('button'); b.textContent = label(k); b.onclick = () => { pick(false); wake().then(() => R.genre(k)); }; $('genres').append(b); } $('genres').addEventListener('click', (v) => { if (v.target === $('genres')) pick(false); });
   $('style').onclick = () => !R.busy && pick(true); $('undo').onclick = async () => { await R.undo(); undoable(); };
@@ -76,15 +76,21 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
   $('remix').onclick = () => !R.busy && take(true); $('take').addEventListener('click', (v) => { if (v.target === $('take')) take(false); });
   $('copy').onclick = async () => { if (await copy($('text').textContent)) $('copy').textContent = 'Copied'; else { const s = getSelection(); s.selectAllChildren($('text')); $('copy').textContent = 'Selected'; } };
   function nudge() { if (!OPEN) return; try { if (localStorage.jangdanRemix) return; localStorage.jangdanRemix = 1; } catch {} $('remix').classList.add('hey'); }
+  // ── 드론: 가만 두면 난다. 첫 손길은 창가로 돌아오기만 하고, GitHub와 Download는 나는 동안에도 눌린다 ──
+  let landed = -1e9; const keeps = (v) => v.target.closest?.('.star,#get,#sail'), stop = (v) => { v.stopImmediatePropagation(); v.preventDefault(); };
+  addEventListener('pointerdown', (v) => { if (keeps(v)) return; if (city.touch()) { landed = performance.now(); stop(v); } }, { capture: true });
+  addEventListener('click', (v) => { if (!keeps(v) && performance.now() - landed < 900) stop(v); }, { capture: true });
+  addEventListener('keydown', (v) => { if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(v.key)) return void (city.idle = 0); if (city.touch()) stop(v); }, { capture: true }); addEventListener('wheel', () => city.touch(), { passive: true });
+  let slow = 0;
   // ── 한 장면 ──
   let last = performance.now();
   const frame = (now) => {
-    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; const at = R.at(), s = R.song; pull += (want - pull) * Math.min(1, dt * (want > pull ? 22 : 12)); city.pull = pull;
+    requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; const at = R.at(), s = R.song; pull += (want - pull) * Math.min(1, dt * (want > pull ? 22 : 12)); city.pull = pull;
     // 처음부터 조금 닫힌 곡(로파이)도 있다. 그 곡에서 가장 열렸던 때를 1로 본다
     if (s) { const f = R.filter(); if (f && !R.busy) { if (frame.of !== s) { frame.of = s; frame.top = 0.5; } frame.top = Math.max(frame.top, f.open); city.filter = { open: Math.min(1, f.open / frame.top), twist: f.twist }; } else city.filter = null; city.tick = at.bar * s.bar + (at.step + at.part) * 240; city.loud = (p) => R.e.now.parts[p]?.loud ?? 0;
       if (at.bar !== barNow) { barNow = at.bar; for (const r of R.reels) if (!r.spinning && !r.dark && r.i < 3) tw.set(r.i, face(r.i, at.bar)); }
       for (const r of R.reels) { const a = tw.all[r.i]; if (a.fill) { a.next = face(r.i, at.bar); if (!r.spinning && a.ch.every((c) => c.mode !== 1 && c.mode !== 2)) a.fill = 0; } else if (r.i > 2 && !r.spinning && !r.dark) tw.set(r.i, face(r.i, at.bar)); } }
-    city.step(dt); body.toggle('busy', city.busy || (city.t > city.burstAt && city.t < city.burstAt + 2.5)); place(); spots(); city.ledge.call = body.contains('played') ? 0 : 1; city.draw();
+    city.mayFly = !!s && !R.mute && !R.busy && $('genres').hidden && $('take').hidden; city.step(dt); body.toggle('aloft', city.aloft || city.air > 0.3); slow = city.aloft && city.air === 1 ? slow + (raw > 0.033 ? 1 : -1.5) : 0; slow = Math.max(0, slow); if (slow > 45) { slow = 0; city.town.h.thin(); } body.toggle('busy', city.busy || (city.t > city.burstAt && city.t < city.burstAt + 2.5)); place(); spots(); city.ledge.call = body.contains('played') ? 0 : 1; city.draw();
   };
   addEventListener('resize', () => city.resize()); requestAnimationFrame(frame);
 }

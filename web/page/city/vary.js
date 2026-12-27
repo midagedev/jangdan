@@ -11,7 +11,7 @@ const AIR = { rain: { rain: 1 }, drizzle: { rain: 0.38 }, mist: { mist: 1, rain:
 // 다섯 채의 높낮이가 그리는 선
 const LINE = [[0.35, 0.8, 1, 0.55, 0.8], [1, 0.55, 0.2, 0.6, 0.95], [0.1, 0.35, 0.6, 0.8, 1], [1, 0.8, 0.55, 0.35, 0.15], [0.9, 0.25, 1, 0.2, 0.85], [0.2, 1, 0.3, 0.95, 0.25], [0.5, 0.65, 1, 0.65, 0.5]];
 // 카메라가 솟는 길: 옆으로, 위로, 앞으로, 올려 보기(도)
-const RISE = [[0.8, 14, -46, 7], [-0.8, 14, -46, 7], [0.25, 34, -34, 4], [-0.3, 4, -66, 9], [1.1, 8, -52, 8], [-1.1, 24, -40, 6]];
+const RISE = [[0.8, 14, -40, 11], [-0.8, 14, -40, 11], [0.25, 34, -30, 8], [-0.3, 4, -58, 13], [1.1, 8, -46, 12], [-1.1, 24, -36, 10]];
 export function vary(key, genre) {
   const r = dice(key + '·' + genre), pick = (a) => a[Math.floor(r() * a.length)], rare = r(), list = SKY[genre] ?? SKY.house; let x = r() * list.reduce((a, b) => a + b[1], 0); const usual = list.find((b) => (x -= b[1]) < 0)?.[0] ?? list[0][0];
   const sky = rare < RARE / 2 ? 'snow' : rare < RARE ? 'milky' : usual, line = pick(LINE), rise = pick(RISE);
