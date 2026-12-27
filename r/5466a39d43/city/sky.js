@@ -4,7 +4,7 @@ import { U, AIR, G } from './look.js';
 const N = 48, M = 133, SEG = 7, OUT = `layout(location = 0) out vec4 o; layout(location = 1) out vec4 k;`;
 export const PEONY = 0, WILLOW = 1, RING = 2, PALM = 3, CRACKLE = 4, FAN = 5;
 export function sky(scene, tall) {
-  const at = Array.from({ length: N }, () => new T.Vector4(0, 0, 0, 1e6)), how = Array.from({ length: N }, () => new T.Vector4(40, 0, 2, 0)); let next = 0, seed = 1;
+  const at = Array.from({ length: N }, () => new T.Vector4(0, 0, 0, 1e6)), how = Array.from({ length: N }, () => new T.Vector4(40, 0, 2, 0)); let next = 0, seed = 1; const fan5 = new Array(N).fill(-1);
   // 불티 하나가 휘는 띠 하나다. 띠는 불티가 방금 지나온 길을 따라 놓여, 떨어지면 저절로 늘어진다.
   const g = new T.InstancedBufferGeometry(), I = new Float32Array(N * M * 2), V = [], X = []; for (let i = 0; i <= SEG; i++) V.push(i / SEG, -1, 0, i / SEG, 1, 0); for (let i = 0; i < SEG; i++) X.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(V), 3)); g.setIndex(X); for (let s = 0, i = 0; s < N; s++) for (let m = 0; m < M; m++) I.set([s, m], i++ * 2); g.setAttribute('aI', new T.InstancedBufferAttribute(I, 2)); g.instanceCount = N * M;
@@ -55,8 +55,11 @@ void main(){
     /** 현수막의 화면 자리 [왼쪽, 위, 너비, 높이]. 보이지 않으면 null */
     sail(cam, w, h) { if (!ship.visible) return null; const a = new T.Vector3(-wid / 2, -22, 0), b = new T.Vector3(wid / 2 + 100, 22, 0); for (const v of [a, b]) ship.localToWorld(v).project(cam); return [(a.x + 1) / 2 * w, (1 - b.y) / 2 * h, (b.x - a.x) / 2 * w, (a.y - b.y) / 2 * h]; },
     drift(dt, cam, ok) { if (flown < 0) return; ship.visible = ok; if (!ok) return; flown += dt; if (flown > LEN) { flown = -1; ship.visible = false; return; } const R = 1750, half = Math.tan((cam.fov / 2) * Math.PI / 180) * cam.aspect * R + wid / 2 + 130; ship.position.set(cam.position.x - half + 2 * half * (flown / LEN), cam.position.y + Math.tan((tall ? 5.4 : 6.7) * Math.PI / 180) * R, cam.position.z - R); ship.updateMatrixWorld(true); },
-    /** when에 터진다. 꼬리는 그 1초 앞부터. x -1~1, up 0~1, kind는 위의 여섯. FAN은 지붕 위에서 솟는다. */
-    shoot(when, x, up, size, tone, kind = PEONY) { const z = tall ? -700 : -760, w = tall ? 200 : 610, y = kind === FAN ? -70 : (tall ? 10 : 0) + up * (tall ? 150 : 105); at[next].set(x * w, y, z - (next % 4) * 22, when); how[next].set(size * (tall ? 0.72 : 1), (seed = (seed * 16807) % 2147483647) / 3e8, tone % 5, kind); next = (next + 1) % N; },
+    /** when에 터진다. 꼬리는 그 1초 앞부터. x -1~1, up 0~1, kind는 위의 여섯. FAN은 마천루의 꼭대기에서 솟는다: x -0.9~0.9가 다섯 채의 차례이고, 자리와 깊이는 roof(i) = [x, y, z]. */
+    roof: null,
+    /** 막 솟는 부채는 들썩이는 꼭대기를 따라간다 */
+    follow(t) { for (let i = 0; i < N; i++) if (how[i].w === FAN && this.roof && at[i].w > t - 0.05 && at[i].w < t + 2) { const k = fan5[i]; if (k >= 0) at[i].y = this.roof(k)[1]; } },
+    shoot(when, x, up, size, tone, kind = PEONY) { const z = tall ? -700 : -760, w = tall ? 200 : 610, y = kind === FAN ? -70 : (tall ? 10 : 0) + up * (tall ? 150 : 105); const k5 = Math.max(0, Math.min(4, Math.round((x + 0.9) / 0.45))), top = kind === FAN && this.roof?.(k5); fan5[next] = top ? k5 : -1; if (top) at[next].set(...top, when); else at[next].set(x * w, y, z - (next % 4) * 22, when); how[next].set(size * (tall ? 0.72 : 1) * (top ? 0.5 : 1), (seed = (seed * 16807) % 2147483647) / 3e8, tone % 5, kind); next = (next + 1) % N; },
     update(t, cam, far, still) { // far = 구간의 어디쯤 0~1, null이면 비행기 없음
       let best = 0; U.uFire.value.w = 0; at.forEach((a, i) => { const x = t - a.w, e = x >= 0 && x < 1.1 ? Math.exp(-x * 3.2) : 0; if (e > best) { best = e; U.uFire.value.set(a.x, a.z, how[i].z, e * (still ? 0.35 : 1) * Math.min(1, how[i].x / 80)); } });
       plane.visible = far !== null; if (far === null) return; const half = Math.atan(Math.tan((cam.fov / 2) * Math.PI / 180) * cam.aspect) + 0.03, az = -half + 2 * half * far, el = (tall ? 7.6 : 6.1) * Math.PI / 180, R = 1750; plane.position.set(cam.position.x + Math.tan(az) * R, cam.position.y + Math.tan(el) * R * (1 / Math.cos(az)), cam.position.z - R); plane.rotation.set(0, 0, 0); red.visible = t % 1.2 < 0.6; white.visible = (t + 0.5) % 1.2 < 0.6; } };

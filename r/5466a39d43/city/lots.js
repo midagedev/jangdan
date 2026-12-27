@@ -2,7 +2,7 @@
 import { TURN, PX, PZ } from './look.js';
 const cs = Math.cos(TURN), sn = Math.sin(TURN);
 export const RING = 3.9;   // 둘레 길의 반너비
-const SET = { wide: { n: 5, at: [[-21, -18], [-16, -23], [-9, -24], [-4, -28], [3, -29]] }, tall: { n: 3, at: [[-12, -20], [-11, -23], [-8, -22], [-6, -25], [-4, -22]] } };
+const SET = { wide: { n: 5, at: [[-21, -18], [-16, -23], [-9, -24], [-4, -28], [3, -29]] }, tall: { n: 3, at: [[-11, -18], [-10, -21], [-7, -19], [-6, -23], [-4, -26]] } };
 /** 격자 자리 → 세상 자리 */
 export const world = (x, z) => [cs * x - sn * z, sn * x + cs * z];
 /** 다섯 블록: 칸 i j n, 격자 위의 가운데 x z와 반너비 hx hz */

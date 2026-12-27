@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id), body = document.body.classList, c
 await document.fonts.load('40px "Do Hyeon"');
 if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 'title', 'cat', 'get', 'send', 'style', 'load']) $(id).style.display = 'none'; await import('./film.js'); } else {
   const { Reels, GENRES } = await import('../play/reels.js'), { Engine } = await import('../engine/engine.js');
-  const NAME = { futurebass: 'Future bass', dnb: 'Drum & bass', lofi: 'Lo-fi' }, label = (k) => NAME[k] ?? k[0].toUpperCase() + k.slice(1);
+  const NAME = { futurebass: 'Future bass', dnb: 'Drum & bass', lofi: 'Lo-fi', twostep: 'Two-step' }, label = (k) => NAME[k] ?? k[0].toUpperCase() + k.slice(1);
   const R = (window.R = new Reels({ songs: '../songs/' })), city = (window.city = new City($('c'))), tw = city.tw;
   // 소리 장치를 만드는 데 0.1초쯤 멈춘다. 당길 때 멈칫하지 않게 미리 만들어 두고, 손이 닿으면 깨운다.
   const warm = Engine.start().then((e) => { if (!R.e) { e.record(false); R.e = e; } }, () => {}), wake = () => { R.e?.ctx.resume().catch(() => {}); return warm; };
@@ -76,8 +76,8 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
   $('remix').onclick = () => !R.busy && take(true); $('take').addEventListener('click', (v) => { if (v.target === $('take')) take(false); });
   $('copy').onclick = async () => { if (await copy($('text').textContent)) $('copy').textContent = 'Copied'; else { const s = getSelection(); s.selectAllChildren($('text')); $('copy').textContent = 'Selected'; } };
   function nudge() { if (!OPEN) return; try { if (localStorage.jangdanRemix) return; localStorage.jangdanRemix = 1; } catch {} $('remix').classList.add('hey'); }
-  // ── 드론: 가만 두면 난다. 첫 손길은 창가로 돌아오기만 하고, GitHub와 Download는 나는 동안에도 눌린다 ──
-  let landed = -1e9; const keeps = (v) => v.target.closest?.('.star,#get,#sail'), stop = (v) => { v.stopImmediatePropagation(); v.preventDefault(); };
+  // ── 드론: 가만 두면 난다. NEXT는 첫 손길에 다음 곡으로, 그 밖의 첫 손길은 창가로 돌아오기만 한다. GitHub, Download, Send는 나는 동안에도 눌린다 ──
+  let landed = -1e9; const keeps = (v) => { if (v.target.closest?.('#go')) { city.touch(); return true; } return v.target.closest?.('.star,#get,#send,#sail'); }, stop = (v) => { v.stopImmediatePropagation(); v.preventDefault(); };
   addEventListener('pointerdown', (v) => { if (keeps(v)) return; if (city.touch()) { landed = performance.now(); stop(v); } }, { capture: true });
   addEventListener('click', (v) => { if (!keeps(v) && performance.now() - landed < 900) stop(v); }, { capture: true });
   addEventListener('keydown', (v) => { if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(v.key)) return void (city.idle = 0); if (city.touch()) stop(v); }, { capture: true }); addEventListener('wheel', () => city.touch(), { passive: true });
@@ -87,7 +87,7 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
   const frame = (now) => {
     requestAnimationFrame(frame); const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now; const at = R.at(), s = R.song; pull += (want - pull) * Math.min(1, dt * (want > pull ? 22 : 12)); city.pull = pull;
     // 처음부터 조금 닫힌 곡(로파이)도 있다. 그 곡에서 가장 열렸던 때를 1로 본다
-    if (s) { const f = R.filter(); if (f && !R.busy) { if (frame.of !== s) { frame.of = s; frame.top = 0.5; } frame.top = Math.max(frame.top, f.open); city.filter = { open: Math.min(1, f.open / frame.top), twist: f.twist }; } else city.filter = null; city.tick = at.bar * s.bar + (at.step + at.part) * 240; city.loud = (p) => R.e.now.parts[p]?.loud ?? 0;
+    if (s) { const f = R.filter(); if (f && !R.busy) { if (frame.of !== s) { frame.of = s; frame.top = 0.5; } frame.top = Math.max(frame.top, f.open); city.filter = { open: Math.min(1, f.open / frame.top), twist: f.twist }; } else city.filter = null; city.tick = at.bar * s.bar + (at.step + at.part) * 240; city.loud = (p) => R.e.now.parts[p]?.loud ?? 0; { const b = R.bands(), q = [0, 1, 2, 3].map((r) => R.loud(r)), all = Math.hypot(...q); city.levels = [[Math.max(R.kick(), q[0] * 0.25)], [q[1]], [q[2]], [q[3], ((b[0] + b[1] + b[2] + b[3]) / 4) ** 4], [all]]; }
       if (at.bar !== barNow) { barNow = at.bar; for (const r of R.reels) if (!r.spinning && !r.dark && r.i < 3) tw.set(r.i, face(r.i, at.bar)); }
       for (const r of R.reels) { const a = tw.all[r.i]; if (a.fill) { a.next = face(r.i, at.bar); if (!r.spinning && a.ch.every((c) => c.mode !== 1 && c.mode !== 2)) a.fill = 0; } else if (r.i > 2 && !r.spinning && !r.dark) tw.set(r.i, face(r.i, at.bar)); } }
     city.mayFly = !!s && !R.mute && !R.busy && $('genres').hidden && $('take').hidden; city.step(dt); body.toggle('aloft', city.aloft || city.air > 0.3); slow = city.aloft && city.air === 1 ? slow + (raw > 0.033 ? 1 : -1.5) : 0; slow = Math.max(0, slow); if (slow > 45) { slow = 0; city.town.h.thin(); } body.toggle('busy', city.busy || (city.t > city.burstAt && city.t < city.burstAt + 2.5)); place(); spots(); city.ledge.call = body.contains('played') ? 0 : 1; city.draw();
