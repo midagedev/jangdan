@@ -1,0 +1,66 @@
+-- 쌓은 화음은 코드 음을 빠짐없이 지니고, 좁게 올라간다.
+from RattleGenerated.Prelude use ThisTarget
+mod Stacking ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, max, min, not, refl, take, true,
+    ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from native.List use elements, get_elem?, get_elem?-eq-none, get_or, lengths
+from std.List use append-nil, append_assoc
+from std.List use map
+from std.Path use ap, subst, sym, ◌∙◌
+from Rattle.theory.specs use After, Clash, Classes, Close, Even, Finds, Laid, Lowered, Positive, Rub, Smooth, above, class, climb,
+    hits_in, laid, onsets, stack, sum, together, turned
+
+pub above_sounds : (low c : ℕ) → c < 12 → above low c % 12 ≡ c
+above_sounds low c small = omega (small)
+
+pub climb_sounds : (low : ℕ) (tones : List ℕ) → Classes tones → map class (climb low tones) ≡ tones
+climb_sounds low [] known = refl
+climb_sounds low (c ∷ rest) known =
+    let one : above low c % 12 ≡ c = above_sounds low c known.0 in
+    let more = climb_sounds (above low c + 1) rest known.1 in
+    ap (λ n. n ∷ map class (climb (above low c + 1) rest)) one ∙ ap (λ l. c ∷ l) more
+
+pub climb_close : (low : ℕ) (tones : List ℕ) → Close low (climb low tones)
+climb_close low [] = tt
+climb_close low (c ∷ rest) = (omega , omega , climb_close (above low c + 1) rest)
+
+pub classes_append : (a b : List ℕ) → Classes a → Classes b → Classes (a ++ b)
+classes_append [] b _ known = known
+classes_append (c ∷ a) b known more = (known.0 , classes_append a b known.1 more)
+
+pub classes_take : (n : ℕ) (tones : List ℕ) → Classes tones → Classes (take n tones)
+classes_take zero tones known = tt
+classes_take (suc n) [] known = tt
+classes_take (suc n) (c ∷ rest) known = (known.0 , classes_take n rest known.1)
+
+pub classes_drop : (n : ℕ) (tones : List ℕ) → Classes tones → Classes (drop n tones)
+classes_drop zero tones known = known
+classes_drop (suc n) [] known = tt
+classes_drop (suc n) (c ∷ rest) known = classes_drop n rest known.1
+
+pub classes_turned : (n : ℕ) (tones : List ℕ) → Classes tones → Classes (turned n tones)
+classes_turned n tones known = classes_append (drop n tones) (take n tones) (classes_drop n tones known) (classes_take n tones known)
+
+-- 조옮김: 모두 똑같이 옮기면 부딪침도 매끄러움도 그대로다.
+pub transposed_rub : (by a b : ℕ) → Rub (a + by) (b + by) ↔ Rub a b
+transposed_rub by a b = grind
+
+pub transposed_smooth : (by : ℕ) (pitches : List ℕ) → Smooth pitches → Smooth (map (λ p. p + by) pitches)
+transposed_smooth by [] known = tt
+transposed_smooth by (a ∷ []) known = tt
+transposed_smooth by (a ∷ b ∷ rest) (up , down , more) = (grind (up) , grind (down) , transposed_smooth by (b ∷ rest) more)
+
+-- 한 옥타브 위에서 쌓기 시작하면 음마다 한 옥타브 위다.
+above_octave : (low c : ℕ) → above (low + 12) c ≡ above low c + 12
+above_octave low c = omega
+
+pub climb_octave : (low : ℕ) (tones : List ℕ) → climb (low + 12) tones ≡ map (λ p. p + 12) (climb low tones)
+climb_octave low [] = refl
+climb_octave low (c ∷ rest) =
+    let one = above_octave low c in
+    let next : above (low + 12) c + 1 ≡ (above low c + 1) + 12 = omega (one) in
+    ap (λ p. p ∷ climb (above (low + 12) c + 1) rest) one
+        ∙ ap (λ l. (above low c + 12) ∷ l) (ap (λ n. climb n rest) next ∙ climb_octave (above low c + 1) rest)

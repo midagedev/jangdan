@@ -1,0 +1,23 @@
+[package]
+name = "jangdan"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT"
+description = "A procedural synth-music generator for agents. No samples, no audio model, no dependencies."
+repository = "https://github.com/midagedev/jangdan"
+include = ["/src", "/songs", "/LICENSE", "/README.md"]
+
+[lib]
+name = "jangdan_seq"
+
+[[bin]]
+name = "jd"
+path = "src/bin/jd.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[workspace]
+exclude = ["web"]

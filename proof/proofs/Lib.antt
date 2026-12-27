@@ -1,0 +1,91 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, max, min, not, refl, take, true,
+    ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from native.List use elements, get_elem?, get_elem?-eq-none, get_or, lengths
+from std.List use append-nil, append_assoc
+from std.List use map
+from std.Path use ap, subst, sym, ◌∙◌
+from Rattle.theory.specs use After, Clash, Classes, Close, Even, Finds, Laid, Lowered, Positive, Rub, Smooth, above, class, climb,
+    hits_in, laid, onsets, stack, sum, together, turned
+pub mod Stacking
+pub mod Evenness
+pub mod Pairs
+
+from Rattle.theory.crate.proofs.Evenness use count, even, onsets_length
+from Rattle.theory.crate.proofs.Pairs use no_clash, real_push, searched_all, searched_push, searched_row, searched_skip
+from Rattle.theory.crate.proofs.Stacking use classes_drop, classes_take, classes_turned, climb_close, climb_sounds
+from Rattle.theory.crate.needs use harmony-clashes-loop-i-preserved-goal, harmony-clashes-loop-j-preserved-goal,
+    harmony-clashes-returns-clause-all-goal, rhythm-euclid-returns-clause-count-goal, rhythm-euclid-returns-clause-even-goal,
+    rhythm-euclid-returns-clause-size-goal
+from Rattle.theory.specs use Real, Searched
+from Rattle.core.specs.Lemmas.Auto use auto
+
+pub ruleset default_tactic = (auto, append-nil, append_assoc, classes_drop, classes_take, classes_turned, climb_close, climb_sounds)
+
+pub harmony-clashes-loop-j-preserved {𝓁} : harmony-clashes-loop-j-preserved-goal {𝓁}
+harmony-clashes-loop-j-preserved known =
+    let sounds = known.args.sounds.now in
+    let least = known.args.least in
+    let i = known.loop-i.i in
+    let j = known.loop-j.j in
+    let (order , within , searched , real) = known.loop-j.invariant in
+    let next : known.j-2.result ≡ j + 1 = known.j-2.is in
+    let bound : known.j-2.result ≤ length sounds = omega (next, known.loop-j-test.is, known.len-2.ensures.value) in
+    let far : i < known.j-2.result = omega (next, order) in
+    let skip : (Clash sounds least i j → ⊥) → known.after-if-rubs.found ≡ known.loop-j.found
+            → Searched known.after-if-rubs.found sounds least i known.j-2.result × Real known.after-if-rubs.found sounds least =
+        λ none same. (subst (λ f. Searched f sounds least i known.j-2.result) (sym same)
+                (subst (λ m. Searched known.loop-j.found sounds least i m) (sym next) (searched_skip _ sounds least i j searched none))
+            , subst (λ f. Real f sounds least) (sym same) real) in
+    let apart = no_clash sounds least i j known.element-sounds.value known.element-sounds-2.value known.element-sounds.is known.element-sounds-2.is in
+    let rubbing = known.rubs.ensures.value in
+    let both : Searched known.after-if-rubs.found sounds least i known.j-2.result × Real known.after-if-rubs.found sounds least =
+      elim known.after-if-rubs.branch [
+        | inl way ↦
+            let same : known.after-if-rubs.found ≡ known.loop-j.found ++ [ (i , j) ] = way.found-is ∙ way.push.ensures.value in
+            let clash : Clash sounds least i j = (known.element-sounds.value , known.element-sounds-2.value , known.element-sounds.is
+                , known.element-sounds-2.is , rubbing.0 way.if-rubs.is
+                , subst (λ t. least ≤ t) way.shared.ensures.value way.if-shared-least.is) in
+            (subst (λ f. Searched f sounds least i known.j-2.result) (sym same)
+                (subst (λ m. Searched (known.loop-j.found ++ [ (i , j) ]) sounds least i m) (sym next)
+                    (searched_push _ sounds least i j searched))
+            , subst (λ f. Real f sounds least) (sym same) (real_push _ sounds least i j real order clash))
+        | inr way ↦ elim way.not-then-rubs.branch [
+            | inl off ↦ skip (apart λ both. grind (rubbing.1 both.0, off.if-rubs.is)) way.found-is
+            | inr off ↦ skip (apart λ both. omega (both.1, off.if-shared-least.is, off.shared.ensures.value)) way.found-is
+            ]
+        ] in
+    (far , bound , both.0 , both.1)
+
+pub harmony-clashes-loop-i-preserved {𝓁} : harmony-clashes-loop-i-preserved-goal {𝓁}
+harmony-clashes-loop-i-preserved known =
+    let (order , within , searched , real) = known.loop-j.invariant in
+    (omega (known.i.is, known.loop-i-test.is, known.len.ensures.value)
+    , subst (λ n. Searched known.loop-j.found known.args.sounds.now known.args.least n 0) (sym known.i.is)
+        (searched_row _ _ _ _ known.loop-j.j (omega (known.loop-j-test.is, known.len-2.ensures.value)) searched)
+    , real)
+
+pub harmony-clashes-returns-clause-all {𝓁} : harmony-clashes-returns-clause-all-goal {𝓁}
+harmony-clashes-returns-clause-all known =
+    searched_all _ _ _ known.loop-i.i (omega (known.loop-i-test.is, known.len.ensures.value)) known.loop-i.invariant.1
+
+pub rhythm-euclid-returns-clause-size {𝓁} : rhythm-euclid-returns-clause-size-goal {𝓁}
+rhythm-euclid-returns-clause-size known =
+    let done : known.loop-k.k ≡ known.args.steps = omega (known.loop-k.invariant.0, known.loop-k-test.is) in
+    ap length known.loop-k.invariant.1 ∙ onsets_length known.args.hits known.args.steps known.loop-k.k ∙ done
+
+pub rhythm-euclid-returns-clause-count {𝓁} : rhythm-euclid-returns-clause-count-goal {𝓁}
+rhythm-euclid-returns-clause-count known =
+    let done : known.loop-k.k ≡ known.args.steps = omega (known.loop-k.invariant.0, known.loop-k-test.is) in
+    let same = known.loop-k.invariant.1 ∙ ap (λ m. onsets known.args.hits known.args.steps m) done in
+    ap hits_in same ∙ count _ _ known.requires.0 known.requires.1
+
+pub rhythm-euclid-returns-clause-even {𝓁} : rhythm-euclid-returns-clause-even-goal {𝓁}
+rhythm-euclid-returns-clause-even known =
+    let done : known.loop-k.k ≡ known.args.steps = omega (known.loop-k.invariant.0, known.loop-k-test.is) in
+    let same = known.loop-k.invariant.1 ∙ ap (λ m. onsets known.args.hits known.args.steps m) done in
+    subst (λ l. Even known.args.hits known.args.steps l) (sym same) (even _ _ known.requires.0 known.requires.1)

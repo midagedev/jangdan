@@ -1,0 +1,44 @@
+# jd 실행 파일을 다섯 기계용으로 지어 릴리스에 올린다. 태그 jd-v*를 밀 때만 돈다.
+name: jd release
+on:
+  push:
+    tags: ['jd-v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, ext: .exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run: { shell: bash }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal && rustup default stable && rustup target add ${{ matrix.target }}
+      - run: cargo test --release
+      - run: cargo build --release --target ${{ matrix.target }}
+        env: { RUSTFLAGS: '-C target-feature=+crt-static' }
+      # 어느 기계에서 지어도 같은 씨앗은 같은 악보여야 한다
+      - run: |
+          jd=target/${{ matrix.target }}/release/jd${{ matrix.ext }}
+          for g in house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient; do "$jd" make $g 7 $g.jd > /dev/null; tr -d '\r' < $g.jd; done > all.txt
+          mkdir -p dist && cp "$jd" dist/jd-${{ matrix.target }}${{ matrix.ext }}
+          (shasum -a 256 all.txt || sha256sum all.txt) | cut -d' ' -f1 > dist/songs-${{ matrix.target }}.sum
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.target }}', path: dist }
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - run: test "$(cat dist/songs-*.sum | sort -u | wc -l)" = 1
+      - run: cd dist && rm songs-*.sum && sha256sum jd-* > SHA256SUMS
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "jd ${GITHUB_REF_NAME#jd-}" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }

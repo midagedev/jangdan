@@ -1,0 +1,10 @@
+harmony@@gap == 1 || gap == 13@@gap == 1@@rubs
+harmony@@if a.end < b.end { a.end } else { b.end }@@a.end@@shared
+harmony@@let mut j = i + 1;@@let mut j = i + 2;@@clashes
+harmony@@(class + 12 - low % 12) % 12@@(class + 12 - low % 12)@@above
+harmony@@for &class in &tones[..inversion] {@@for &class in &tones[..0] {@@stack
+harmony@@if b.abs_diff(pitch) == 1 {@@if b.abs_diff(pitch) == 2 {@@smooth
+harmony@@(one_smooth && !best_smooth) || (one_smooth == best_smooth && one_cost < best_cost)@@one_cost < best_cost@@voicing
+rhythm@@length > whole - at@@length >= whole - at@@starts
+rhythm@@k * hits % steps < hits@@k < hits@@euclid
+rhythm@@TICKS + late + (inside - TICKS)@@TICKS + (inside - TICKS)@@swing

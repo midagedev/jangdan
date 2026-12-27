@@ -1,0 +1,132 @@
+-- 음악 이론의 뜻. 계약(proof/contracts)이 이 말들로 적혀 있다.
+mod specs where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, max, min, not, refl, take, true,
+    ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from native.List use elements, get_elem?, get_elem?-eq-none, get_or, lengths
+from std.List use append-nil, append_assoc
+pub from std.List use map
+from std.Path use ap, subst, sym, ◌∙◌
+from Rattle.theory.types use harmony-Sound as Sound
+
+-- 화성 ------------------------------------------------------------------------------------------------------------------------
+
+-- 단2도나 단9도로 떨어진 두 음.
+abbrev pub Rub : ℕ → ℕ → Type 0
+Rub a b = (b ≡ a + 1) ⊎ (a ≡ b + 1) ⊎ (b ≡ a + 13) ⊎ (a ≡ b + 13)
+
+-- 두 음이 함께 울리는 길이.
+abbrev pub together : Sound → Sound → ℕ
+together a b = min a.end b.end - max a.start b.start
+
+-- i번째와 j번째 음이 least 넘게 함께 울리며 부딪친다.
+abbrev pub Clash : List Sound → ℕ → ℕ → ℕ → Type 0
+Clash sounds least i j = (a : Sound) × (b : Sound) × (get_elem? sounds i ≡ Some a) × (get_elem? sounds j ≡ Some b)
+    × Rub a.pitch b.pitch × (least ≤ together a b)
+
+abbrev pub Finds : List (ℕ × ℕ) → ℕ → ℕ → Type 0
+Finds found i j = (k : ℕ) × (get_elem? found k ≡ Some (i , j))
+
+abbrev pub class : ℕ → ℕ
+class pitch = pitch % 12
+
+abbrev pub Classes : List ℕ → Type 0
+Classes [] = ⊤
+Classes (c ∷ rest) = (c < 12) × Classes rest
+
+abbrev pub above : ℕ → ℕ → ℕ
+above low c = low + (c + 12 - low % 12) % 12
+
+abbrev pub climb : ℕ → List ℕ → List ℕ
+climb _ [] = []
+climb low (c ∷ rest) = above low c ∷ climb (above low c + 1) rest
+
+-- 자리바꿈: n번째 음부터 한 바퀴.
+abbrev pub turned : ℕ → List ℕ → List ℕ
+turned n tones = drop n tones ++ take n tones
+
+abbrev pub stack : List ℕ → ℕ → ℕ → List ℕ
+stack tones n low = climb low (turned n tones)
+
+-- 음마다 앞 음보다 높고, 그 위 한 옥타브 안에 있다.
+abbrev pub Close : ℕ → List ℕ → Type 0
+Close _ [] = ⊤
+Close low (p ∷ rest) = (low ≤ p) × (p < low + 12) × Close (p + 1) rest
+
+-- 이웃한 음이 반음으로 붙지 않는다.
+abbrev pub Smooth : List ℕ → Type 0
+Smooth [] = ⊤
+Smooth (_ ∷ []) = ⊤
+Smooth (a ∷ b ∷ rest) = (b ≢ a + 1) × (a ≢ b + 1) × Smooth (b ∷ rest)
+
+-- 중심에서 내려가 쌓기 시작하는 반음 수의 후보.
+abbrev pub Lowered : ℕ → Type 0
+Lowered down = (down ≡ 4) ⊎ (down ≡ 7) ⊎ (down ≡ 10)
+
+abbrev pub After : Option ℕ → List ℕ → List ℕ
+After None l = l
+After (Some a) l = a ∷ l
+
+-- 박자 ------------------------------------------------------------------------------------------------------------------------
+
+abbrev pub sum : List ℕ → ℕ
+sum [] = 0
+sum (l ∷ rest) = l + sum rest
+
+abbrev pub Positive : List ℕ → Type 0
+Positive [] = ⊤
+Positive (l ∷ rest) = (0 < l) × Positive rest
+
+-- 앞 음이 끝나는 자리에서 다음 음이 시작한다.
+abbrev pub laid : ℕ → List ℕ → List ℕ
+laid _ [] = []
+laid at (l ∷ rest) = at ∷ laid (at + l) rest
+
+-- 있으면 빈틈없이 꽉 채운 자리들이고, 없으면 정말로 채울 수 없는 길이들이다.
+abbrev pub Laid : List ℕ → ℕ → Option (List ℕ) → Type 0
+Laid lengths whole result = elim result [
+    | None ↦ ¬ (Positive lengths × (sum lengths ≡ whole))
+    | Some out ↦ Positive lengths × (sum lengths ≡ whole) × (out ≡ laid 0 lengths)
+    ]
+
+abbrev pub hits_in : List Bool → ℕ
+hits_in [] = 0
+hits_in (b ∷ rest) = cond b 1 0 + hits_in rest
+
+-- 어느 자리에서 어떤 길이로 잘라 세어도, 친 수가 완전히 고른 값 w * hits / steps에서 1 넘게 벗어나지 않는다.
+abbrev pub Even : ℕ → ℕ → List Bool → Type 0
+Even hits steps cells = (a w : ℕ) → a + w ≤ steps
+    → (hits_in (take w (drop a cells)) * steps < w * hits + steps) × (w * hits < hits_in (take w (drop a cells)) * steps + steps)
+
+abbrev pub onsets : ℕ → ℕ → ℕ → List Bool
+onsets hits steps zero = []
+onsets hits steps (suc m) = onsets hits steps m ++ [ ltb (m * hits % steps) hits ]
+
+-- 증명 중간에 쓰는 말 -----------------------------------------------------------------------------------------------------------
+
+-- n번째 앞의 음과 만드는 쌍 전부, 그리고 n번째 음이 m번째 앞의 음과 만드는 쌍까지는 찾아 두었다.
+abbrev pub Searched : List (ℕ × ℕ) → List Sound → ℕ → ℕ → ℕ → Type 0
+Searched found sounds least n m = (i j : ℕ) → i < j → (i < n) ⊎ ((i ≡ n) × (j < m)) → Clash sounds least i j → Finds found i j
+
+abbrev pub Real : List (ℕ × ℕ) → List Sound → ℕ → Type 0
+Real found sounds least = (i j : ℕ) → Finds found i j → (i < j) × Clash sounds least i j
+
+abbrev pub Sounds : List ℕ → List ℕ → Type 0
+Sounds tones result = (n : ℕ) × (n ≤ length tones) × (map class result ≡ turned n tones)
+
+abbrev pub Near : ℕ → List ℕ → Type 0
+Near center result = (low : ℕ) × (center ≤ low + 10) × (low ≤ center) × Close low result
+
+-- 앞의 자리바꿈들과, n번째 자리바꿈의 d보다 덜 내려간 후보까지 가운데 매끄러운 것이 있었으면 고른 것도 매끄럽다.
+abbrev pub Tried : List ℕ → ℕ → ℕ → ℕ → List ℕ → Type 0
+Tried tones center n d best = (i down : ℕ) → (i < n) ⊎ ((i ≡ n) × (down < d)) → Lowered down
+    → Smooth (stack tones i (center - down)) → Smooth best
+
+-- 스윙 뒤의 자리. 480틱은 16분음표 둘이다.
+abbrev pub swung_in : ℕ → ℕ → ℕ
+swung_in late inside = cond (ltb inside 240) (inside * (240 + late) / 240) (240 + late + (inside - 240) * (240 - late) / 240)
+
+abbrev pub swung : ℕ → ℕ → ℕ
+swung late at = at - at % 480 + swung_in late (at % 480)

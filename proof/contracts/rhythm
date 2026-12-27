@@ -1,0 +1,14 @@
+pub fn starts(lengths: &[u32], whole: u32) -> Option<Vec<u32>>
+    ensures { specs.Laid lengths.now whole result }
+
+pub fn euclid(hits: u32, steps: u32) -> Vec<bool>
+    requires { (0 < hits) × (hits ≤ steps) × (steps ≤ 1000) }
+    ensures size { length result ≡ steps }
+    ensures count { specs.hits_in result ≡ hits }
+    ensures even { specs.Even hits steps result }
+
+pub fn swing(at: u32, late: u32) -> u32
+    requires { (late ≤ 120) × (at < 2000000000) }
+    ensures is { result ≡ specs.swung late at }
+    ensures on { at % 480 ≡ 0 → result ≡ at }
+    ensures off { at % 480 ≡ 240 → result ≡ at + late }

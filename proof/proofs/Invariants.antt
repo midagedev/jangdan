@@ -1,0 +1,61 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, max, min, not, refl, take, true,
+    ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from native.List use elements, get_elem?, get_elem?-eq-none, get_or, lengths
+from std.List use append-nil, append_assoc
+from std.List use map
+from std.Path use ap, subst, sym, ◌∙◌
+from Rattle.theory.specs use After, Clash, Classes, Close, Even, Finds, Laid, Lowered, Near, Real, Searched, Sounds, Tried, Positive, Rub, Smooth, above, class, climb,
+    hits_in, laid, onsets, stack, sum, together, turned
+from Rattle.theory.crate.given use harmony-clashes-given, harmony-smooth-given, harmony-stack-given, harmony-voicing-given,
+    rhythm-euclid-given, rhythm-starts-given
+
+abbrev pub harmony-clashes {𝓁} : harmony-clashes-given {𝓁, _}
+harmony-clashes = record {
+  loop-i = λ now. (now.i ≤ length now.sounds.now) × Searched now.found now.sounds.now now.least now.i 0
+      × Real now.found now.sounds.now now.least;
+  loop-i-measure = λ now. length now.sounds - now.i;
+  loop-j = λ now. (now.i < now.j) × (now.j ≤ length now.sounds.now) × Searched now.found now.sounds.now now.least now.i now.j
+      × Real now.found now.sounds.now now.least;
+  loop-j-measure = λ now. length now.sounds - now.j;
+}
+
+abbrev pub harmony-stack {𝓁} : harmony-stack-given {𝓁, _}
+harmony-stack = record {
+  loop-class = λ now. Classes now.class-iterator × (now.next + 12 * (length now.class-iterator + now.inversion) ≤ 271)
+      × (now.out ++ climb now.next (now.class-iterator ++ take now.inversion now.tones.now) ≡ stack now.tones.now now.inversion now.low);
+  loop-class-2 = λ now. Classes now.class-iterator × (now.next + 12 * length now.class-iterator ≤ 271)
+      × (now.out ++ climb now.next now.class-iterator ≡ stack now.tones.now now.inversion now.low);
+}
+
+abbrev pub harmony-smooth {𝓁} : harmony-smooth-given {𝓁, _}
+harmony-smooth = record {
+  loop-pitch = λ now. Smooth now.pitches.now ↔ Smooth (After now.before now.pitch-iterator);
+}
+
+abbrev pub harmony-voicing {𝓁} : harmony-voicing-given {𝓁, _}
+harmony-voicing = record {
+  loop-inversion = λ now. (now.inversion ≤ length now.tones.now) × (now.best_smooth ≡ true ↔ Smooth now.best)
+      × Sounds now.tones.now now.best × Near now.center now.best × Tried now.tones.now now.center now.inversion 0 now.best;
+  loop-inversion-measure = λ now. length now.tones - now.inversion;
+  loop-down = λ now. ((now.down ≡ 4) ⊎ (now.down ≡ 7) ⊎ (now.down ≡ 10) ⊎ (now.down ≡ 13))
+      × (now.best_smooth ≡ true ↔ Smooth now.best)
+      × Sounds now.tones.now now.best × Near now.center now.best × Tried now.tones.now now.center now.inversion now.down now.best;
+  loop-down-measure = λ now. 13 - now.down;
+}
+
+abbrev pub rhythm-starts {𝓁} : rhythm-starts-given {𝓁, _}
+rhythm-starts = record {
+  loop-length = λ now. (now.at ≤ now.whole) × (now.at + sum now.length-iterator ≡ sum now.lengths.now)
+      × (Positive now.length-iterator ↔ Positive now.lengths.now) × (now.out ++ laid now.at now.length-iterator ≡ laid 0 now.lengths.now);
+}
+
+abbrev pub rhythm-euclid {𝓁} : rhythm-euclid-given {𝓁, _}
+rhythm-euclid = record {
+  loop-k = λ now. (now.k ≤ now.steps) × (now.out ≡ onsets now.hits now.steps now.k);
+  loop-k-measure = λ now. now.steps - now.k;
+}

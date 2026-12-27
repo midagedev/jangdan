@@ -1,0 +1,51 @@
+title 장치 견본
+tempo 120
+loudness -14
+space 0.8
+
+inst  drytone:  vox rev=0.05 dly=0
+inst  echoed:   vox rev=0.05 dly=0 del=0.7 delt=3 delf=0.55
+inst  plain:    pad a=0.02 cut=6000 cho=0 rev=0.1 gain=-16
+inst  phased:   pad a=0.02 cut=6000 cho=0 rev=0.1 pha=1 phat=16 phaf=0.7 gain=-16
+inst  flanged:  pad a=0.02 cut=6000 cho=0 rev=0.1 fla=0.9 flat=32 flaf=0.7 gain=-16
+inst  chorused: pad a=0.02 cut=6000 cho=0.9 rev=0.1 gain=-16
+inst  chopped:  pad a=0.02 cut=6000 cho=0 rev=0.1 chop=1 chopt=1 gain=-16
+inst  still:    reese cut=700 wdep=0 duck=0 gain=-3
+inst  reso:     reese cut=700 wdep=0 duck=0 gain=-3
+inst  steps:    reese cut=700 wdep=0 duck=0 res=0.75 gain=-3
+inst  ringed:   reese cut=2500 wdep=0 duck=0 gain=-3
+inst  crushed:  reese cut=2500 wdep=0 duck=0 gain=-3
+
+# 레조넌스와 컷오프를 다른 길이로 흔들면 무늬가 겹친다.
+lfo reso: res 0.1 0.92 sine 32
+lfo reso: cut 250 3500 sine 4
+lfo steps: cut 200 5000 rand 1
+lfo ringed: ring 60 900 tri 16
+lfo crushed: crush 0.1 0.9 up 16
+
+[dry 2]
+drytone: F5:3 Ab5:3 C6:2 -:8 | Bb5:3 Ab5:3 F5:2 -:8
+[delay 2]
+echoed: F5:3 Ab5:3 C6:2 -:8 | Bb5:3 Ab5:3 F5:2 -:8
+[pad 2]
+plain: [F4 Ab4 C5 Eb5]:16 | [Db4 F4 Ab4 C5]:16
+[phaser 2]
+phased: [F4 Ab4 C5 Eb5]:16 | [Db4 F4 Ab4 C5]:16
+[flanger 2]
+flanged: [F4 Ab4 C5 Eb5]:16 | [Db4 F4 Ab4 C5]:16
+[chorus 2]
+chorused: [F4 Ab4 C5 Eb5]:16 | [Db4 F4 Ab4 C5]:16
+[chop 2]
+chopped: [F4 Ab4 C5 Eb5]:16 | [Db4 F4 Ab4 C5]:16
+[bass 2]
+still: F2:16 | Db2:16
+[reso 2]
+reso: F2:16 | Db2:16
+[steps 2]
+steps: F2:16 | Db2:16
+[ring 2]
+ringed: F2:16 | Db2:16
+[crush 2]
+crushed: F2:16 | Db2:16
+
+play dry delay pad phaser flanger chorus chop bass reso steps ring crush

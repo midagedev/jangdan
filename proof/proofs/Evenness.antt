@@ -1,0 +1,120 @@
+-- 유클리드 리듬은 어디를 잘라 보아도 고르다.
+from RattleGenerated.Prelude use ThisTarget
+mod Evenness ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, max, min, not, refl, take, true,
+    ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from native.List use elements, get_elem?, get_elem?-eq-none, get_or, lengths
+from std.List use append-nil, append_assoc
+from std.List use map
+from std.Path use ap, subst, sym, ◌∙◌
+from Rattle.theory.specs use After, Clash, Classes, Close, Even, Finds, Laid, Lowered, Positive, Rub, Smooth, above, class, climb,
+    hits_in, laid, onsets, stack, sum, together, turned
+from native.Nat use add-mul, div-add-mod', mod-lt, mul-le-mul_right, mul_comm, lt_of_mul-lt-mul_right
+from native.List use take-add, take-append_of_le, take_of_length-le
+
+cases : (a b : ℕ) → (a < b) ⊎ (b ≤ a)
+cases a b = grind
+
+-- 앞에서 m칸까지 친 수 p: p * n은 m * h에서 한 칸 폭 안에 있다.
+abbrev Keeps : ℕ → ℕ → ℕ → ℕ → Type 0
+Keeps h n x p = (p * n + h ≤ x + n) × (x < p * n + h)
+
+under : (n h p q r : ℕ) → h ≤ n → r < h → Keeps h n (q * n + r) p → p ≡ q
+under n h p q r fits less keeps = elim (cases p q) [
+    | inl low ↦ let far : (p + 1) * n ≤ q * n = mul-le-mul_right n (omega (low)) in
+        let wide = add-mul p 1 n in absurd (omega (far, wide, keeps, fits))
+    | inr high ↦ elim (cases q p) [
+        | inl over ↦ let far : (q + 1) * n ≤ p * n = mul-le-mul_right n (omega (over)) in
+            let wide = add-mul q 1 n in absurd (omega (far, wide, keeps, less))
+        | inr same ↦ omega (high, same)
+        ]
+    ]
+
+past : (n h p q r : ℕ) → r < n → h ≤ r → Keeps h n (q * n + r) p → p ≡ q + 1
+past n h p q r fits more keeps = elim (cases q p) [
+    | inr low ↦ let far : p * n ≤ q * n = mul-le-mul_right n low in absurd (omega (far, keeps, more))
+    | inl high ↦ elim (cases (q + 1) p) [
+        | inl over ↦ let far : (q + 2) * n ≤ p * n = mul-le-mul_right n (omega (over)) in
+            let wide = add-mul q 2 n in absurd (omega (far, wide, keeps, fits))
+        | inr same ↦ omega (high, same)
+        ]
+    ]
+
+pub hits_append : (a b : List Bool) → hits_in (a ++ b) ≡ hits_in a + hits_in b
+hits_append [] b = omega
+hits_append (c ∷ a) b = let more = hits_append a b in grind (more)
+
+pub onsets_length : (h n m : ℕ) → length (onsets h n m) ≡ m
+onsets_length h n zero = refl
+onsets_length h n (suc m) = let more = onsets_length h n m in grind (lengths, more)
+
+pub keeps : (h n m : ℕ) → 0 < h → h ≤ n → Keeps h n (m * h) (hits_in (onsets h n m))
+keeps h n zero some fits = (omega (fits) , omega (some))
+keeps h n (suc m) some fits =
+    let before = keeps h n m some fits in
+    let p = hits_in (onsets h n m) in
+    let q = m * h / n in
+    let r = m * h % n in
+    let split : q * n + r ≡ m * h = div-add-mod' (m * h) n in
+    let small : r < n = mod-lt (m * h) (omega (some, fits)) in
+    let now : Keeps h n (q * n + r) p = subst (λ x. Keeps h n x p) (sym split) before in
+    let next = add-mul m 1 h in
+    let counted = hits_append (onsets h n m) [ ltb r h ] in
+    elim (cases r h) [
+        | inl less ↦
+            let is : p ≡ q = under n h p q r fits less now in
+            let one : hits_in (onsets h n (suc m)) ≡ p + 1 = grind (counted, less) in
+            let scaled : p * n ≡ q * n = ap (λ x. x * n) is in
+            let wide = add-mul p 1 n in
+            subst (λ x. Keeps h n (suc m * h) x) (sym one) (grind_qf (split, small, scaled, wide, next, less, fits) , grind_qf (split, small, scaled, wide, next, less, fits, some))
+        | inr more ↦
+            let is : p ≡ q + 1 = past n h p q r small more now in
+            let none : hits_in (onsets h n (suc m)) ≡ p = grind (counted, more) in
+            let scaled : p * n ≡ (q + 1) * n = ap (λ x. x * n) is in
+            let wide = add-mul q 1 n in
+            subst (λ x. Keeps h n (suc m * h) x) (sym none) (grind_qf (split, small, scaled, wide, next, more, fits) , grind_qf (split, small, scaled, wide, next, more, fits, some))
+        ]
+
+take_onsets : (h n m more : ℕ) → take m (onsets h n (m + more)) ≡ onsets h n m
+take_onsets h n m zero = grind (lengths, onsets_length h n m, take_of_length-le (onsets h n m) {i = m})
+take_onsets h n m (suc more) =
+    let known = take_onsets h n m more in
+    let long : m ≤ length (onsets h n (m + more)) = omega (onsets_length h n (m + more)) in
+    let grown : m + suc more ≡ suc (m + more) = omega in
+    ap (λ t. take m (onsets h n t)) grown
+        ∙ take-append_of_le m (onsets h n (m + more)) [ ltb ((m + more) * h % n) h ] long ∙ known
+
+window : (h n a w : ℕ) (cells : List Bool) → take (a + w) cells ≡ onsets h n (a + w) → take a cells ≡ onsets h n a
+    → hits_in (onsets h n (a + w)) ≡ hits_in (onsets h n a) + hits_in (take w (drop a cells))
+window h n a w cells whole part =
+    ap hits_in (sym whole ∙ take-add a w cells) ∙ hits_append (take a cells) (take w (drop a cells))
+        ∙ ap (λ l. hits_in l + hits_in (take w (drop a cells))) part
+
+pub even : (h n : ℕ) → 0 < h → h ≤ n → Even h n (onsets h n n)
+even h n some fits a w within =
+    let cells = onsets h n n in
+    let c = hits_in (take w (drop a cells)) in
+    let p = hits_in (onsets h n a) in
+    let rest : (a + w) + (n - (a + w)) ≡ n = omega (within) in
+    let whole : take (a + w) cells ≡ onsets h n (a + w) =
+        subst (λ t. take (a + w) (onsets h n t) ≡ onsets h n (a + w)) rest (take_onsets h n (a + w) (n - (a + w))) in
+    let rest' : a + (n - a) ≡ n = omega (within) in
+    let part : take a cells ≡ onsets h n a = subst (λ t. take a (onsets h n t) ≡ onsets h n a) rest' (take_onsets h n a (n - a)) in
+    let counted = window h n a w cells whole part in
+    let low = keeps h n a some fits in
+    let high = subst (λ q. Keeps h n ((a + w) * h) q) counted (keeps h n (a + w) some fits) in
+    let spread = add-mul p c n in
+    let spread' = add-mul a w h in
+    (omega (low, high, spread, spread', some) , omega (low, high, spread, spread', some))
+
+pub count : (h n : ℕ) → 0 < h → h ≤ n → hits_in (onsets h n n) ≡ h
+count h n some fits =
+    let p = hits_in (onsets h n n) in
+    let known = keeps h n n some fits in
+    let turn : n * h ≡ h * n = mul_comm n h in
+    let least : h * n < (p + 1) * n = let wide = add-mul p 1 n in omega (known, turn, wide, fits) in
+    let most : p * n < (h + 1) * n = let wide = add-mul h 1 n in omega (known, turn, wide, some) in
+    omega (lt_of_mul-lt-mul_right n least, lt_of_mul-lt-mul_right n most)

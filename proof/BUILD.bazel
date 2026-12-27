@@ -1,0 +1,2 @@
+# Bazel이 아니라 rattle-prove가 읽는다.
+rattle_library(name = "theory")

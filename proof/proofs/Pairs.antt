@@ -1,0 +1,81 @@
+-- 모든 쌍을 한 번씩 보면 빠지는 충돌도, 없는 충돌도 없다.
+from RattleGenerated.Prelude use ThisTarget
+mod Pairs ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use suc, zero
+from RattleGenerated.Prelude use
+    Bool, List, None, Option, Some, [], cond, drop, eqb, false, inl, inr, leb, length, ltb, max, min, not, refl, take, true,
+    ℕ, ⊤, ◌%◌, ◌&&◌, ◌*◌, ◌++◌, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌||◌, ◌↔◌, ◌∷◌, ◌≡◌, ◌≢◌, ◌≤◌, ◌⊎◌
+from native.List use elements, get_elem?, get_elem?-eq-none, get_or, lengths
+from std.List use append-nil, append_assoc
+from std.List use map
+from std.Path use ap, subst, sym, ◌∙◌
+from Rattle.theory.specs use After, Clash, Classes, Close, Even, Finds, Laid, Lowered, Positive, Rub, Smooth, above, class, climb,
+    hits_in, laid, onsets, stack, sum, together, turned
+from Rattle.core.specs.Lemmas.Unsafe.Elements use at_back, at_bound, at_front
+from Rattle.theory.specs use Real, Searched
+from Rattle.theory.types use harmony-Sound as Sound
+
+finds_more : (found : List (ℕ × ℕ)) (x : ℕ × ℕ) (i j : ℕ) → Finds found i j → Finds (found ++ [ x ]) i j
+finds_more found x i j (k , there) = (k , grind (at_front, at_bound, there))
+
+finds_new : (found : List (ℕ × ℕ)) (i j : ℕ) → Finds (found ++ [ (i , j) ]) i j
+finds_new found i j = (length found , at_back found [ (i , j) ] (length found) 0 omega)
+
+finds_old : (found : List (ℕ × ℕ)) (x : ℕ × ℕ) (i j : ℕ) → Finds (found ++ [ x ]) i j → Finds found i j ⊎ ((i ≡ x.0) × (j ≡ x.1))
+finds_old [] x i j (zero , there) = inr (grind (there) , grind (there))
+finds_old [] x i j (suc k , there) = absurd (grind (there))
+finds_old (y ∷ found) x i j (zero , there) = inl (zero , there)
+finds_old (y ∷ found) x i j (suc k , there) = elim (finds_old found x i j (k , there)) [
+    | inl (k' , there') ↦ inl (suc k' , there')
+    | inr same ↦ inr same
+    ]
+
+last_one : (i j n m : ℕ) → (i < n) ⊎ ((i ≡ n) × (j < m + 1)) → ((i < n) ⊎ ((i ≡ n) × (j < m))) ⊎ ((i ≡ n) × (j ≡ m))
+last_one i j n m before = grind (before)
+
+pub searched_skip : (found : List (ℕ × ℕ)) (sounds : List Sound) (least n m : ℕ) → Searched found sounds least n m
+    → (Clash sounds least n m → ⊥) → Searched found sounds least n (m + 1)
+searched_skip found sounds least n m known none i j order before clash = elim (last_one i j n m before) [
+    | inl old ↦ known i j order old clash
+    | inr (same , same') ↦ absurd (none (subst (λ y. Clash sounds least n y) same' (subst (λ x. Clash sounds least x j) same clash)))
+    ]
+
+pub searched_push : (found : List (ℕ × ℕ)) (sounds : List Sound) (least n m : ℕ) → Searched found sounds least n m
+    → Searched (found ++ [ (n , m) ]) sounds least n (m + 1)
+searched_push found sounds least n m known i j order before clash = elim (last_one i j n m before) [
+    | inl old ↦ finds_more found (n , m) i j (known i j order old clash)
+    | inr (same , same') ↦
+        subst (λ x. Finds (found ++ [ (n , m) ]) x j) (sym same) (subst (λ y. Finds (found ++ [ (n , m) ]) n y) (sym same') (finds_new found n m))
+    ]
+
+pub real_push : (found : List (ℕ × ℕ)) (sounds : List Sound) (least n m : ℕ) → Real found sounds least → n < m → Clash sounds least n m
+    → Real (found ++ [ (n , m) ]) sounds least
+real_push found sounds least n m known order clash i j finds = elim (finds_old found (n , m) i j finds) [
+    | inl old ↦ known i j old
+    | inr (same , same') ↦ (grind (order, same, same') ,
+        subst (λ x. Clash sounds least x j) (sym same) (subst (λ y. Clash sounds least n y) (sym same') clash))
+    ]
+
+inside : (sounds : List Sound) (least i j : ℕ) → Clash sounds least i j → (i < length sounds) × (j < length sounds)
+inside sounds least i j (a , b , there , there' , _ , _) = (at_bound sounds i there , at_bound sounds j there')
+
+pub searched_row : (found : List (ℕ × ℕ)) (sounds : List Sound) (least n m : ℕ) → length sounds ≤ m → Searched found sounds least n m
+    → Searched found sounds least (n + 1) 0
+searched_row found sounds least n m whole known i j order before clash =
+    let bound = inside sounds least i j clash in
+    let earlier : (i < n) ⊎ ((i ≡ n) × (j < m)) = grind (before, bound, whole) in
+    known i j order earlier clash
+
+pub searched_all : (found : List (ℕ × ℕ)) (sounds : List Sound) (least n : ℕ) → length sounds ≤ n → Searched found sounds least n 0
+    → (i j : ℕ) → i < j → Clash sounds least i j → Finds found i j
+searched_all found sounds least n whole known i j order clash =
+    let bound = inside sounds least i j clash in known i j order (inl (omega (bound, whole))) clash
+
+pub no_clash : (sounds : List Sound) (least i j : ℕ) (a b : Sound) → get_elem? sounds i ≡ Some a → get_elem? sounds j ≡ Some b
+    → ((Rub a.pitch b.pitch × (least ≤ together a b)) → ⊥) → Clash sounds least i j → ⊥
+no_clash sounds least i j a b there there' none (a' , b' , is , is' , rub , long) =
+    let one : a' ≡ a = grind (is, there) in
+    let other : b' ≡ b = grind (is', there') in
+    none (subst (λ y. Rub a.pitch y.pitch × (least ≤ together a y)) other
+        (subst (λ x. Rub x.pitch b'.pitch × (least ≤ together x b')) one (rub , long)))

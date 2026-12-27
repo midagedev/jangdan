@@ -1,41 +1,125 @@
-# 장단 · Jangdan
+<div align="center">
 
-다락방에서 밤새 도는, 브라우저 액시드 신스 + 노동요 오토파일럿. 만지면 악기, 두면 라디오, 모이면 방송.
+# Jangdan
 
-**상태: Phase 1 구현 중(2026-09).** Phase 0 스파이크(워클릿 엔진·Ebitengine UI)는 통과했고, 제품 골격이 올라갔습니다.
+**The procedural synth-music generator for agents.**
 
-라이브: https://midagedev.github.io/jangdan/ (`app/` 방 뷰·기기 뷰, `worklet/` 계측 페이지)
+One number becomes a finished song. Your agent edits it as text.<br>
+You listen, and say what to change.
 
-## 구조
+[![The demo: five towers twist, stop one by one, and light the city](docs/media/play.webp)](https://jangdan.midagedev.com/)
 
-| 디렉터리 | 역할 |
-|---|---|
-| `engine/` | 순수 Go DSP·시퀀서. 베이스라인 2(다이오드 래더 근사·슬라이드·액센트), 드럼 6보이스(BD SD CH OH CP CY, 전부 합성), 이펙트 3(사이드체인 덕킹·드라이브·템포 딜레이). 명령(`Cmd`)으로만 조작하고, 파라미터는 12비트로 양자화해 저장합니다 |
-| `cmd/worklet/` | 엔진의 TinyGo `wasm-unknown` 진입점. AudioWorklet 안에서 돕니다 |
-| `session/` | 이벤트 로그·키프레임·시드 단어·URL 직렬화. "로그가 정본"입니다 |
-| `resident/` | 레지던트 DJ: 패턴 생성기·에너지 곡선·바이브 3종·포모도로·MANUAL 잠금 |
-| `app/` | Ebitengine(Go wasm) 앱. `core/` 공용 계약, `view/room/` 방 뷰, `view/device/` 기기 뷰, `web/` 워클릿 호스트(host.js·processor.js) |
-| `tools/` | 게이트·빌드·배포·fal.ai 파이프라인(`rack/` 기기 패널, `font/` 글리프 아틀라스) |
-| `cf/` | 계측 리포트·텔레메트리를 받는 Cloudflare Worker |
-| `spike/` | Phase 0 계측 스파이크(동결) |
+### [▶ Hear what it makes: press play in the web demo](https://jangdan.midagedev.com/)
 
-원칙 하나로 묶입니다. 사람 손이든 레지던트든 엔진에 닿는 변경은 전부 `engine.Cmd`이고, 호스트가 블록 인덱스와 저자를 붙여 기록합니다. 리플레이·URL 열기·서버 렌더는 "새 엔진 + 같은 로그"입니다.
+[한국어](README.ko.md)
 
-## 빌드와 게이트
+</div>
 
-```bash
-go test ./... && bash tools/check-fma.sh          # 엔진·세션·레지던트·뷰 테스트, FMA 0
-bash app/build.sh                                  # app.wasm + engine.wasm + 자산 복사
-node app/serve.mjs                                 # https://localhost:8444
-node app/measure.mjs --browser chromium            # 첫 소리·프레임·리플레이·텔레메트리 측정
-node tools/hash-node.mjs --seconds 30 --seed 1     # 네이티브(cmd/render) == node == 브라우저 해시 게이트
-node tools/hash-browser.mjs --browser webkit --seconds 30 --seed 1
-go run ./cmd/jdsess                                # 5분 손 조작 로그의 URL 길이 게이트(≤ 2000자)
-node tools/capture.mjs --out scratch/captures      # 방·기기 뷰 캡처(비전 판정 입력)
+---
+
+Synthesizers have knobs because people have hands. Agents have text.
+
+Jangdan is a whole studio that an agent can operate. It composes by rule, from a genre and a seed: harmony, groove, melody, arrangement, sound and mix. Then it plays the result on its own synths, all behind one small command and one plain text file.
+
+**No samples. No audio model. No plug-ins. No network.** Just music theory, oscillators and dice.
+
+Paste this into Claude Code, Codex, or anything that can run a command and edit a file:
+
+```text
+Set up Jangdan from https://github.com/midagedev/jangdan (follow skills/jangdan/SKILL.md),
+then make me a 90-second lofi track for a rainy coding video.
 ```
 
-요구: Go 1.26, TinyGo 0.42, binaryen(선택), Node 24, Playwright(측정·캡처). 규칙과 실측 노트는 `CLAUDE.md`, 계획은 `docs/impl-plan-2026-09-05.md`, 기획서는 `docs/plan-2026-09-05-v2.html`.
+And then just talk:
 
-## 라이선스
+> *Keep the melody, but make the chords sadder.*<br>
+> *Take the drums out for two bars before the hook.*<br>
+> *Sweep the filter into the drop, and bring it back smoothly.*<br>
+> *Give me the bass on its own, and a MIDI file.*
 
-코드는 MIT(`LICENSE`). 이름·캐릭터·아트 자산과 제3자 자산 고지는 `ASSETS-LICENSE`.
+## Why an agent can play it
+
+**The song is text.** It reads like a score, diffs like code, and lives in git.
+
+```text
+title Winter Bus Stop
+tempo 82
+
+[2-tune 4]
+chords: Bmaj9 | Bm6 | Bbm7 | Ebm9
+kick:   x......x..x..... | % | % | x......x..x....o
+lead:   C#5:6! C#5:2? Eb5:2~ C#5:6! | Ab4:3! Ab4:3 Ab4:6! -:4 | ...
+lead.lp: 800 17000
+```
+
+**It never starts from a blank page.** `jd make lofi 9` writes a finished song: twelve genres, each with its own rules for harmony, groove, hooks, arrangement and mix. Then the agent changes only what you asked for. A new tune over the same drums is one number.
+
+**It can check its own work.** An agent can't hear, so the engine tells it what it would have heard: which notes clash and in which bar, which part is buried, which chords would fit under the tune you want to keep.
+
+```console
+$ jd chords song.jd Ebmaj9 song,twin
+bright    swap Ebmaj9: Ebadd9 keep song twin           fits
+wistful   swap Ebmaj9: Cm7 keep song twin              fits
+tense     swap Ebmaj9: A7 keep song twin               4 clashes
+```
+
+**The same input gives the same song.** On a Mac, on a Linux box and in the browser, letter for letter. An edit changes what it says, and nothing else.
+
+## The demo
+
+[**jangdan.midagedev.com**](https://jangdan.midagedev.com/) is the engine as a slot machine. Five towers stand for Beat, Chords, Melody, Sound and Story. Press the button: a new song gets written, the city goes dark, the floors twist, and as each tower locks you hear its part come in. The lit windows are the actual notes, and the fireworks follow the melody.
+
+It has one big button and no knobs, on purpose. When you like what you hear, **Download** saves it as a WAV, free for any use, and **Remix in Claude Code** hands that exact song to your agent.
+
+## Install
+
+One file, about 2 MB, for macOS, Linux and Windows:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh
+```
+
+To keep the skill, copy [`skills/jangdan`](skills/jangdan) into `~/.claude/skills/`. With Rust, `cargo install --git https://github.com/midagedev/jangdan` builds the same program; it has no dependencies.
+
+| Command | |
+|---|---|
+| `jd make GENRE SEED out.jd` | Write a song: house, techno, synthwave, futurebass, dubstep, trance, vocaloid, chiptune, dnb, trap, lofi, ambient |
+| `jd again in.jd out.jd melody=7` | Rewrite one branch: harmony, rhythm, melody, form, sound or direct |
+| `jd show song.jd` | The map: sections, bars, chords, who plays where |
+| `jd chords song.jd CHORD [parts]` | Chords that could replace this one |
+| `jd check song.jd` | Clashing notes and loudness, part by part |
+| `jd render song.jd out.wav [parts]` | The finished song, or single parts |
+| `jd midi song.jd out.mid [parts]` | MIDI for your DAW |
+| `jd patches` | Every sound and setting |
+
+The full language is in [score.md](skills/jangdan/references/score.md).
+
+## Inside
+
+- **Sound.** Analog-style oscillators, FM, wavetables, hard sync, a humming formant voice, synthesised drums, reverbs, delays, tape, sidechain, multiband compression and a limiter. One Rust crate, no dependencies. In the browser it is a 500 KB download in an AudioWorklet.
+- **Proof.** The functions that find clashing notes, voice chords, fill bars, spread rhythms and apply swing are formally verified under stated conditions. [What is proved, and what isn't](docs/proof.md). Whether a song is *good* can't be proved. That part is yours.
+
+## What it can't do
+
+- Sing words. The voice hums and goes *la*.
+- Sound like a live band. It is a room full of synths.
+- Listen. Your agent can measure a song, but you are the one with ears.
+
+## In this repository
+
+| | |
+|---|---|
+| [`src/`](src) | The engine and the `jd` program |
+| [`skills/jangdan/`](skills/jangdan) | The skill for your agent, and the score language |
+| [`web/`](web) | The demo |
+| [`proof/`](proof) | Contracts and proofs for the music theory |
+
+If a song made you nod along, **a star ★ helps other people find it.** The cat in the window would like one too.
+
+*Jangdan* (장단) is the Korean word for the rhythmic cycles that hold a piece of music together.
+
+## License
+
+**The music you make is free to use for anything, paid work included, with no credit needed** ([CC0](MUSIC-LICENSE.md)). The same seed gives everyone the same song, so it isn't exclusive.
+
+The code is [MIT](LICENSE). The name, characters and artwork have their own terms in [`ASSETS-LICENSE`](ASSETS-LICENSE).

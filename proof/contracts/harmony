@@ -1,0 +1,35 @@
+ghost { from native.List use get_elem? as at };
+
+pub fn rubs(a: u32, b: u32) -> bool
+    ensures { result ≡ true ↔ specs.Rub a b }
+
+pub fn shared(a: Sound, b: Sound) -> u32
+    ensures { result ≡ specs.together a b }
+
+pub fn clashes(sounds: &[Sound], least: u32) -> Vec<(usize, usize)>
+    ensures all { (i j : ℕ) → i < j → specs.Clash sounds.now least i j → specs.Finds result i j }
+    ensures only { (i j : ℕ) → specs.Finds result i j → (i < j) × specs.Clash sounds.now least i j }
+
+pub fn above(low: u32, class: u32) -> u32
+    requires { (class < 12) × (low ≤ 1000) }
+    ensures is { result ≡ specs.above low class }
+    ensures sounds { specs.class result ≡ class }
+    ensures near { (low ≤ result) × (result < low + 12) }
+
+pub fn stack(tones: &[u32], inversion: usize, low: u32) -> Vec<u32>
+    requires { specs.Classes tones.now × (length tones.now ≤ 12) × (inversion ≤ length tones.now) × (low ≤ 127) }
+    ensures is { result ≡ specs.stack tones.now inversion low }
+    ensures sounds { specs.map specs.class result ≡ specs.turned inversion tones.now }
+    ensures close { specs.Close low result }
+
+pub fn smooth(pitches: &[u32]) -> bool
+    ensures { result ≡ true ↔ specs.Smooth pitches.now }
+
+pub fn voicing(tones: &[u32], center: u32, prev: &[u32]) -> Vec<u32>
+    requires { specs.Classes tones.now × (length tones.now ≤ 12) × (10 ≤ center) × (center ≤ 127) }
+    ensures sounds { (n : ℕ) × (n ≤ length tones.now) × (specs.map specs.class result ≡ specs.turned n tones.now) }
+    ensures close { (low : ℕ) × (center ≤ low + 10) × (low ≤ center) × specs.Close low result }
+    ensures smooth {
+        (n down : ℕ) → n < length tones.now → specs.Lowered down → specs.Smooth (specs.stack tones.now n (center - down))
+            → specs.Smooth result
+    }
