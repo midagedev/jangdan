@@ -76,8 +76,8 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
   $('remix').onclick = () => !R.busy && take(true); $('take').addEventListener('click', (v) => { if (v.target === $('take')) take(false); });
   $('copy').onclick = async () => { if (await copy($('text').textContent)) $('copy').textContent = 'Copied'; else { const s = getSelection(); s.selectAllChildren($('text')); $('copy').textContent = 'Selected'; } };
   function nudge() { if (!OPEN) return; try { if (localStorage.jangdanRemix) return; localStorage.jangdanRemix = 1; } catch {} $('remix').classList.add('hey'); }
-  // ── 드론: 가만 두면 난다. 첫 손길은 창가로 돌아오기만 하고, GitHub와 Download는 나는 동안에도 눌린다 ──
-  let landed = -1e9; const keeps = (v) => v.target.closest?.('.star,#get,#sail'), stop = (v) => { v.stopImmediatePropagation(); v.preventDefault(); };
+  // ── 드론: 가만 두면 난다. NEXT는 첫 손길에 다음 곡으로, 그 밖의 첫 손길은 창가로 돌아오기만 한다. GitHub, Download, Send는 나는 동안에도 눌린다 ──
+  let landed = -1e9; const keeps = (v) => { if (v.target.closest?.('#go')) { city.touch(); return true; } return v.target.closest?.('.star,#get,#send,#sail'); }, stop = (v) => { v.stopImmediatePropagation(); v.preventDefault(); };
   addEventListener('pointerdown', (v) => { if (keeps(v)) return; if (city.touch()) { landed = performance.now(); stop(v); } }, { capture: true });
   addEventListener('click', (v) => { if (!keeps(v) && performance.now() - landed < 900) stop(v); }, { capture: true });
   addEventListener('keydown', (v) => { if (['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(v.key)) return void (city.idle = 0); if (city.touch()) stop(v); }, { capture: true }); addEventListener('wheel', () => city.touch(), { passive: true });

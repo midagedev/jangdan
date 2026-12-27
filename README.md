@@ -19,7 +19,7 @@ You listen, and say what to change.
 
 Synthesizers have knobs because people have hands. Agents have text.
 
-Jangdan is a whole studio that an agent can operate. It composes by rule, from a genre and a seed: harmony, groove, melody, arrangement, sound and mix. Then it plays the result on its own synths, all behind one small command and one plain text file.
+Jangdan is a whole studio that an agent can operate. It composes procedurally, from a genre and a seed: harmony, groove, melody, arrangement, sound and mix. Then it plays the result on its own synths, all behind one small command and one plain text file.
 
 **No samples. No audio model. No plug-ins. No network.** Just music theory, oscillators and dice.
 
