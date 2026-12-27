@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id), body = document.body.classList, c
 await document.fonts.load('40px "Do Hyeon"');
 if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 'title', 'cat', 'get', 'send', 'style', 'load']) $(id).style.display = 'none'; await import('./film.js'); } else {
   const { Reels, GENRES } = await import('../play/reels.js'), { Engine } = await import('../engine/engine.js');
-  const NAME = { futurebass: 'Future bass', dnb: 'Drum & bass', lofi: 'Lo-fi' }, label = (k) => NAME[k] ?? k[0].toUpperCase() + k.slice(1);
+  const NAME = { futurebass: 'Future bass', dnb: 'Drum & bass', lofi: 'Lo-fi', twostep: 'Two-step' }, label = (k) => NAME[k] ?? k[0].toUpperCase() + k.slice(1);
   const R = (window.R = new Reels({ songs: '../songs/' })), city = (window.city = new City($('c'))), tw = city.tw;
   // 소리 장치를 만드는 데 0.1초쯤 멈춘다. 당길 때 멈칫하지 않게 미리 만들어 두고, 손이 닿으면 깨운다.
   const warm = Engine.start().then((e) => { if (!R.e) { e.record(false); R.e = e; } }, () => {}), wake = () => { R.e?.ctx.resume().catch(() => {}); return warm; };

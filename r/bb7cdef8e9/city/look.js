@@ -3,6 +3,8 @@ import * as T from './lib/three.module.js';
 import { NIGHT } from './ink.js';
 export const LOOK = {
   house:      [['#123c4e', '#1b5563', '#2c6f74'], '#0f2c37', ['#2a5964', '#17343e', '#3d7680'], ['#ff8a3d', '#ffd166', '#ff6b57', '#9be0c0', '#fff0c2'], ['#7d3b4c', '#c95b43', '#f0a052']],
+  electronica:[['#7a6a70', '#b58a72', '#ecc28c'], '#4f3f3a', ['#94786a', '#5f4a45', '#b8977e'], ['#ffb03f', '#ffdc8e', '#ff8f52', '#fff1cf', '#fff8e6'], ['#a8604a', '#e79a55', '#ffdf9e']],
+  twostep:    [['#11121c', '#1f2133', '#383b52'], '#0e0f18', ['#30334a', '#191b29', '#464a64'], ['#f3e7b0', '#86a9cf', '#c7b2e2', '#f0b94a', '#fbf8ec'], ['#2f2a48', '#6b5a80', '#c2a3a8']],
   lofi:       [['#1a2f4a', '#27425f', '#3c5a74'], '#13263a', ['#3a5673', '#213650', '#52708b'], ['#ffc36b', '#f6a55f', '#ffe3a3', '#9cc7e8', '#fff0c2'], ['#4a4568', '#8a5f73', '#d99a77']],
   synthwave:  [['#241a4a', '#4a2468', '#86306f'], '#1b1438', ['#45307a', '#271b4e', '#6446a0'], ['#ff5fa8', '#5ce1ff', '#ffd166', '#b98cff', '#ffe9f6'], ['#7b1f6d', '#e0487a', '#ff9d5c']],
   dubstep:    [['#0e2a26', '#174338', '#2a5f45'], '#0a201d', ['#25523f', '#133027', '#3b7556'], ['#c6ff4d', '#5cffb0', '#ffe14d', '#7de0ff', '#f4ffd1'], ['#3c6b1f', '#8fae2c', '#e6e35a']],
@@ -25,11 +27,11 @@ export const U = {
   uKick: { value: new T.Vector4() }, uRise: { value: 1 }, uLife: { value: null }, uSides: { value: 2 }, uCalm: { value: 0.4 }, uCount: { value: [0, 0, 0, 0, 0] }, uGrow: { value: [1, 1, 1, 1, 1] }, uSolo: { value: new T.Vector2(-1, 0) }, uFire: { value: new T.Vector4() }, uTall: { value: 1 }, uSnow: { value: 0 }, uOut: { value: 0 }, uMist: { value: 0 }, uStar: { value: 0 }, uMilky: { value: 0 }, uAurora: { value: 0 }, uMeteor: { value: -99 }, uSun: { value: new T.Vector3(0.05, 0.075, 1) }, uLay: { value: new T.Vector4(0, 0, 1, 0) }, uDark: { value: 1e5 }, uBreath: { value: 0 }, uFrom: { value: new T.Vector2() }, uBrush: NIGHT.uBrush,
 };
 export function paint(name) { const [s, e, f, l, w] = LOOK[name]; s.forEach((c, i) => U.uSky.value[i].copy(raw(c))); U.uEarth.value.copy(raw(e)); f.forEach((c, i) => U.uFace.value[i].copy(raw(c))); l.forEach((c, i) => U.uLight.value[i].copy(raw(c))); w.forEach((c, i) => U.uWarm.value[i].copy(raw(c))); }
-export const G = -262, TURN = 0.36, PX = 18, PZ = 15;             // 땅의 높이, 길의 기울기, 블록의 간격
+export const G = -262, TURN = 0, PX = 18, PZ = 15;             // 땅의 높이, 길의 기울기, 블록의 간격
 export const AIR = /* glsl */`
 precision highp float; precision highp int;
 uniform vec3 uSky[3], uEarth, uFace[3], uLight[5], uWarm[3]; uniform float uTime, uHot, uNight, uBeat, uBass, uRise, uTall, uNote, uNoteOn, uDark, uSnow, uOut, uMist; uniform vec2 uSolo; uniform vec4 uWave[6], uKick, uFire; uniform vec2 uFrom; uniform sampler2D uBrush;
-const float GY = ${G.toFixed(1)}; const mat2 GRID = mat2(${Math.cos(TURN)}, ${Math.sin(TURN)}, ${-Math.sin(TURN)}, ${Math.cos(TURN)});
+const float GY = ${G.toFixed(1)}; const mat2 GRID = mat2(${Math.cos(TURN).toFixed(5)}, ${Math.sin(TURN).toFixed(5)}, ${(-Math.sin(TURN)).toFixed(5)}, ${Math.cos(TURN).toFixed(5)});
 float h1(vec2 p){ p = fract(p * vec2(0.1031, 0.1030) + 0.17); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
 // 길을 따라 잰 거리: 둥근 마름모로 퍼진다.
 float walk(vec2 a, vec2 b){ vec2 d = abs(GRID * (a - b)); return mix(d.x + d.y, length(d), 0.62); }

@@ -39,6 +39,9 @@ const FORMS = {
   stack: () => f().ring(0, 0, 0.5, 0.32, 0, 0.94, 8, 1, null).ring(0, 0, 0.4, 0.4, 0.92, 1, 8, 6, 5),
   sign: () => f().box(-0.4, -0.34, -0.06, 0.06, 0, 0.3, 5, null).box(0.34, 0.4, -0.06, 0.06, 0, 0.3, 5, null).box(-h, h, -0.12, 0.12, 0.26, 1, 6, 1),
   arch: () => { const q = f(); for (const z of [-0.42, 0.42]) for (let i = 0; i < 10; i++) { const a = i / 10, b = (i + 1) / 10, y = (u) => Math.sin(u * Math.PI) * 0.92; q.quad([[a - h, y(a), z], [b - h, y(b), z], [b - h, y(b) + 0.12, z], [a - h, y(a) + 0.12, z]], 1); if (i) q.box(a - h - 0.004, a - h + 0.004, z - 0.02, z + 0.02, 0, y(a), 1, null); } return q; },
+  lantern: () => { const q = f(); for (const x of [-0.49, 0.49]) q.box(x - 0.01, x + 0.01, -0.1, 0.1, 0, 0.95, 5, null); q.box(-0.49, 0.49, -0.05, 0.05, 0.92, 0.95, 5, 5); for (const x of [-0.36, -0.12, 0.12, 0.36]) q.ring(x, 0, 0.05, 0.085, 0.52, 0.66, 6, 6, null).ring(x, 0, 0.085, 0.045, 0.66, 0.90, 6, 6, 6); return q; },
+  platform: () => { const q = f().box(-h, h, -h, h, 0, 0.24, 1); for (const z of [-0.40, 0.40]) q.box(-0.49, 0.49, z - 0.07, z + 0.07, 0.24, 0.27, 6, 6); for (let i = 0; i < 6; i++) q.box(-0.36 + i * 0.144, -0.345 + i * 0.144, -0.04, 0.04, 0.24, 0.9, 5, null); return q.box(-0.40, 0.40, -0.15, 0.15, 0.9, 1, 1); },
+  train: () => { const q = f(); for (let i = 0; i < 4; i++) { const a = -h + i / 4 + 0.006, b = a + 0.238; q.box(a, b, -0.44, 0.44, 0.08, 0.96, 1).box(a + 0.01, b - 0.01, -h, h, 0.42, 0.76, 6, null); } return q; },
   mid0: () => mid(4), mid1: () => mid(9), mid2: () => mid(14), mid3: () => mid(19), mid4: () => mid(24), mid5: () => mid(29),
 };
 export const forms = () => Object.fromEntries(Object.entries(FORMS).map(([k, make]) => [k, make().bake()]));
