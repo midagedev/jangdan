@@ -11,39 +11,39 @@ clip 2
 multi 0.6
 mono 130
 wide 0.6
-tone -0.6 -0.2 -0.7 2.6 -1.2
+tone -1.5 -0.2 -0.7 3.4 -1.0
 
-inst  lead:            anthem front=1 cut=4578 det=11 rev=0 plt=0.2 dly=0 del=0.30 spread=1 pres=-2 drive=0.15 duck=0.4 gain=-8.6
-layer core of lead:    core drive=0.2 duck=0.4 gain=-14.8
-layer sheen of lead:   sheen rev=0 plt=0.25 del=0.25 gain=-19.9
-inst  twin:            anthem rev=0 plt=0.25 dly=0 cut=3800 spread=1 det=16 give=0.5 gain=-13.6
-inst  song:            diva plt=0.5 del=0.3 cut=6500 gain=-11.0
+inst  lead:            anthem front=1 cut=4578 det=11 rev=0 plt=0.2 dly=0 del=0.30 spread=1 pres=-2 drive=0.15 duck=0.4 gain=-8.7
+layer core of lead:    core drive=0.2 duck=0.4 gain=-14.9
+layer sheen of lead:   sheen rev=0 plt=0.25 del=0.25 gain=-20.3
+inst  twin:            anthem rev=0 plt=0.25 dly=0 cut=3800 spread=1 det=16 give=0.5 gain=-13.9
+inst  song:            diva plt=0.5 del=0.3 cut=6500 gain=-10.9
 layer shade of song:   choir a=0.05 r=0.25 cut=2400 plt=0.6 gain=-23.7
-inst  keys:            keyspace r=0.25 d=1.1 rev=0 plt=0.4 gain=-16.9
-inst  pick:            harp rev=0 plt=0.5 del=0.3 cut=5000 gain=-7.4
-inst  strings:         strings rev=0 plt=0.6 cut=2600 duck=0 give=0.6 gain=-23.6
-inst  wall:            wall r=0.03 d=0.3 s=0.5 give=0.8 mud=-3 shine=1 duck=0.75 gain=-8.9
-inst  grr:             folded r=0.02 wdep=3.5 ott=0.8 grit=0.6 cho=0.4 duck=0.7 gain=-1.5
-inst  talk:            gargle pres=1 shine=0.5 duck=0.7 gain=2.2
-inst  zap:             zap pres=1.5 shine=1.5 spread=1 duck=0.7 gain=0.9
-inst  bite:            bite pres=1 shine=1 cho=0.3 duck=0.7 gain=0.8
-inst  sub:             sub r=0.03 drive=0.4 duck=0.75 gain=-5.0
+inst  keys:            keyspace r=0.25 d=1.1 rev=0 plt=0.4 gain=-16.0
+inst  pick:            harp rev=0 plt=0.5 del=0.3 cut=5000 gain=-7.6
+inst  strings:         strings rev=0 plt=0.6 cut=2600 duck=0 give=0.6 gain=-24.0
+inst  wall:            wall r=0.03 d=0.3 s=0.5 give=0.8 mud=-3 shine=1 duck=0.75 gain=-9.2
+inst  grr:             folded r=0.02 wdep=3.5 ott=0.8 grit=0.6 cho=0.4 duck=0.7 gain=-1.4
+inst  talk:            gargle pres=1 shine=0.5 duck=0.7 gain=2.4
+inst  zap:             zap pres=1.5 shine=1.5 spread=1 duck=0.7 gain=1.4
+inst  bite:            bite pres=1 shine=1 cho=0.3 duck=0.7 gain=0.9
+inst  sub:             sub r=0.03 drive=0.4 duck=0.75 gain=-3.9
 inst  kick:            stomp mud=-3 pres=3 shine=2 gain=-4.3
-inst  snare:           smack live=0.25 rev=0 plt=0.06 pres=2.5 shine=2 gain=-3.2
+inst  snare:           smack live=0.25 rev=0 plt=0.06 pres=2.5 shine=2 gain=-3.1
 layer crack of snare:  clap live=0.5 rev=0 gat=0.07 cho=0.4 gain=-4.1
 layer body of snare:   snap live=0.3 tune=1 gain=-10.0
 inst  hat:             metal live=0.8 pan=0.2 gain=1.8
-inst  open:            metalo live=0.5 pan=-0.25 cho=0.3 gain=-8.0
-inst  crash:           crash rev=0 plt=0.25 cho=0.4 gain=-14.8
-inst  shout:           chops plt=0.2 del=0.2 pres=2 gain=-2.5
+inst  open:            metalo live=0.5 pan=-0.25 cho=0.3 gain=-8.2
+inst  crash:           crash rev=0 plt=0.25 cho=0.4 gain=-14.4
+inst  shout:           chops plt=0.2 del=0.2 pres=2 gain=-4.3
 inst  climb:           wall r=0.03 d=0.3 s=0.5 gain=-8.5
-layer haze of climb:   supersaw rev=0 dly=0 plt=0.3 r=0.05 hp=400 gain=-16.7
-inst  rise:            gust gain=6.5
-inst  tap:             stomp hp=200 gain=-8.3
-inst  tom:             tom live=0.6 plt=0.15 gain=-8.1
-inst  riser:           riser gain=-21.7
-inst  back:            swell gain=-7.5
-inst  fall:            boom gain=-12.6
+layer haze of climb:   supersaw rev=0 dly=0 plt=0.3 r=0.05 hp=400 gain=-16.3
+inst  rise:            gust gain=-5.8
+inst  tap:             stomp hp=200 gain=-9.1
+inst  tom:             tom live=0.6 plt=0.15 gain=-8.3
+inst  riser:           riser gain=-21.5
+inst  back:            swell gain=-9.4
+inst  fall:            boom gain=-12.3
 lfo   climb: cut 450 9000 up 64
 lfo   haze: cut 300 12000 up 64
 lfo   rise: cut 250 9000 up 64

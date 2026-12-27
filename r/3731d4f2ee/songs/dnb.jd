@@ -12,28 +12,28 @@ clip 2
 multi 0.55
 mono 130
 wide 0.6
-tone 1.2 -0.2 1.1 2.2 -4.0
+tone 1.6 -0.2 1.0 2.4 -4.0
 
-inst  song:            rhodes a=0.004 cut=3000 rev=0 plt=0.45 del=0.4 drive=0.25 front=1 pres=-2 duck=0 gain=-13.2
-layer shade of song:   choir a=0.06 r=0.3 cut=1800 duck=0 gain=-21.0
-inst  keys:            lantern give=0.6 mud=-3 gain=-10.7
-inst  drops:           glass rev=0 plt=0.6 del=0.45 cut=5000 give=0.5 gain=-16.4
-inst  roll:            felt a=0.003 cut=4200 rev=0 plt=0.3 del=0.25 give=0.6 mud=-4 spread=1 hp=200 gain=-7.0
-inst  pad:             strings rev=0 plt=0.6 cut=1400 duck=0.1 give=0.8 mud=-5 spread=1 hp=280 gain=-18.3
+inst  song:            rhodes a=0.004 cut=3000 rev=0 plt=0.45 del=0.4 drive=0.25 front=1 pres=-2 duck=0 gain=-13.5
+layer shade of song:   choir a=0.06 r=0.3 cut=1800 duck=0 gain=-20.8
+inst  keys:            lantern give=0.6 mud=-3 gain=-10.6
+inst  drops:           glass rev=0 plt=0.6 del=0.45 cut=5000 give=0.5 gain=-16.6
+inst  roll:            felt a=0.003 cut=4200 rev=0 plt=0.3 del=0.25 give=0.6 mud=-4 spread=1 hp=200 gain=-6.1
+inst  pad:             strings rev=0 plt=0.6 cut=1400 duck=0.1 give=0.8 mud=-5 spread=1 hp=280 gain=-18.5
 inst  sub:             round late=0 loose=0 duck=0.35 drive=0.6 gain=-1.6
-inst  growl:           reese r=0.03 cut=1900 ott=0.6 wdep=2.2 spread=1 duck=0.35 gain=-4.8
-inst  kick:            bang live=0.4 tune=1 pres=2 gain=-7.5
+inst  growl:           reese r=0.03 cut=1900 ott=0.6 wdep=2.2 spread=1 duck=0.35 gain=-4.5
+inst  kick:            bang live=0.4 tune=1 pres=2 gain=-7.4
 inst  snare:           snap live=0.6 tune=2 plt=0.1 pres=3 shine=2 gain=-7.3
-layer crack of snare:  snare live=0.5 rev=0 gat=0.03 cho=0.3 gain=-8.3
-inst  soft:            snap live=1 tune=3 cut=6000 plt=0.05 pan=0.1 gain=-9.9
-inst  ride:            ride live=0.8 pan=-0.3 cho=0.3 gain=-12.6
-inst  hat:             metal live=1 pan=0.25 gain=-7.2
-inst  shaker:          shaker live=1 pan=-0.4 gain=-7.5
+layer crack of snare:  snare live=0.5 rev=0 gat=0.03 cho=0.3 gain=-8.4
+inst  soft:            snap live=1 tune=3 cut=6000 plt=0.05 pan=0.1 gain=-10.3
+inst  ride:            ride live=0.8 pan=-0.3 cho=0.3 gain=-12.5
+inst  hat:             metal live=1 pan=0.25 gain=-6.9
+inst  shaker:          shaker live=1 pan=-0.4 gain=-7.6
 inst  conga:           conga live=1 tune=3 pan=0.35 gain=-13.0
 inst  tom:             tom live=0.8 plt=0.2 gain=-13.7
-inst  crash:           crash plt=0.3 cho=0.4 gain=-17.3
-inst  back:            swell gain=-8.7
-inst  fall:            boom gain=-16.6
+inst  crash:           crash plt=0.3 cho=0.4 gain=-16.3
+inst  back:            swell gain=-7.9
+inst  fall:            boom gain=-16.3
 lfo   keys: cut 1200 4200 tri 512
 lfo   growl: cut 800 3200 sine 256
 arp   drops: updown 2 2 x..x..x.

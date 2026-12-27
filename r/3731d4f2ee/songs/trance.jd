@@ -11,31 +11,31 @@ clip 2
 multi 0.45
 mono 130
 wide 0.6
-tone 0.9 1.7 -0.9 0.6 -2.3
+tone 1.0 1.9 -0.4 0.1 -2.6
 
 inst  kick:            bang drive=0.1 gain=-4.6
-inst  lead:            aurora front=1 cut=5980 det=16 drive=0.25 plt=0.34 del=0.26 duck=0.35 glide=0.03 vib=12 vibd=0.4 cut=3600 a=0.001 d=0.3 s=0.35 gain=-6.9
-layer octave of lead:  super oct=1 det=24 hp=1000 cut=12000 plt=0.4 gain=-20.0
-layer body of lead:    lead uni=4 det=9 spread=0.5 oct=-1 a=0.002 d=0.4 s=0.8 r=0.08 vib=0 rev=0 dly=0 cut=3000 hp=170 drive=0.35 duck=0.6 plt=0.15 mud=-2 gain=-10.6
-inst  song:            grand loose=0 plt=0.45 del=0.3 cut=5200 front=1 gain=0.5
-layer breath of song:  strings rev=0 plt=0.6 a=0.05 cut=3400 duck=0.3 gain=-18.4
-inst  gem:             dusk uni=4 det=12 spread=1 a=0.001 d=0.2 s=0.06 r=0.14 cut=900 env=2.7 envd=0.13 res=0.2 plt=0.24 del=0.42 duck=0.4 gain=-6.6
-inst  pad:             aurora a=0.3 r=0.8 cut=2300 env=0.5 envd=1.4 cho=0.5 plt=0.55 del=0 duck=0.8 give=0.6 mud=-3 gain=-14.2
-inst  twin:            aurora uni=5 det=12 a=0.01 r=0.15 glide=0.04 vib=14 vibd=0.35 cut=3200 duck=0.4 plt=0.4 del=0.25 front=1 gain=-15.6
-inst  choir:           choir give=0.5 mud=-2 gain=-18.0
+inst  lead:            aurora front=1 cut=5980 det=16 drive=0.25 plt=0.34 del=0.26 duck=0.35 glide=0.03 vib=12 vibd=0.4 cut=3600 a=0.001 d=0.3 s=0.35 gain=-7.3
+layer octave of lead:  super oct=1 det=24 hp=1000 cut=12000 plt=0.4 gain=-19.3
+layer body of lead:    lead uni=4 det=9 spread=0.5 oct=-1 a=0.002 d=0.4 s=0.8 r=0.08 vib=0 rev=0 dly=0 cut=3000 hp=170 drive=0.35 duck=0.6 plt=0.15 mud=-2 gain=-10.3
+inst  song:            grand loose=0 plt=0.45 del=0.3 cut=5200 front=1 gain=0.6
+layer breath of song:  strings rev=0 plt=0.6 a=0.05 cut=3400 duck=0.3 gain=-17.0
+inst  gem:             dusk uni=4 det=12 spread=1 a=0.001 d=0.2 s=0.06 r=0.14 cut=900 env=2.7 envd=0.13 res=0.2 plt=0.24 del=0.42 duck=0.4 gain=-7.4
+inst  pad:             aurora a=0.3 r=0.8 cut=2300 env=0.5 envd=1.4 cho=0.5 plt=0.55 del=0 duck=0.8 give=0.6 mud=-3 gain=-14.1
+inst  twin:            aurora uni=5 det=12 a=0.01 r=0.15 glide=0.04 vib=14 vibd=0.35 cut=3200 duck=0.4 plt=0.4 del=0.25 front=1 gain=-15.8
+inst  choir:           choir give=0.5 mud=-2 gain=-18.5
 inst  wall:            aurora det=17 cut=3800 plt=0.3 del=0 duck=0.9 give=0.7 mud=-3 gain=-10.6
-inst  gate:            super cut=900 plt=0.35 duck=0 gain=-15.6
+inst  gate:            super cut=900 plt=0.35 duck=0 gain=-15.7
 inst  bass:            roll drive=0.3 duck=1 gain=2.9
 inst  clap:            clap live=0.5 rev=0 plt=0.25 gain=0.8
-inst  hat:             metal pan=0.2 gain=-8.4
-inst  ohat:            metalo gain=-4.3
-inst  shaker:          shaker live=0.8 pan=-0.35 gain=-7.0
-inst  ride:            ride pan=-0.25 gain=-11.5
-inst  crash:           crash plt=0.35 gain=-14.8
-inst  fall:            boom gain=-13.4
-inst  riser:           riser gain=-20.3
-inst  swell:           swell gain=-12.8
-inst  tom:             tom live=0.7 plt=0.2 gain=-10.7
+inst  hat:             metal pan=0.2 gain=-8.6
+inst  ohat:            metalo gain=-4.4
+inst  shaker:          shaker live=0.8 pan=-0.35 gain=-6.9
+inst  ride:            ride pan=-0.25 gain=-11.7
+inst  crash:           crash plt=0.35 gain=-14.3
+inst  fall:            boom gain=-13.2
+inst  riser:           riser gain=-19.5
+inst  swell:           swell gain=-11.7
+inst  tom:             tom live=0.7 plt=0.2 gain=-10.8
 lfo   gem: cut 420 2600 tri 320
 lfo   gate: cut 500 9000 up 128
 gator gate: x.xx.xx.x.xx.x.x x.xx.xx.x.xx.x.x x.xxx.xxx.xx.xx.

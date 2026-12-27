@@ -20,12 +20,16 @@
 //   R.color(0~1 | null)       전체를 어둡게~밝게
 import { Engine } from '../engine/engine.js';
 /** 이 화면이 쓰는 엔진의 판. 스킬이 같은 판을 내려받아야 같은 곡이 나온다. */
-export const ENGINE = '0.1.0';
+export const ENGINE = '0.2.0';
 export const GENRES = ['house', 'lofi', 'synthwave', 'futurebass', 'dubstep', 'trance', 'vocaloid', 'chiptune', 'dnb', 'trap', 'techno', 'ambient'];
 const KINDS = [['Beat', 'rhythm'], ['Chords', 'harmony'], ['Melody', 'melody'], ['Sound', 'sound'], ['Story', 'form', 'direct']];
 const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|pad|stab|piano|strings|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const GOOD = ['house', 'trap', 'lofi', 'dubstep']; // 사용자가 고른 넷. 시작과 처음 두 번에 자주 나온다
 const LINK = /^#[sf]\..{6,}/;
+// 첫 드롭의 첫 마디. 곡은 그 세 마디 앞에서 들어와, 마지막 탑이 멈추는 순간 드롭이 터진다.
+const dropOf = (s) => { const x = s.sections.filter((x) => x.start >= 3), d = x.find((x) => /drop|peak|chorus|sabi|tune|show/i.test(x.name)) ?? x.find((x) => /hook|again|groove/i.test(x.name)); return d ? d.start : 0; };
+const lead = (s) => Math.max(0, dropOf(s) - 3);
 export class Reels {
   reels = KINDS.map(([name, ...bands], i) => ({ i, name, bands, kept: false, dark: true, spinning: false })); busy = false; first = true; e = null; kind = 'house';
   #ears = {}; #songs; #seen = { tick: 0, at: 0 }; #jump = null; #groups = []; #B = []; #best = 0; #full = []; #eq = null;
@@ -37,19 +41,25 @@ export class Reels {
   /** 아직 소리가 없는가. 브라우저는 첫 손길까지 소리를 막는다. 그동안 곡은 시계로만 흐른다. */
   get mute() { return !!this.#mute; }
   #mute = null; #begun = null; #woke = null; #bag = []; #after = null;
-  /** 같은 장르가 이어지지 않게, 열두 장르를 섞은 주머니에서 하나씩 꺼낸다. */
-  #draw() { if (!this.#bag.length) this.#bag = GENRES.map((g) => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); const i = this.#bag.findIndex((g) => g !== this.kind); return i < 0 ? ((this.#bag = []), this.#draw()) : this.#bag.splice(i, 1)[0]; }
+  /** 같은 장르가 이어지지 않게, 열두 장르를 섞은 주머니에서 하나씩 꺼낸다. 처음 두 번은 귀에 잘 붙는 장르가 자주 나온다. */
+  #drawn = 0;
+  #draw() {
+    if (this.#drawn++ < 2) { const from = (Math.random() < 0.85 ? GOOD : GENRES.filter((g) => g !== 'vocaloid')).filter((g) => g !== this.kind && !this.#early.includes(g)), g = from[Math.floor(Math.random() * from.length)]; this.#early.push(g); return g; }
+    return this.#deal(); }
+  #early = [];
+  #deal() { if (!this.#bag.length) this.#bag = GENRES.map((g) => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); const i = this.#bag.findIndex((g) => g !== this.kind); return i < 0 ? ((this.#bag = []), this.#deal()) : this.#bag.splice(i, 1)[0]; }
   // 누를 때마다 새 씨앗으로 짓는다. 짓는 데 몇 초에서 이십 초가 걸려서, 듣는 동안 다음 곡을 뒤에서 지어 둔다.
-  async #next(e) { if (!this.#after || this.#after === this.kind) this.#after = this.#draw(); return e.next(this.#after); }
+  async #next(e) { if (!this.#after || this.#after === this.kind) this.#after = this.#draw(); return e.next(this.#after, lead); }
   #stockUp() { if (!this.#after || this.#after === this.kind) this.#after = this.#draw(); this.e.stock(this.#after).catch(() => {}); }
   /** 당기지 않아도 첫 곡이 흐른다. e가 있을 때 한 번 부른다. */
   begin(kind = this.kind) {
+    if (!GOOD.includes(kind)) kind = GOOD[Math.floor(Math.random() * GOOD.length)];
     return (this.#begun ??= (async () => {
       const e = this.e; let opening = LINK.test(location.hash) ? this.e.receive(location.hash) : this.#file(e, kind), bad = null; opening.catch((x) => (bad = x));
       while (!this.song) { if (bad) { console.error(bad); bad = null; opening = this.#file(e, kind); opening.catch((x) => { throw x; }); this.#tell('say', "Couldn't open that link. Here's another"); } await sleep(20); }
       this.#read(); for (const r of this.reels) r.dark = false; this.#mute = { tick: this.#best * this.song.bar, at: performance.now() }; const g = e.genre ?? (LINK.test(location.hash) ? null : kind); if (g && g !== this.kind) { this.kind = g; this.#tell('genre', g); }
       this.#tell('song', this.song); this.#tell('begin', this.song);
-      this.#woke = (async () => { e.ctx.resume().catch(() => {}); while (e.ctx.state !== 'running') await sleep(30); await opening; if (e.genre && e.genre !== this.kind) { this.kind = e.genre; this.#tell('genre', this.kind); } const t = this.at().tick; this.#mute = null; this.#jump = t; e.go(t); this.#seen = { tick: t, at: performance.now() }; if (this.busy || this.eager) this.#hear([]); else this.first = false; await e.play(); this.#tell('heard', this.song); this.#stockUp(); })();
+      this.#woke = (async () => { e.ctx.resume().catch(() => {}); while (e.ctx.state !== 'running') await sleep(30); await opening; if (e.genre && e.genre !== this.kind) { this.kind = e.genre; this.#tell('genre', this.kind); } const t = lead(this.song) * this.song.bar; this.#mute = null; this.#jump = t; e.go(t); this.#seen = { tick: t, at: performance.now() }; if (this.busy || this.eager) this.#hear([]); else this.first = false; await e.play(); this.#tell('heard', this.song); this.#stockUp(); })();
     })());
   }
   at() {
@@ -64,7 +74,7 @@ export class Reels {
       for (const p of G[r]) { const q = s.parts[p], k = DRUM.findIndex((d) => d.test(q.name)); for (const [at, dur, pitch, vel] of q.notes) { const bar = Math.floor(at / s.bar), step = Math.floor((at % s.bar) / cell); if (bar >= s.bars) continue; const col = q.drum ? (k < 0 ? 3 : k) : Math.min(3, Math.floor(((pitch - lo) / (hi - lo + 1)) * 4)), row = B[r][bar];
         row[step * 4 + col] = Math.max(row[step * 4 + col], 0.55 + vel * 0.45); if (!q.drum) for (let n = 1; n < Math.min(16 - step, dur / cell); n++) row[(step + n) * 4 + col] ||= 0.42; } } }
     const each = B.map((x) => x.map((row) => row.reduce((n, v) => n + (v > 0.5 ? 1 : 0), 0))), most = each.map((x) => Math.max(...x, 1)), worth = (b) => { let n = 0; for (let k = b; k < Math.min(s.bars, b + 10); k++) for (const r of [0, 1, 2]) n += Math.min(0.6, each[r][k] / most[r]); return n; };
-    // 다섯이 고루 켜지는 자리에서 시작한다.
+    // 다섯이 고루 켜지는 자리. 소리가 막힌 동안의 그림만 여기서 시작하고, 곡은 드롭 앞에서 튼다.
     let best = 0; for (let b = 0; b < s.bars; b += 4) if (worth(b) > worth(best) + 1e-6) best = b; const busy = s.sections.map((x) => { let n = 0; for (let b = x.start; b < x.start + x.bars; b++) n += (each[0][b] ?? 0) + (each[1][b] ?? 0) + (each[2][b] ?? 0); return n / x.bars; }), top = Math.max(...busy, 1);
     this.#groups = G; this.#B = B; this.#best = best; this.#full = busy.map((x) => x / top); this.#tell('pattern');
   }
@@ -82,12 +92,12 @@ export class Reels {
     try {
       if (!this.e) { this.e = await Engine.start(); this.e.record(false); } const e = this.e, had = !!e.song || !!this.#woke, rest = this.reels.filter((r) => !list.includes(r)); await e.ctx.resume(); await this.#woke; const move = await load(e, rest); if (!e.song) throw new Error('no song');
       this.#read(); this.#hear(rest); for (let i = 0; i < e.song.parts.length; i++) if (!rest.length) e.nudge(i, 'vol', null); if (e.genre && e.genre !== this.kind) { this.kind = e.genre; this.#tell('genre', this.kind); } this.#tell('song', e.song);
-      if (!had || move === 'jump') this.#goto(this.#best); if (!had) await e.play(); e.nudge(-1, 'hp', null); await this.#land(list, rest); this.#stockUp(); return true;
+      if (!had || move === 'jump') this.#goto(lead(e.song)); if (!had) await e.play(); e.nudge(-1, 'hp', null); await this.#land(list, rest); this.#stockUp(); return true;
     } catch (x) { console.error(x); for (const r of list) { r.spinning = false; r.dark = !this.song; } if (this.song) { this.e.solo(null); this.e.nudge(-1, 'hp', null); } this.#tell('say', 'That one got stuck. Try again'); return false; } finally { this.busy = false; }
   }
   async #land(list, on) {
     const s = this.song, beat = s.bar / 4, t0 = performance.now(); while (performance.now() - t0 < 90 || ((this.#jump !== null || this.e.now.parts.length !== s.parts.length) && performance.now() - t0 < 1500)) { this.at(); await sleep(12); }
-    const gap = this.first ? s.bar : beat * 2; let want = Math.ceil(this.at().tick / beat) * beat, k = 0; on = [...on]; this.#tell('aim', list[0], Math.max(0, ((want - this.at().tick) / (s.bar / 4)) * (60000 / s.tempo)));
+    const gap = beat * 2, now = this.at().tick, goal = dropOf(s) * s.bar - (list.length - 1) * gap; let want = goal >= now && goal - now <= 2 * s.bar ? goal : Math.ceil(now / beat) * beat, k = 0; on = [...on]; this.#tell('aim', list[0], Math.max(0, ((want - this.at().tick) / (s.bar / 4)) * (60000 / s.tempo)));
     for (const r of list) { while (this.e.playing && this.at().tick < want && this.at().tick > want - 3 * s.bar) await sleep(6); want += gap; r.spinning = r.dark = false; on.push(r); this.#hear(on); this.#tell('stop', r, r === list.at(-1), k++); }
     this.first = false; this.#tell('burst', s);
   }

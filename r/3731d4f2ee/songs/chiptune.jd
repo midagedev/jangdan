@@ -5,19 +5,19 @@ loudness -13
 pump 0.35
 dip 1.5
 
-inst  one:             pone duty=0.25 gain=-11.0
-inst  two:             ptwo duty=0.5 pan=-0.3 gain=-13.8
-inst  arp:             ptwo duty=0.25 d=0.3 s=0.4 gate=1 cut=6500 pan=0.3 gain=-17.8
-layer wide of arp:     ptwo duty=0.125 d=0.3 s=0.4 gate=1 cut=6500 pan=-0.65 late=14 gain=-16.3
-inst  keys:            tine rev=0 plt=0.15 del=0 duck=0.3 give=0.8 mud=-2 gain=-11.2
-inst  bass:            ptri gain=-9.3
-layer floor of bass:   ptri oct=-1 cut=300 duck=0.7 gain=-8.7
-layer body of bass:    ptwo duty=0.5 cut=900 s=0.4 hp=90 gain=-15.5
-inst  kick:            chipk gain=-9.4
-layer drop of kick:    knock live=0 crush=0.25 gain=-9.1
-inst  snare:           chips pan=0.1 gain=-12.9
-layer slam of snare:   fat live=0 crush=0.3 cut=7000 gain=-12.4
-inst  hat:             chiph pan=0.25 gain=-19.2
+inst  one:             pone duty=0.25 gain=-12.3
+inst  two:             ptwo duty=0.5 pan=-0.3 gain=-11.7
+inst  arp:             ptwo duty=0.25 d=0.3 s=0.4 gate=1 cut=6500 pan=0.3 gain=-19.1
+layer wide of arp:     ptwo duty=0.125 d=0.3 s=0.4 gate=1 cut=6500 pan=-0.65 late=14 gain=-17.6
+inst  keys:            tine rev=0 plt=0.15 del=0 duck=0.3 give=0.8 mud=-2 gain=-11.5
+inst  bass:            ptri gain=-9.6
+layer floor of bass:   ptri oct=-1 cut=300 duck=0.7 gain=-8.9
+layer body of bass:    ptwo duty=0.5 cut=900 s=0.4 hp=90 gain=-16.5
+inst  kick:            chipk gain=-10.0
+layer drop of kick:    knock live=0 crush=0.25 gain=-9.8
+inst  snare:           chips pan=0.1 gain=-12.4
+layer slam of snare:   fat live=0 crush=0.3 cut=7000 gain=-12.0
+inst  hat:             chiph pan=0.25 gain=-19.3
 arp   arp: up 1/6 1
 lfo   one: duty 0.125 0.25 square 256
 
