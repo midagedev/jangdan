@@ -134,7 +134,7 @@ export class Engine {
     if (m.step === 'fail') { if (typeof m.id === 'number') this.#tell('fail', m.why); return job.no(new Error(m.why)); }
     if (m.id !== this.#id) return job.ok(null); // 그사이 다른 곡을 청했다
     if (this.#coming) this.#coming.job.ok(null);
-    this.#coming = { m, job }; const table = !this.song ? null : job.at !== undefined ? Array(this.song.bars).fill(job.at) : job.smooth ? bars(this.song, m.song) : null;
+    if (job.crest && this.song) job.at = peak(m.song); this.#coming = { m, job }; const table = !this.song ? null : job.at !== undefined ? Array(this.song.bars).fill(job.at) : job.smooth ? bars(this.song, m.song) : null;
     this.node.port.postMessage(['deck', m.module, m.memory, m.deck, this.playing, m.id, this.#keep ?? 0, table], [m.memory]);
   }
   // 새 곡이 소리 실에서 막 울리기 시작했다.
@@ -180,8 +180,11 @@ export class Engine {
     if (!what.length) return this.next();
     return this.again(Object.fromEntries(what.map((k) => [k, die()])));
   }
+  /** 다 지었지만 아직 울리지 않은 곡. 소리가 막혀 있어도 그림은 이것으로 흐른다. */
+  get waiting() { return this.#coming?.m.song ?? null; }
   get genre() { return this.#base.match(/^# jd make (\S+)/)?.[1] ?? null; }
   get stocked() { return !!this.#stock?.m; }
+  get stocking() { return this.#stock?.genre ?? null; }
   stock(genre = this.genre ?? 'house', seed = die()) {
     if (this.#stock?.genre === genre) return this.#stock.done;
     this.#spare ??= this.#hire(); const s = (this.#stock = { id: `n${++this.#swaps}`, genre }); s.done = new Promise((ok, no) => Object.assign(s, { ok, no })); s.done.catch(() => {});
@@ -199,6 +202,12 @@ export class Engine {
     // 지은 일꾼이 새 곡의 거울을 쥐고 있으니 일꾼끼리 자리를 바꾼다.
     this.#stock = null; [this.maker, this.#spare] = [this.#spare, this.maker]; this.#keep = null; const id = ++this.#id;
     const song = await new Promise((ok, no) => { this.#jobs.set(id, { ok, no, ...(this.playing ? { at: peak(s.m.song) } : {}) }); this.#made({ ...s.m, id }); });
+    if (song && was) { this.#past = [...past, was].slice(-12); this.#tell('takes', this.#past.length); } return song;
+  }
+  /** 이미 지어 둔 글을 음량까지 알고 튼다. 짓고 재는 일이 없어 바로 나온다. 되돌리기에 남는다. */
+  async load(score, volume) {
+    const was = this.song && { score: this.src, volume: this.#volume }, past = this.#past; this.#keep = null; const id = ++this.#id;
+    const song = await new Promise((ok, no) => { this.#jobs.set(id, { ok, no, crest: this.playing }); this.maker.postMessage({ id, score, volume }); });
     if (song && was) { this.#past = [...past, was].slice(-12); this.#tell('takes', this.#past.length); } return song;
   }
   nudge(part, key, v = null) { const k = this.#knob(part, key); if (k >= 0) this.node.port.postMessage(['nudge', part, k, v ?? NaN]); }

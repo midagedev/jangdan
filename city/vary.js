@@ -11,11 +11,11 @@ const AIR = { rain: { rain: 1 }, drizzle: { rain: 0.38 }, mist: { mist: 1, rain:
 // 다섯 채의 높낮이가 그리는 선
 const LINE = [[0.35, 0.8, 1, 0.55, 0.8], [1, 0.55, 0.2, 0.6, 0.95], [0.1, 0.35, 0.6, 0.8, 1], [1, 0.8, 0.55, 0.35, 0.15], [0.9, 0.25, 1, 0.2, 0.85], [0.2, 1, 0.3, 0.95, 0.25], [0.5, 0.65, 1, 0.65, 0.5]];
 // 카메라가 솟는 길: 옆으로, 위로, 앞으로, 올려 보기(도)
-const RISE = [[1, 34, 10, 8.5], [-1, 34, 10, 8.5], [0.25, 64, 26, 3], [-0.3, 8, -62, 12], [1.5, 20, -26, 10], [-1.5, 46, 0, 6]];
+const RISE = [[0.8, 14, -46, 7], [-0.8, 14, -46, 7], [0.25, 34, -34, 4], [-0.3, 4, -66, 9], [1.1, 8, -52, 8], [-1.1, 24, -40, 6]];
 export function vary(key, genre) {
   const r = dice(key + '·' + genre), pick = (a) => a[Math.floor(r() * a.length)], rare = r(), list = SKY[genre] ?? SKY.house; let x = r() * list.reduce((a, b) => a + b[1], 0); const usual = list.find((b) => (x -= b[1]) < 0)?.[0] ?? list[0][0];
-  const sky = rare < RARE / 2 ? 'snow' : rare < RARE ? 'milky' : usual, line = pick(LINE), deck = (n) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, plan = deck(7), step = deck(8), top = deck(5), rise = pick(RISE);
+  const sky = rare < RARE / 2 ? 'snow' : rare < RARE ? 'milky' : usual, line = pick(LINE), rise = pick(RISE);
   return { key, sky, rare: rare < RARE, air: { rain: 0, snow: 0, star: 0, milky: 0, aurora: 0, mist: 0, ...AIR[sky] },
-    towers: line.map((h, i) => ({ plan: plan[i], step: step[i], top: top[i], h: 13.2 + 3.6 * Math.min(1, Math.max(0, h + (r() - 0.5) * 0.22)), w: 0.9 + 0.2 * r() })),
+    towers: line.map((h, i) => ({ h: 13.0 + 3.8 * Math.min(1, Math.max(0, h + [-0.18, 0, 0.30, -0.05, 0][i] + (r() - 0.5) * 0.22)), q: [r(), r(), r(), r(), r(), r()] })),
     lay: [Math.floor(r() * 4), r() * Math.PI, 0.7 + r() * 0.7, r() * 6.28], sun: [(r() - 0.5) * 0.5, 0.045 + r() * 0.07, 0.85 + r() * 0.4], rise: rise.map((v, k) => (k ? v * (0.85 + 0.3 * r()) : v)), flare: Math.floor(r() * 5), show: Math.floor(r() * 4) };
 }

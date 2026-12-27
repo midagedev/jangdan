@@ -25,6 +25,7 @@ export const GENRES = ['house', 'lofi', 'synthwave', 'futurebass', 'dubstep', 't
 const KINDS = [['Beat', 'rhythm'], ['Chords', 'harmony'], ['Melody', 'melody'], ['Sound', 'sound'], ['Story', 'form', 'direct']];
 const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|pad|stab|piano|strings|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const LINK = /^#[sf]\..{6,}/;
 export class Reels {
   reels = KINDS.map(([name, ...bands], i) => ({ i, name, bands, kept: false, dark: true, spinning: false })); busy = false; first = true; e = null; kind = 'house';
   #ears = {}; #songs; #seen = { tick: 0, at: 0 }; #jump = null; #groups = []; #B = []; #best = 0; #full = []; #eq = null;
@@ -32,9 +33,28 @@ export class Reels {
   on(what, f) { (this.#ears[what] ??= []).push(f); return this; }
   #tell(what, ...a) { for (const f of this.#ears[what] ?? []) f(...a); }
   get title() { return this.e?.song?.title ?? ''; }
-  get song() { return this.e?.song ?? null; }
+  get song() { return this.e?.song ?? this.e?.waiting ?? null; }
+  /** 아직 소리가 없는가. 브라우저는 첫 손길까지 소리를 막는다. 그동안 곡은 시계로만 흐른다. */
+  get mute() { return !!this.#mute; }
+  #mute = null; #begun = null; #woke = null; #bag = []; #after = null;
+  /** 같은 장르가 이어지지 않게, 열두 장르를 섞은 주머니에서 하나씩 꺼낸다. */
+  #draw() { if (!this.#bag.length) this.#bag = GENRES.map((g) => [Math.random(), g]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); const i = this.#bag.findIndex((g) => g !== this.kind); return i < 0 ? ((this.#bag = []), this.#draw()) : this.#bag.splice(i, 1)[0]; }
+  // 누를 때마다 새 씨앗으로 짓는다. 짓는 데 몇 초에서 이십 초가 걸려서, 듣는 동안 다음 곡을 뒤에서 지어 둔다.
+  async #next(e) { if (!this.#after || this.#after === this.kind) this.#after = this.#draw(); return e.next(this.#after); }
+  #stockUp() { if (!this.#after || this.#after === this.kind) this.#after = this.#draw(); this.e.stock(this.#after).catch(() => {}); }
+  /** 당기지 않아도 첫 곡이 흐른다. e가 있을 때 한 번 부른다. */
+  begin(kind = this.kind) {
+    return (this.#begun ??= (async () => {
+      const e = this.e; let opening = LINK.test(location.hash) ? this.e.receive(location.hash) : this.#file(e, kind), bad = null; opening.catch((x) => (bad = x));
+      while (!this.song) { if (bad) { console.error(bad); bad = null; opening = this.#file(e, kind); opening.catch((x) => { throw x; }); this.#tell('say', "Couldn't open that link. Here's another"); } await sleep(20); }
+      this.#read(); for (const r of this.reels) r.dark = false; this.#mute = { tick: this.#best * this.song.bar, at: performance.now() }; const g = e.genre ?? (LINK.test(location.hash) ? null : kind); if (g && g !== this.kind) { this.kind = g; this.#tell('genre', g); }
+      this.#tell('song', this.song); this.#tell('begin', this.song);
+      this.#woke = (async () => { e.ctx.resume().catch(() => {}); while (e.ctx.state !== 'running') await sleep(30); await opening; if (e.genre && e.genre !== this.kind) { this.kind = e.genre; this.#tell('genre', this.kind); } const t = this.at().tick; this.#mute = null; this.#jump = t; e.go(t); this.#seen = { tick: t, at: performance.now() }; if (this.busy || this.eager) this.#hear([]); else this.first = false; await e.play(); this.#tell('heard', this.song); this.#stockUp(); })();
+    })());
+  }
   at() {
     const s = this.song, e = this.e, now = performance.now(), z = this.#seen; if (!s) return { tick: 0, bar: 0, step: -1, part: 0 };
+    if (this.#mute) { const tick = (this.#mute.tick + ((now - this.#mute.at) * s.tempo / 60000) * (s.bar / 4)) % (s.bars * s.bar), in16 = (tick % s.bar) / (s.bar / 16); return { tick, bar: Math.floor(tick / s.bar) % s.bars, step: Math.floor(in16), part: in16 % 1 }; }
     if (e.now.tick !== z.tick && !(this.#jump !== null && Math.abs(e.now.tick - this.#jump) > s.bar)) { this.#jump = null; this.#seen = { tick: e.now.tick, at: now }; }
     const tick = this.#seen.tick + (e.playing ? Math.min(140, now - this.#seen.at) * (s.tempo / 60000) * (s.bar / 4) : 0), in16 = (tick % s.bar) / (s.bar / 16); return { tick, bar: Math.floor(tick / s.bar) % s.bars, step: Math.floor(in16), part: in16 % 1 };
   }
@@ -58,12 +78,12 @@ export class Reels {
   #hear(list) { const p = [...new Set(list.flatMap((r) => this.parts(r.i)))]; this.e.solo(list.length === 5 ? null : p.length ? p : [this.parts(0)[0] ?? 0], -60); }
   #goto(bar) { this.#jump = bar * this.song.bar; this.e.go(this.#jump); this.#seen = { tick: this.#jump, at: performance.now() }; }
   async #spin(load, list) {
-    if (this.busy) return false; if (!list.length) { this.#tell('say', 'All five are kept. Let one go'); return false; } this.busy = true; for (const r of list) r.spinning = true; this.#tell('spin', list);
+    if (this.busy) return false; if (this.#begun) { this.e.ctx.resume().catch(() => {}); await this.#begun; if (this.busy) return false; } if (!list.length) { this.#tell('say', 'All five are kept. Let one go'); return false; } this.busy = true; for (const r of list) r.spinning = true; this.#tell('spin', list);
     try {
-      if (!this.e) { this.e = await Engine.start(); this.e.record(false); } const e = this.e, had = !!e.song, rest = this.reels.filter((r) => !list.includes(r)); await e.ctx.resume(); const move = await load(e, rest); if (!e.song) throw new Error('no song');
+      if (!this.e) { this.e = await Engine.start(); this.e.record(false); } const e = this.e, had = !!e.song || !!this.#woke, rest = this.reels.filter((r) => !list.includes(r)); await e.ctx.resume(); await this.#woke; const move = await load(e, rest); if (!e.song) throw new Error('no song');
       this.#read(); this.#hear(rest); for (let i = 0; i < e.song.parts.length; i++) if (!rest.length) e.nudge(i, 'vol', null); if (e.genre && e.genre !== this.kind) { this.kind = e.genre; this.#tell('genre', this.kind); } this.#tell('song', e.song);
-      if (!had || move === 'jump') this.#goto(this.#best); if (!had) await e.play(); e.nudge(-1, 'hp', null); await this.#land(list, rest); if (e.seeds) e.stock().catch(() => {}); return true;
-    } catch (x) { console.error(x); for (const r of list) { r.spinning = false; r.dark = !this.song; } if (this.song) { this.e.solo(null); this.e.nudge(-1, 'hp', null); } this.#tell('say', 'That one got stuck. Pull again'); return false; } finally { this.busy = false; }
+      if (!had || move === 'jump') this.#goto(this.#best); if (!had) await e.play(); e.nudge(-1, 'hp', null); await this.#land(list, rest); this.#stockUp(); return true;
+    } catch (x) { console.error(x); for (const r of list) { r.spinning = false; r.dark = !this.song; } if (this.song) { this.e.solo(null); this.e.nudge(-1, 'hp', null); } this.#tell('say', 'That one got stuck. Try again'); return false; } finally { this.busy = false; }
   }
   async #land(list, on) {
     const s = this.song, beat = s.bar / 4, t0 = performance.now(); while (performance.now() - t0 < 90 || ((this.#jump !== null || this.e.now.parts.length !== s.parts.length) && performance.now() - t0 < 1500)) { this.at(); await sleep(12); }
@@ -71,8 +91,10 @@ export class Reels {
     for (const r of list) { while (this.e.playing && this.at().tick < want && this.at().tick > want - 3 * s.bar) await sleep(6); want += gap; r.spinning = r.dark = false; on.push(r); this.#hear(on); this.#tell('stop', r, r === list.at(-1), k++); }
     this.first = false; this.#tell('burst', s);
   }
+  eager = false; // 소리가 아직 없을 때 누른 첫 당김. 새 곡이 아니라 기다리던 첫 곡이 한 겹씩 들어온다
   pull() {
-    return this.#spin((e, rest) => { if (e.song) return rest.length ? this.#roll(e, this.reels.filter((r) => !r.kept)) : e.next(this.kind); return location.hash.length > 9 ? e.receive(location.hash) : this.#file(e, this.kind); }, this.reels.filter((r) => !r.kept));
+    if (this.eager) { this.eager = false; if (this.#begun) return this.#spin(async () => 'jump', [...this.reels]); }
+    return this.#spin((e, rest) => { if (e.song) return rest.length ? this.#roll(e, this.reels.filter((r) => !r.kept)) : this.#next(e); return LINK.test(location.hash) ? this.e.receive(location.hash) : this.#file(e, this.kind); }, this.reels.filter((r) => !r.kept));
   }
   async #file(e, kind) { await e.open(await (await fetch(`${this.#songs}${kind}.jd`)).text(), false); return 'jump'; }
   another(r) { return this.#spin((e) => this.#roll(e, [this.reels[r]]), [this.reels[r]]); }

@@ -11,7 +11,7 @@ export function district(x, z, spots, tall) {
   return { t, seen: n >= z0 && az >= lo && az <= hi, side: n > z1 ? 1 : 0, a: clamp((az - lo) / (hi - lo), 0, 0.999), d: clamp((1 / z0 - 1 / n) / (1 / z0 - 1 / z1), 0, 0.999) };
 }
 /** 구역 나누기: 앞마당을 cols 줄로, 모자란 마지막 줄은 넓게 */
-const cut = (a, d, N, cols) => { const c = Math.min(cols, N), rows = Math.ceil(N / c), r = Math.min(Math.floor(d * rows), rows - 1), last = r === rows - 1 ? N - r * c : c; return r * c + Math.min(last - 1, Math.floor(a * last)); };
+export const cut = (a, d, N, cols) => { const c = Math.min(cols, N), rows = Math.ceil(N / c), r = Math.min(Math.floor(d * rows), rows - 1), last = r === rows - 1 ? N - r * c : c; return r * c + Math.min(last - 1, Math.floor(a * last)); };
 const KICK = /kick|tap/, WAVE = /bass|sub|boom|tom|growl|grr/, HAT = /hat|shaker|ride|metal|clave|cow|bell|conga/, HIT = /clap|snare|snap|rim|crash|fill|shout|stab|chop|zap/, HOLD = /pad|strings|wall|choir|bed|bloom|haze|swell|rise|air|crackle|rain|far|radio|climb/;
 export class Life {
   constructor(spots, tall, blocks) {
@@ -29,7 +29,7 @@ export class Life {
       const parts = [...same.values()].map((x) => x[0]).sort((a, b) => (KICK.test(song.parts[b].name) - KICK.test(song.parts[a].name)) || count(b) - count(a)).slice(0, SLOTS); U.uCount.value[t] = parts.length;
       parts.forEach((p, s) => { const q = song.parts[p], notes = q.notes, tones = notes.map((n) => n[2]), lo = tones.reduce((a, x) => Math.min(a, x), 200), hi = tones.reduce((a, x) => Math.max(a, x), 0), name = q.name, kind = KICK.test(name) || WAVE.test(name) ? 2 : HOLD.test(name) ? 3 : HIT.test(name) ? 4 : HAT.test(name) || q.drum ? 1 : 0;
         const mine = this.blocks.filter((b) => b.seen && b.t === t && this.#at(b, parts.length) === s), mid = mine.length ? mine.reduce((a, b) => [a[0] + b.x / mine.length, a[1] + b.z / mine.length], [0, 0]) : [this.spots[t].x, this.spots[t].z - 60];
-        this.slots.push({ t, s, p, ps: same.get(sig(p)), name, kind, on: Float64Array.from(notes, (n) => n[0]), notes, lo, hi, x: mid[0], z: mid[1], h: 0.42 + 1.35 * Math.sqrt(count(p) / most), k: -1, last: [-99, 0.5, 0], prev: [-99, 0.5, 0], seed: 0 }); });
+        this.slots.push({ t, s, p, ps: same.get(sig(p)), name, kind, form: KICK.test(name) ? 'kick' : ['tune', 'hat', 'bass', 'pad', 'hit'][kind], on: Float64Array.from(notes, (n) => n[0]), notes, lo, hi, x: mid[0], z: mid[1], h: 0.74 + 0.62 * Math.sqrt(count(p) / most), k: -1, last: [-99, 0.5, 0], prev: [-99, 0.5, 0], seed: 0 }); });
     });
     U.uCount.value[4] = 0; this.solo = null; this.peak = song.parts.map(() => 0.05); this.tick = -1;
     // 먼 도시: 구간의 띠. 드롭은 높은 도심이다.
@@ -66,9 +66,11 @@ vec4 glow(vec4 b, float seed){
   int t = int(mod(b.x, 8.0)); if(b.x > 7.5 || uCount[t] < 0.5) return vec4(0.8 * uGrow[t], uCalm * 0.12, 0.0, 1.0 - uSolo.y * 0.72);
   vec2 v; int i = slotOf(b, v); vec4 p = texelFetch(uLife, ivec2(i, 0), 0), q = texelFetch(uLife, ivec2(i, 1), 0), r = texelFetch(uLife, ivec2(i, 2), 0); float e = 0.0, top = 0.0;
   if(p.y < 0.5){ float n = 0.15, at = ceil(uCount[t] / min(uSides, uCount[t])) < 1.5 ? v.y : v.x; e = max(step(abs(at - 0.08 - q.y * 0.84), n) * exp(-q.x * 1.8) * r.x, step(abs(at - 0.08 - q.w * 0.84), n) * exp(-q.z * 2.4) * r.z); top = 1.0; }          // 가락: 음높이가 자리다. 높은 음은 화면 위쪽 지붕
-  else if(p.y < 1.5){ e = step(hz(seed * 13.0 + floor(b.w * 97.0) + r.y * 0.37), 0.24) * exp(-q.x * 7.0) * r.x; }                                                                  // 하이햇: 작은 집들이 잘게
+  else if(p.y < 1.5){ e = step(hz(seed * 13.0 + floor(b.w * 97.0) + r.y * 0.37), 0.42) * exp(-q.x * 6.0) * r.x; }                                                                  // 하이햇: 작은 집들이 잘게
   else if(p.y < 2.5){ float d = length(vec2(v.x - 0.5, v.y - 1.0)) , w = q.x * 2.1; e = step(d, w) * smoothstep(w - 0.55, w - 0.1, d) * exp(-q.x * 1.5) * r.x * 1.3; top = 0.7; }     // 킥과 베이스: 땅에서 번지는 물결
   else if(p.y < 3.5){ e = p.z * (0.45 + 0.35 * hz(floor(b.w * 61.0))); }                                                                                                               // 길게 끄는 소리: 구역이 차오른다
   else { e = step(0.42, hz(floor(b.w * 97.0) + r.y * 0.71)) * exp(-q.x * 4.2) * r.x; top = 0.45; }                                                                                     // 치는 소리: 블록이 한꺼번에
+  // 치는 순간 구역 전체가 한 번 환해졌다가 곧 가라앉는다. 하이햇은 너무 잦아 빼 둔다
+  if(p.y < 0.5) e = max(e, exp(-q.x * 3.6) * (0.4 + 0.6 * r.x) * 0.66); else if(p.y > 1.5 && p.y < 2.5) e = max(e, exp(-q.x * 4.6) * (0.5 + 0.5 * r.x) * 1.15); else if(p.y > 3.5) e = max(e, exp(-q.x * 5.0) * (0.5 + 0.5 * r.x) * 1.0);
   float me = uSolo.x > 99.0 ? 1.0 - step(0.5, abs(float(t) - uSolo.x + 100.0)) : 1.0 - step(0.5, abs(float(i) - uSolo.x)); if(uSolo.x < 99.0) e = max(e, 0.30 * me * uSolo.y); return vec4(p.x * uGrow[t], min(e, 1.0), top, 1.0 - uSolo.y * 0.80 * (1.0 - me));
 }`;
