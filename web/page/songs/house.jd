@@ -12,29 +12,29 @@ clip 2.5
 multi 0.15
 mono 120
 wide 0.6
-tone -0.2 0.6 0.0 0.5 -1.0
+tone -0.1 0.3 -0.3 0.8 -0.7
 
 inst  kick:            bang live=0.3 drive=0.3 gain=-2.1
-inst  bass:            plum gain=1.1
-inst  stab:            grand loose=6 cut=4800 duck=0.65 give=0.4 spread=1 det=5 plt=0.2 gain=-6.3
-layer warm of stab:    strings rev=0 plt=0.35 a=0.004 d=0.25 s=0.3 r=0.12 cut=1700 duck=0.5 give=0.5 gain=-15.7
-inst  song:            tine loose=6 s=0.45 cut=4600 drive=0.25 plt=0.35 del=0.3 front=1 gain=-9.6
-layer glow of song:    tine oct=-1 s=0.5 cut=2600 drive=0.2 plt=0.3 duck=0.3 gain=-12.9
-layer haze of song:    strings rev=0 plt=0.6 a=0.02 r=0.25 cut=2600 duck=0.4 gain=-18.5
-inst  twin:            tine loose=6 s=0.45 cut=4600 drive=0.25 plt=0.35 del=0.3 front=1 pan=0.15 gain=-15.1
-inst  reply:           vibes loose=0 late=0 rev=0 plt=0.35 del=0.4 gain=-6.6
-inst  pad:             strings rev=0 plt=0.55 cut=2200 duck=0.9 give=0.6 mud=-4 gain=-17.5
-inst  clap:            clap live=0.8 rev=0 plt=0.2 gain=2.5
-inst  snap:            rim live=0.8 late=0 pan=0.2 plt=0.1 gain=4.3
-inst  hat:             metal live=1 loose=5 pan=0.2 gain=-8.7
-inst  ohat:            metalo live=0.6 gain=-3.2
-inst  shaker:          shaker live=1 loose=8 pan=-0.35 gain=-4.7
-inst  conga:           conga live=1 tune=0 pan=-0.3 plt=0.15 gain=-10.2
+inst  bass:            plum gain=0.4
+inst  stab:            grand loose=6 cut=4800 duck=0.65 give=0.4 spread=1 det=5 plt=0.2 gain=-7.3
+layer warm of stab:    strings rev=0 plt=0.35 a=0.004 d=0.25 s=0.3 r=0.12 cut=1700 duck=0.5 give=0.5 gain=-15.6
+inst  song:            tine loose=6 s=0.45 cut=4600 drive=0.25 plt=0.35 del=0.3 front=1 gain=-9.7
+layer glow of song:    tine oct=-1 s=0.5 cut=2600 drive=0.2 plt=0.3 duck=0.3 gain=-13.4
+layer haze of song:    strings rev=0 plt=0.6 a=0.02 r=0.25 cut=2600 duck=0.4 gain=-18.0
+inst  twin:            tine loose=6 s=0.45 cut=4600 drive=0.25 plt=0.35 del=0.3 front=1 pan=0.15 gain=-15.6
+inst  reply:           vibes loose=0 late=0 rev=0 plt=0.35 del=0.4 gain=-7.3
+inst  pad:             strings rev=0 plt=0.55 cut=2200 duck=0.9 give=0.6 mud=-4 gain=-16.1
+inst  clap:            clap live=0.8 rev=0 plt=0.2 gain=2.4
+inst  snap:            rim live=0.8 late=0 pan=0.2 plt=0.1 gain=4.2
+inst  hat:             metal live=1 loose=5 pan=0.2 gain=-8.8
+inst  ohat:            metalo live=0.6 gain=-3.3
+inst  shaker:          shaker live=1 loose=8 pan=-0.35 gain=-4.6
+inst  conga:           conga live=1 tune=0 pan=-0.3 plt=0.15 gain=-9.3
 inst  bell:            cow live=0.4 tune=3 pan=0.35 del=0.2 gain=-15.9
-inst  crash:           crash plt=0.3 gain=-16.8
-inst  riser:           riser gain=-24.0
-inst  swell:           swell gain=-13.5
-inst  fill:            skin rev=0 plt=0.15 tune=2 gain=-7.4
+inst  crash:           crash plt=0.3 gain=-16.5
+inst  riser:           riser gain=-23.6
+inst  swell:           swell gain=-12.7
+inst  fill:            skin rev=0 plt=0.15 tune=2 gain=-7.3
 lfo   stab: cut 1249 4757 tri 512
 
 [1-in 4]

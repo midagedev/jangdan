@@ -2,10 +2,10 @@
 // 하는 일은 넷뿐이다: 당기기, 보고 듣기, 도시 고르기, 보내기. 고치고 싶으면 Remix로 데려간다.
 import { City } from './city.js';
 import { U } from './look.js';
-const OPEN = false; // 소스와 실행 파일을 올리면 true. 그 전에는 Remix가 갈 곳이 없다
+const OPEN = true; // false면 Remix를 숨긴다
 const $ = (id) => document.getElementById(id), body = document.body.classList, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 await document.fonts.load('40px "Do Hyeon"');
-if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 'title', 'cat', 'get', 'send', 'style']) $(id).style.display = 'none'; await import('./film.js'); } else {
+if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 'title', 'cat', 'get', 'send', 'style', 'load']) $(id).style.display = 'none'; await import('./film.js'); } else {
   const { Reels, GENRES } = await import('../play/reels.js'), { Engine } = await import('../engine/engine.js');
   const NAME = { futurebass: 'Future bass', dnb: 'Drum & bass', lofi: 'Lo-fi' }, label = (k) => NAME[k] ?? k[0].toUpperCase() + k.slice(1);
   const R = (window.R = new Reels({ songs: '../songs/' })), city = (window.city = new City($('c'))), tw = city.tw;
@@ -42,7 +42,7 @@ if (/hold|film/.test(location.search)) { for (const id of ['go', 'undo', 'top', 
     .on('heard', () => { body.remove('hushed'); $('go').textContent = 'NEXT'; if (!turning && !going) first = false; });
   let again = false; try { again = !!localStorage.jangdanCame; localStorage.jangdanCame = 1; } catch {}
   warm.then(() => R.begin(again ? GENRES[Math.floor(Math.random() * GENRES.length)] : 'house'));
-  addEventListener('click', (v) => { if (R.song && !R.mute) return; if (!v.target.closest?.('a,#style,#genres,#go')) { v.stopPropagation(); v.preventDefault(); go(); } }, { capture: true });
+  addEventListener('click', (v) => { if (R.song && !R.mute) return; if (!v.target.closest?.('a,#style,#genres,#go,#load')) { v.stopPropagation(); v.preventDefault(); go(); } }, { capture: true });
   // 아래로 문지를 때 휴대폰이 새로고침이나 닫기로 알아듣지 않게 한다. 글 상자 안에서만 밀 수 있다.
   document.addEventListener('touchmove', (v) => { if (!v.target.closest?.('#text')) v.preventDefault(); }, { passive: false });
   // ── 보고 듣기: 누르면 다가가 그 소리만, 아무 데나 다시 누르면 돌아온다 ──

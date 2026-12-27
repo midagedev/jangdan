@@ -16,13 +16,13 @@ One file, nothing else to install. The script picks the build for this computer 
 
 ```sh
 sh <this skill's folder>/scripts/get.sh            # the newest version
-sh <this skill's folder>/scripts/get.sh 0.1.0      # the version that a song line names
+sh <this skill's folder>/scripts/get.sh 0.2.0      # the version that a song line names
 ```
 
 Without a local copy of this skill:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh -s -- 0.1.0
+curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh -s -- 0.2.0
 ```
 
 Below, `jd` means the printed path; it is not on the PATH, so write it out in every command. No build for this computer? With `git` and `cargo`: clone https://github.com/midagedev/jangdan and run `cargo build --release`.
@@ -36,7 +36,7 @@ jd make house 4123 song.jd harmony=88 melody=9
 jd render song.jd song.wav
 ```
 
-Making a song takes 5 to 20 seconds. If you may play sound here, play the WAV for the user (`afplay` on macOS, `aplay` or `ffplay -nodisp -autoexit` on Linux, `start` on Windows); otherwise give them the path. Then ask what they would change.
+Making a song takes a second or two. If you may play sound here, play the WAV for the user (`afplay` on macOS, `aplay` or `ffplay -nodisp -autoexit` on Linux, `start` on Windows); otherwise give them the path. Then ask what they would change.
 
 Run `jd show song.jd` before the first edit. It lists the sections with their bar numbers, the chords, and every part with the sections it plays in.
 

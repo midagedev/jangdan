@@ -11,35 +11,35 @@ clip 2.5
 multi 0.3
 mono 130
 wide 0.45
-tone 2.2 0.4 -4.0 1.5 1.1
+tone 2.3 -0.1 -4.0 1.8 0.8
 
-inst  voice:           idol front=1 cut=6500 throat=1.06 husk=0.75 vib=35 gain=2.6
-layer left of voice:   idol cut=5500 throat=1.09 husk=1 vib=22 pan=-0.75 late=11 plt=0.4 gain=-5.9
-layer right of voice:  idol cut=5500 throat=0.97 husk=0.9 vib=50 vibr=5.1 pan=0.75 late=17 plt=0.4 gain=-5.8
-inst  harmony:         idol cut=5500 throat=0.96 husk=0.6 plt=0.4 pan=-0.3 give=0.4 gain=2.0
-inst  riff:            grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2 gain=-2.6
-layer glow of riff:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.5
-inst  lead:            grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2 gain=-1.9
-layer halo of lead:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-14.8
-inst  piano:           grand give=0.7 mud=-3 plt=0.18 gain=-7.4
-inst  gtl:             crunchy pan=-0.7 give=0.7 mud=-3 shine=2 gain=-9.5
-layer gtr of gtl:      crunchy pan=0.7 det=13 cut=4200 late=9 give=0.7 mud=-3 shine=2 gain=-6.4
+inst  voice:           idol front=1 cut=6500 throat=1.06 husk=0.75 vib=35 gain=3.0
+layer left of voice:   idol cut=5500 throat=1.09 husk=1 vib=22 pan=-0.75 late=11 plt=0.4 gain=-5.4
+layer right of voice:  idol cut=5500 throat=0.97 husk=0.9 vib=50 vibr=5.1 pan=0.75 late=17 plt=0.4 gain=-5.1
+inst  harmony:         idol cut=5500 throat=0.96 husk=0.6 plt=0.4 pan=-0.3 give=0.4 gain=2.2
+inst  riff:            grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2 gain=-3.0
+layer glow of riff:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.6
+inst  lead:            grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2 gain=-3.1
+layer halo of lead:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.1
+inst  piano:           grand give=0.7 mud=-3 plt=0.18 gain=-9.2
+inst  gtl:             crunchy pan=-0.7 give=0.7 mud=-3 shine=2 gain=-6.7
+layer gtr of gtl:      crunchy pan=0.7 det=13 cut=4200 late=9 give=0.7 mud=-3 shine=2 gain=-1.9
 inst  stab:            super det=14 cut=6000 a=0.001 d=0.14 s=0.25 r=0.06 plt=0.2 del=0 duck=0.3 give=1 mud=-2 pres=-2 gain=-10.0
-inst  bed:             aurora hp=220 cut=4200 plt=0.3 del=0 duck=0.3 give=1 mud=-2 gain=-15.0
-inst  climb:           climb gain=-12.1
-inst  swell:           swell gain=-12.3
-inst  strings:         strings rev=0 plt=0.35 a=0.05 cut=5200 duck=0.1 give=0.6 mud=-2 gain=-20.2
-inst  line:            strings uni=5 rev=0 plt=0.45 a=0.04 cut=7000 hp=400 duck=0 give=0.5 pan=0.3 gain=-19.8
-inst  bells:           bell rev=0 plt=0.3 dly=0 del=0.3 pan=0.35 give=0.4 gain=-9.9
-inst  arp:             chiparp rev=0 plt=0.12 dly=0 gain=-18.1
-inst  bass:            slap gain=-7.4
-inst  kick:            bang live=0.5 tune=2 gain=-10.7
-inst  snare:           snap live=0.8 plt=0.12 pres=2 gain=-8.6
+inst  bed:             aurora hp=220 cut=4200 plt=0.3 del=0 duck=0.3 give=1 mud=-2 gain=-15.2
+inst  climb:           climb gain=-12.7
+inst  swell:           swell gain=-10.2
+inst  strings:         strings rev=0 plt=0.35 a=0.05 cut=5200 duck=0.1 give=0.6 mud=-2 gain=-20.7
+inst  line:            strings uni=5 rev=0 plt=0.45 a=0.04 cut=7000 hp=400 duck=0 give=0.5 pan=0.3 gain=-20.5
+inst  bells:           bell rev=0 plt=0.3 dly=0 del=0.3 pan=0.35 give=0.4 gain=-10.7
+inst  arp:             chiparp rev=0 plt=0.12 dly=0 gain=-18.3
+inst  bass:            slap gain=-8.1
+inst  kick:            bang live=0.5 tune=2 gain=-10.5
+inst  snare:           snap live=0.8 plt=0.12 pres=2 gain=-8.9
 inst  hat:             metal live=1 pan=0.25 gain=-9.3
 inst  ohat:            metalo live=0.8 pan=0.2 gain=-8.2
-inst  ride:            ride live=0.6 pan=-0.3 gain=-8.8
-inst  tom:             tom live=0.8 plt=0.15 gain=-10.2
-inst  crash:           crash rev=0 plt=0.25 gain=-15.4
+inst  ride:            ride live=0.6 pan=-0.3 gain=-9.0
+inst  tom:             tom live=0.8 plt=0.15 gain=-10.0
+inst  crash:           crash rev=0 plt=0.25 gain=-15.5
 arp   arp: up 1 2
 lfo   climb: cut 350 7500 up 64
 

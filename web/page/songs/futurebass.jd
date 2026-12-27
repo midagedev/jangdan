@@ -11,32 +11,32 @@ clip 3
 multi 0.35
 mono 130
 wide 0.45
-tone -0.4 0.7 -0.9 0.5 0.0
+tone -0.1 0.5 -0.8 0.4 -0.1
 
-inst  bell:            harp rev=0 plt=0.45 del=0.3 gain=4.0
-inst  song:            diva plt=0.45 del=0.3 duck=0.15 front=1 gain=-7.4
-inst  keys:            grand plt=0.3 duck=0.2 give=0.6 mud=-2 gain=-5.3
-inst  pad:             choir a=0.2 plt=0.7 give=0.7 mud=-3 gain=-19.7
-inst  bloom:           bloom jp=1 uni=7 det=19 rev=0 plt=0.16 cut=8890 wdep=3 give=0.8 mud=-3 shine=2 gain=-5.7
-layer square of bloom: bloom pulse duty=0.5 uni=4 det=10 rev=0 plt=0.12 cut=4200 wdep=3 oct=1 hp=500 gain=-19.2
+inst  bell:            harp rev=0 plt=0.45 del=0.3 gain=3.2
+inst  song:            diva plt=0.45 del=0.3 duck=0.15 front=1 gain=-7.8
+inst  keys:            grand plt=0.3 duck=0.2 give=0.6 mud=-2 gain=-5.7
+inst  pad:             choir a=0.2 plt=0.7 give=0.7 mud=-3 gain=-20.3
+inst  bloom:           bloom jp=1 uni=7 det=19 rev=0 plt=0.16 cut=8890 wdep=3 give=0.8 mud=-3 shine=2 gain=-4.9
+layer square of bloom: bloom pulse duty=0.5 uni=4 det=10 rev=0 plt=0.12 cut=4200 wdep=3 oct=1 hp=500 gain=-18.4
 inst  crown:           bloom pulse duty=0.25 uni=4 det=9 spread=0.5 rev=0 plt=0.18 del=0.15 cut=7000 wdep=2 hp=350 duck=0.35 front=1 gain=-11.5
-layer glint of crown:  bell rev=0 plt=0.3 dly=0 oct=1 gain=-22.1
-inst  far:             bloom jp=1 uni=6 det=19 rev=0 plt=0.45 cut=1100 wdep=1.6 hp=260 duck=0.3 gain=-10.2
-inst  chop:            chops front=1 gain=-1.0
-inst  arp:             chiparp cut=8000 rev=0 plt=0.25 dly=0 del=0.25 duck=0.6 gain=-12.2
-inst  sub:             sub r=0.04 drive=0.4 gain=-5.4
-inst  kick:            bang live=0.2 tune=1 gain=-8.6
+layer glint of crown:  bell rev=0 plt=0.3 dly=0 oct=1 gain=-22.3
+inst  far:             bloom jp=1 uni=6 det=19 rev=0 plt=0.45 cut=1100 wdep=1.6 hp=260 duck=0.3 gain=-10.3
+inst  chop:            chops front=1 gain=-1.2
+inst  arp:             chiparp cut=8000 rev=0 plt=0.25 dly=0 del=0.25 duck=0.6 gain=-12.4
+inst  sub:             sub r=0.04 drive=0.4 gain=-5.0
+inst  kick:            bang live=0.2 tune=1 gain=-9.1
 inst  snare:           snap live=0.5 tune=3 plt=0.16 pres=2 gain=-8.8
-layer clap of snare:   clap live=0.5 rev=0 plt=0.22 gain=-0.8
-inst  snaps:           clap live=0.7 rev=0 plt=0.3 tune=5 hp=700 gain=-5.3
-inst  hat:             metal live=0.9 tune=2 pan=0.25 gain=-2.9
+layer clap of snare:   clap live=0.5 rev=0 plt=0.22 gain=-0.9
+inst  snaps:           clap live=0.7 rev=0 plt=0.3 tune=5 hp=700 gain=-6.4
+inst  hat:             metal live=0.9 tune=2 pan=0.25 gain=-2.8
 inst  ohat:            metalo live=0.6 pan=-0.2 gain=-8.3
-inst  shaker:          shaker live=0.8 pan=-0.35 gain=2.7
-inst  tom:             tom live=0.6 plt=0.2 tune=4 gain=-10.8
-inst  crash:           crash rev=0 plt=0.35 gain=-14.7
+inst  shaker:          shaker live=0.8 pan=-0.35 gain=2.2
+inst  tom:             tom live=0.6 plt=0.2 tune=4 gain=-12.1
+inst  crash:           crash rev=0 plt=0.35 gain=-14.5
 inst  climb:           climb gain=-9.8
-inst  swell:           swell gain=-11.4
-inst  fall:            boom gain=-14.4
+inst  swell:           swell gain=-9.5
+inst  fall:            boom gain=-14.2
 arp   arp: updown 1 2
 lfo   climb: cut 350 7500 up 64
 

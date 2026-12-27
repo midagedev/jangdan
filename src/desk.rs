@@ -251,26 +251,19 @@ const FRAME: usize = 4096;
 pub struct Spectrum {
     hold: Vec<[f32; 2]>,
     seen: Vec<[f64; 5]>,
-    skip: usize,
 }
 
 impl Spectrum {
     pub fn new() -> Spectrum {
-        Spectrum { hold: Vec::with_capacity(FRAME), seen: Vec::new(), skip: 0 }
+        Spectrum { hold: Vec::with_capacity(FRAME), seen: Vec::new() }
     }
 
     pub fn feed(&mut self, buf: &[f32]) {
         for f in buf.chunks_exact(2) {
-            // 창 하나를 재고 셋을 건너뛴다. 곡 전체의 색에는 이만하면 된다.
-            if self.skip > 0 {
-                self.skip -= 1;
-                continue;
-            }
             self.hold.push([f[0], f[1]]);
             if self.hold.len() == FRAME {
                 self.look();
                 self.hold.clear();
-                self.skip = 3 * FRAME;
             }
         }
     }

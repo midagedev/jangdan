@@ -54,7 +54,7 @@ impl Deck {
 
     /// 가장 센 데만 듣고 음량을 어림한다.
     pub fn guess(&mut self) {
-        self.player.guess(&self.score);
+        self.player.volume = Player::guess(&self.score);
     }
 
     pub fn volume(&self) -> f32 {

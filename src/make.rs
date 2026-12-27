@@ -715,18 +715,27 @@ impl Song {
         out
     }
 
-    /// 렌더해서 파트마다 음량을 재고 목표에 맞춘다. 음색이나 음 수가 달라져도 균형이 같다.
+    /// 대표되는 대목만 연주해 파트마다 음량을 재고 목표에 맞춘다. 음색이나 음 수가 달라져도 균형이 같다.
     fn mix(&mut self) -> Result<(), String> {
-        for round in 0..if self.aim.is_some() { 4 } else { 2 } {
-            let (now, bands) = heard(&Score::parse(&self.text())?, self.aim.is_some() && round > 0);
-            if let (Some(aim), true) = (self.aim, round > 0) {
-                self.lean(&aim, &bands);
+        // 이득은 파트의 맨 끝에 곱하므로 한 번 재면 맞는다. 앞 소리에 비켜 주는(`give`) 파트는 앞 소리를 맞춘 뒤에 잰다.
+        for giving in [false, true] {
+            let score = Score::parse(&self.text())?;
+            let which: Vec<bool> = score.parts.iter().map(|p| (p.patch.give > 0.0) == giving).collect();
+            if !which.contains(&true) {
+                continue;
             }
-            for (i, l) in self.insts.iter_mut().zip(now) {
+            for (i, l) in self.insts.iter_mut().zip(Player::balance(&score, &which)) {
                 if l > -80.0 {
-                    i.gain = (i.gain + (i.want - l).clamp(-24.0, 24.0)).clamp(-45.0, 14.0);
+                    i.gain = (i.gain + i.want - l).clamp(-45.0, 14.0);
                 }
             }
+        }
+        let Some(aim) = self.aim else { return Ok(()) };
+        let raw = Player::raw(&Score::parse(&self.text())?);
+        for _ in 0..3 {
+            let mut color = Spectrum::new();
+            Player::finish(&Score::parse(&self.text())?, &raw, |f| color.feed(f));
+            self.lean(&aim, &color.bands());
         }
         Ok(())
     }
@@ -746,27 +755,16 @@ impl Song {
     }
 }
 
-/// 파트마다 마스터 앞에서 잰 음량(LUFS)과, 큰 대목의 대역별 크기.
-fn heard(score: &Score, master: bool) -> (Vec<f64>, [f64; 5]) {
-    let mut color = Spectrum::new();
+/// 파트마다 마스터 앞에서 잰 음량(LUFS).
+pub fn levels(score: &Score) -> Vec<f64> {
     let mut p = Player::new(score);
     p.meter();
-    if !master {
-        p.parts_only();
-    }
+    p.parts_only();
     let mut buf = [0.0; 2 * BLOCK];
     while !p.finished() {
         p.render(&mut buf);
-        if master {
-            color.feed(&buf);
-        }
     }
-    ((0..score.parts.len()).map(|i| p.meter_of(i).map_or(-99.0, |m| m.integrated())).collect(), color.bands())
-}
-
-/// 파트마다 마스터 앞에서 잰 음량(LUFS).
-pub fn levels(score: &Score) -> Vec<f64> {
-    heard(score, false).0
+    (0..score.parts.len()).map(|i| p.meter_of(i).map_or(-99.0, |m| m.integrated())).collect()
 }
 
 fn repeat(bars: &[String]) -> String {
@@ -1259,18 +1257,10 @@ pub fn again(old: &str, change: &[(String, u32)]) -> Result<String, String> {
     // 음만 바뀌었으면 이득을 한 번 옮기면 되고, 음색이 바뀌었으면 한 번 더 듣는다.
     for _ in 0..if !fresh.contains(&true) { 0 } else if turned("sound") { 2 } else { 1 } {
         let score = Score::parse(&song.text())?;
-        let mut p = Player::new(&score);
-        p.meter();
-        p.parts_only();
-        p.solo(&fresh);
-        let mut buf = [0.0; 2 * BLOCK];
-        while !p.finished() {
-            p.render(&mut buf);
-        }
-        for (k, i) in song.insts.iter_mut().enumerate().filter(|x| fresh[x.0]) {
-            let l = p.meter_of(k).map_or(-99.0, |m| m.integrated());
+        let now = Player::balance(&score, &fresh);
+        for (i, l) in song.insts.iter_mut().zip(now).enumerate().filter(|x| fresh[x.0]).map(|x| x.1) {
             if l > -80.0 {
-                i.gain = (i.gain + (i.want - l).clamp(-24.0, 24.0)).clamp(-45.0, 14.0);
+                i.gain = (i.gain + i.want - l).clamp(-45.0, 14.0);
             }
         }
     }

@@ -11,20 +11,20 @@ plate 3.5
 wide 0.45
 mono 110
 
-inst  pad:             pad jp=0 rev=0.35 shim=0.15 a=0.9 r=2.5 d=3 cut=1400 env=0.3 duck=0.3 loose=0 mud=-2 give=0.4 gain=-18.9
-inst  deep:            sub a=0.6 r=2 duck=0 sub=0.15 gain=-17.3
-inst  low:             round a=0.012 r=0.15 late=0 loose=4 duck=0.35 drive=0.3 gain=-9.1
-inst  song:            rhodes a=0.008 cut=2600 rev=0.35 dly=0.12 front=1 gain=-13.8
-inst  stream:          keyspace a=0.006 cut=1700 rev=0.35 dly=0.2 duck=0.2 pan=0.15 give=0.5 gain=-12.6
-inst  reply:           glass duck=0 dly=0.35 rev=0.45 pan=-0.25 cut=3600 a=0.01 gain=-13.5
-inst  hum:             choir a=0.7 r=2 duck=0.2 rev=0.5 cut=2600 pan=-0.2 gain=-19.9
-inst  high:            strings oct=1 a=1.6 r=3 cut=2600 rev=0.5 shim=0.2 duck=0.2 hp=400 gain=-22.4
-inst  kick:            thud gain=-5.3
-inst  rim:             rim live=0.6 late=6 rev=0.35 cut=3800 pan=0.15 gain=-10.9
+inst  pad:             pad jp=0 rev=0.35 shim=0.15 a=0.9 r=2.5 d=3 cut=1400 env=0.3 duck=0.3 loose=0 mud=-2 give=0.4 gain=-18.8
+inst  deep:            sub a=0.6 r=2 duck=0 sub=0.15 gain=-17.4
+inst  low:             round a=0.012 r=0.15 late=0 loose=4 duck=0.35 drive=0.3 gain=-9.3
+inst  song:            rhodes a=0.008 cut=2600 rev=0.35 dly=0.12 front=1 gain=-14.4
+inst  stream:          keyspace a=0.006 cut=1700 rev=0.35 dly=0.2 duck=0.2 pan=0.15 give=0.5 gain=-13.2
+inst  reply:           glass duck=0 dly=0.35 rev=0.45 pan=-0.25 cut=3600 a=0.01 gain=-13.6
+inst  hum:             choir a=0.7 r=2 duck=0.2 rev=0.5 cut=2600 pan=-0.2 gain=-17.6
+inst  high:            strings oct=1 a=1.6 r=3 cut=2600 rev=0.5 shim=0.2 duck=0.2 hp=400 gain=-22.6
+inst  kick:            thud gain=-5.1
+inst  rim:             rim live=0.6 late=6 rev=0.35 cut=3800 pan=0.15 gain=-11.1
 inst  shaker:          shaker live=0.8 cut=7000 pan=-0.3 rev=0.1 gain=-6.4
-inst  rise:            swell plt=0.5 cut=5500 gain=-7.6
-inst  fall:            boom rev=0.5 cut=900 gain=-16.1
-inst  air:             breeze gain=-17.0
+inst  rise:            swell plt=0.5 cut=5500 gain=-6.4
+inst  fall:            boom rev=0.5 cut=900 gain=-15.3
+inst  air:             breeze gain=-17.2
 lfo   pad: cut 860 1740 sine 256
 lfo   stream: cut 1201 2866 sine 192
 lfo   air: cut 500 1500 sine 118

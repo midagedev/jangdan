@@ -7,16 +7,16 @@ tape 0.35
 vinyl 0.40
 space 1.7
 
-inst  keys:            rhodes gain=-12.2
-inst  bells:           vibes pan=0.18 gain=-5.8
-inst  lead:            flute pan=-0.12 gain=-9.0
+inst  keys:            rhodes gain=-12.0
+inst  bells:           vibes pan=0.18 gain=-6.0
+inst  lead:            flute pan=-0.12 gain=-8.8
 inst  pad:             pad center=62 cut=817 bare=1 gain=-21.7
-inst  strings:         strings cut=1500 env=0 a=0.4 d=1 r=0.9 vib=9 det=9 gain=-19.5
-inst  bass:            round gain=-8.9
+inst  strings:         strings cut=1500 env=0 a=0.4 d=1 r=0.9 vib=9 det=9 gain=-20.6
+inst  bass:            round gain=-8.7
 inst  kick:            thud gain=-3.4
-inst  snare:           dust gain=6.4
-inst  hat:             tick cut=5000 late=4 loose=2 gain=0.5
-inst  shaker:          shaker cut=4500 gain=-4.9
+inst  snare:           dust gain=6.2
+inst  hat:             tick cut=5000 late=4 loose=2 gain=0.4
+inst  shaker:          shaker cut=4500 gain=-4.8
 inst  rim:             rim pan=0.25 gain=-6.4
 inst  radio:           rhodes hp=420 cut=1500 gain=-11.1
 inst  far:             dust rev=0.7 gain=-2.5

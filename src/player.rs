@@ -126,6 +126,8 @@ pub struct Player {
     drums: f32,
     smash: Smash,
     tone: Option<Tone>,
+    /// 마지막 단에 들어가기 전 소리를 모아 둔다(믹싱할 때만).
+    raw: Option<Vec<[f32; 2]>>,
     bands: Option<Bands>,
     width: Option<Width>,
     /// 주인공이 낸 소리를 듣는 귀.
@@ -142,6 +144,9 @@ pub struct Player {
     pub hands: [f32; MIX.len()],
     step: f64,
 }
+
+/// 파트의 음량을 잴 때 듣는 네 마디 덩이의 수.
+const MANY: usize = 2;
 
 impl Player {
     pub fn new(score: &Score) -> Player {
@@ -271,6 +276,7 @@ impl Player {
             drums: score.drums as f32,
             smash: Smash::new(),
             tone: Tone::master(&score.tone),
+            raw: None,
             bands: (score.multi > 0.0).then(|| Bands::new(score.multi as f32)),
             width: (score.mono > 0.0 || score.wide > 0.0).then(|| Width::new(score.mono as f32, score.wide as f32)),
             ear: Ear::new(),
@@ -518,6 +524,108 @@ impl Player {
         }
     }
 
+    /// 마스터의 마지막 단: EQ, 멀티밴드, 너비, 손, 바늘 소리, 접착.
+    #[inline]
+    fn last(&mut self, mut l: f32, mut r: f32, frame: i64) -> (f32, f32) {
+        if let Some(t) = self.tone.as_mut() {
+            (l, r) = t.run(l, r);
+        }
+        if let Some(b) = self.bands.as_mut() {
+            (l, r) = b.run(l, r);
+        }
+        if let Some(w) = self.width.as_mut() {
+            (l, r) = w.run(l, r);
+        }
+        if let Some(h) = self.hand.as_mut() {
+            (l, r) = h.run(l, r);
+        }
+        // 잡음은 테이프 뒤에 얹고, 곡이 끝나면 2초에 걸쳐 거둔다.
+        let after = (frame - self.end).max(0) as f32 / (2.0 * RATE);
+        let (n, m) = self.vinyl.run();
+        let fade = (1.0 - after).max(0.0);
+        self.master.glue(l + n * fade, r + m * fade)
+    }
+
+    /// 네 마디씩 나눈 덩이들의 (시작 마디, 파트마다 음 수).
+    fn chunks(score: &Score) -> Vec<(usize, Vec<usize>)> {
+        let mut out = Vec::new();
+        for s in &score.sections {
+            let mut at = s.start;
+            while at < s.start + s.bars {
+                let here = (at as u32 * BAR)..(at as u32 * BAR + 4 * BAR);
+                out.push((at, score.parts.iter().map(|p| p.notes.iter().filter(|n| here.contains(&n.start)).count()).collect()));
+                at += 4;
+            }
+        }
+        out
+    }
+
+    /// `bar`마디부터 `bars`마디를 연주한다.
+    fn hear(&mut self, bar: usize, bars: usize) {
+        let long = BAR as f64 * self.step;
+        let mut out = [0.0; 2 * BLOCK];
+        self.seek((bar as f64 * long) as i64);
+        for _ in 0..(bars as f64 * long) as usize / BLOCK {
+            self.mix(&mut out);
+        }
+    }
+
+    /// 고른 파트들의, 마스터 앞에서 잰 음량(LUFS). 곡 전체 대신 파트마다 많이 나오는 네 마디 덩이를 셋까지만, 그 파트만 연주한다.
+    pub fn balance(score: &Score, which: &[bool]) -> Vec<f64> {
+        let chunks = Player::chunks(score);
+        let mut jobs: Vec<Vec<bool>> = vec![vec![false; score.parts.len()]; chunks.len()];
+        for p in (0..score.parts.len()).filter(|p| which[*p]) {
+            let most = chunks.iter().map(|c| c.1[p]).max().unwrap_or(0);
+            // 가장 많이 나올 때의 6할은 되어야 그 파트를 들은 것으로 친다. 뒤쪽 것부터 셋.
+            let full = (0..chunks.len()).rev().filter(|c| most > 0 && 5 * chunks[*c].1[p] >= 3 * most);
+            full.take(MANY).for_each(|c| jobs[c][p] = true);
+        }
+        // 비켜 주는 파트를 잴 때는 앞에 서는 파트도 울려야 한다.
+        let front = (0..which.len()).any(|p| which[p] && score.parts[p].patch.give > 0.0);
+        let mut p = Player::new(score);
+        p.parts_only();
+        let mut meters: Vec<Meter> = which.iter().map(|_| Meter::new()).collect();
+        for (c, on) in jobs.iter().enumerate().filter(|(_, on)| on.contains(&true)) {
+            let play: Vec<bool> = on.iter().enumerate().map(|(i, o)| *o || front && score.parts[i].patch.front > 0.0).collect();
+            p.solo(&play);
+            for (i, t) in p.tracks.iter_mut().enumerate() {
+                t.voices.clear();
+                t.hits.clear();
+                t.meter = on[i].then(|| std::mem::take(&mut meters[i]));
+            }
+            p.hear(chunks[c].0, 4);
+            for (i, t) in p.tracks.iter_mut().enumerate() {
+                if let Some(m) = t.meter.take() {
+                    meters[i] = m;
+                }
+            }
+        }
+        meters.iter().map(|m| m.integrated()).collect()
+    }
+
+    /// 꽉 찬 쪽 절반의 덩이에서 한 마디씩, 마스터 마지막 단에 들어가기 전 소리.
+    pub fn raw(score: &Score) -> Vec<[f32; 2]> {
+        let mut chunks = Player::chunks(score);
+        chunks.sort_by_key(|c| (std::cmp::Reverse(c.1.iter().filter(|n| **n > 0).count()), c.0));
+        chunks.truncate(chunks.len().div_ceil(2));
+        let mut p = Player::new(score);
+        p.raw = Some(Vec::new());
+        for (k, c) in chunks.iter().enumerate() {
+            p.hear(c.0 + k % 4, 1);
+        }
+        p.raw.take().unwrap_or_default()
+    }
+
+    /// 그 소리를 이 악보의 마지막 단에 통과시킨다.
+    pub fn finish(score: &Score, raw: &[[f32; 2]], mut each: impl FnMut(&[f32])) {
+        let mut p = Player::new(score);
+        for f in raw {
+            let (l, r) = p.last(f[0], f[1], 0);
+            let (l, r) = p.master.limit(l, r);
+            each(&[l, r]);
+        }
+    }
+
     fn mix(&mut self, out: &mut [f32]) {
         let mut rev = [0.0f32; 2 * BLOCK];
         let mut dly = [0.0f32; 2 * BLOCK];
@@ -644,33 +752,18 @@ impl Player {
             // 여운이 빈틈을 메우면 눌림이 안 들린다. 되돌아오는 소리도 킥에 같이 눌린다.
             let g = 1.0 - self.pump * press[i];
             let (l, r) = self.tape.run(out[2 * i] + a * g + c * g, out[2 * i + 1] + b * g + d * g);
-            let (mut l, mut r) = (l, r);
-            if let Some(t) = self.tone.as_mut() {
-                (l, r) = t.run(l, r);
+            if let Some(keep) = self.raw.as_mut() {
+                keep.push([l, r]);
             }
-            if let Some(b) = self.bands.as_mut() {
-                (l, r) = b.run(l, r);
-            }
-            if let Some(w) = self.width.as_mut() {
-                (l, r) = w.run(l, r);
-            }
-            if let Some(h) = self.hand.as_mut() {
-                (l, r) = h.run(l, r);
-            }
-            // 잡음은 테이프 뒤에 얹고, 곡이 끝나면 2초에 걸쳐 거둔다.
-            let after = (self.frame + i as i64 - self.end).max(0) as f32 / (2.0 * RATE);
-            let (n, m) = self.vinyl.run();
-            let fade = (1.0 - after).max(0.0);
-            let (l, r) = self.master.glue(l + n * fade, r + m * fade);
-            out[2 * i] = l;
-            out[2 * i + 1] = r;
+            (out[2 * i], out[2 * i + 1]) = self.last(l, r, self.frame + i as i64);
         }
         self.frame += BLOCK as i64;
     }
 
     /// `level`의 어림. 가장 센 두 구간만 연주한다. 브라우저에서 기다리지 않으려고 쓴다.
-    pub fn guess(&mut self, score: &Score) {
-        let bar = BAR as f64 * self.step;
+    pub fn guess(score: &Score) -> f32 {
+        let mut p = Player::new(score);
+        let bar = BAR as f64 * p.step;
         let mut loud: Vec<(usize, usize)> = Vec::new();
         for s in &score.sections {
             let (from, to) = ((s.start as u32) * BAR, ((s.start + s.bars) as u32) * BAR);
@@ -683,9 +776,9 @@ impl Player {
         // 악기 소리는 배율과 상관없으니 한 번만 만들고, 마지막 단만 되풀이한다.
         let mut dry: Vec<f32> = Vec::new();
         for (_, start) in loud.iter().take(2) {
-            self.seek((*start as f64 * bar) as i64);
+            p.seek((*start as f64 * bar) as i64);
             for _ in 0..(4.0 * bar) as usize / BLOCK {
-                self.mix(&mut out);
+                p.mix(&mut out);
                 dry.extend_from_slice(&out);
             }
         }
@@ -696,7 +789,7 @@ impl Player {
                 out.copy_from_slice(block);
                 if turn > 0 {
                     for f in out.chunks_exact_mut(2) {
-                        (f[0], f[1]) = self.master.limit(f[0] * self.volume, f[1] * self.volume);
+                        (f[0], f[1]) = p.master.limit(f[0] * p.volume, f[1] * p.volume);
                     }
                 }
                 // 앞 소리가 가라앉고 새 소리가 차오를 때까지는 재지 않는다.
@@ -709,32 +802,10 @@ impl Player {
                 break;
             }
             up += (score.loudness - now).clamp(-60.0, if turn == 0 { 60.0 } else { 6.0 });
-            self.volume = gain(up as f32);
+            p.volume = gain(up as f32);
         }
         // 센 데만 들었으므로 곡 전체를 잰 것보다 늘 1.2 dB쯤 작게 나온다.
-        self.volume *= gain(1.2);
-        self.clear();
-    }
-
-    /// 울리던 것을 모두 지우고 처음으로 간다.
-    fn clear(&mut self) {
-        self.seek(0);
-        for t in self.tracks.iter_mut() {
-            t.voices.clear();
-            t.hits.clear();
-        }
-        let mut out = [0.0; 2 * BLOCK];
-        // 잔향이 남지 않게 빈 소리를 흘린다.
-        let on: Vec<bool> = self.tracks.iter().map(|t| t.on).collect();
-        let volume = std::mem::replace(&mut self.volume, 0.0);
-        self.frame = -(6.0 * RATE) as i64;
-        while self.frame < 0 {
-            self.mix(&mut out);
-        }
-        self.volume = volume;
-        self.solo(&on);
-        self.seek(0);
-        self.master.deepest = 1.0;
+        p.volume * gain(1.2)
     }
 
     /// 악보의 `loudness`에 맞는 배율을 찾는다. 곡 전체를 한 번 연주한다.
