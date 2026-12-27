@@ -1,0 +1,274 @@
+# jd make futurebass 11
+title Glittering Shooting Star
+tempo 150
+loudness -8.5
+space 1.6
+plate 2.2
+pump 0.75
+dip 3.8
+drums 0.35
+clip 3
+multi 0.35
+mono 130
+wide 0.45
+tone -0.4 0.7 -0.9 0.5 0.0
+
+inst  bell:            harp rev=0 plt=0.45 del=0.3 gain=4.0
+inst  song:            diva plt=0.45 del=0.3 duck=0.15 front=1 gain=-7.4
+inst  keys:            grand plt=0.3 duck=0.2 give=0.6 mud=-2 gain=-5.3
+inst  pad:             choir a=0.2 plt=0.7 give=0.7 mud=-3 gain=-19.7
+inst  bloom:           bloom jp=1 uni=7 det=19 rev=0 plt=0.16 cut=8890 wdep=3 give=0.8 mud=-3 shine=2 gain=-5.7
+layer square of bloom: bloom pulse duty=0.5 uni=4 det=10 rev=0 plt=0.12 cut=4200 wdep=3 oct=1 hp=500 gain=-19.2
+inst  crown:           bloom pulse duty=0.25 uni=4 det=9 spread=0.5 rev=0 plt=0.18 del=0.15 cut=7000 wdep=2 hp=350 duck=0.35 front=1 gain=-11.5
+layer glint of crown:  bell rev=0 plt=0.3 dly=0 oct=1 gain=-22.1
+inst  far:             bloom jp=1 uni=6 det=19 rev=0 plt=0.45 cut=1100 wdep=1.6 hp=260 duck=0.3 gain=-10.2
+inst  chop:            chops front=1 gain=-1.0
+inst  arp:             chiparp cut=8000 rev=0 plt=0.25 dly=0 del=0.25 duck=0.6 gain=-12.2
+inst  sub:             sub r=0.04 drive=0.4 gain=-5.4
+inst  kick:            bang live=0.2 tune=1 gain=-8.6
+inst  snare:           snap live=0.5 tune=3 plt=0.16 pres=2 gain=-8.8
+layer clap of snare:   clap live=0.5 rev=0 plt=0.22 gain=-0.8
+inst  snaps:           clap live=0.7 rev=0 plt=0.3 tune=5 hp=700 gain=-5.3
+inst  hat:             metal live=0.9 tune=2 pan=0.25 gain=-2.9
+inst  ohat:            metalo live=0.6 pan=-0.2 gain=-8.3
+inst  shaker:          shaker live=0.8 pan=-0.35 gain=2.7
+inst  tom:             tom live=0.6 plt=0.2 tune=4 gain=-10.8
+inst  crash:           crash rev=0 plt=0.35 gain=-14.7
+inst  climb:           climb gain=-9.8
+inst  swell:           swell gain=-11.4
+inst  fall:            boom gain=-14.4
+arp   arp: updown 1 2
+lfo   climb: cut 350 7500 up 64
+
+[1-flash 4]
+chords: Fmaj9 | Gsus4 | Am9 | Cadd9
+bloom: [G3 A3 F4 E5]:3! [G3 A3 F4 E5]:3! -:2 [G3 A3 F4 E5]:8@4! | [C4 D4 G4]:6@2! [C4 D4 G4]:2 -:2 [C4 D4 G4]:6@3! | [A3 C4 G4 B4]:3! [A3 C4 G4 B4]:3! -:2 [A3 C4 G4 B4]:8@4! | [G3 C4 E4 D5]:4! -:12
+crown: E5:3! C5:3! -:2 E5:8@4! | G5:6@2! A5:2 -:2 G5:6@3! | E5:3! E5:3! -:2 G5:8@4! | -
+chop: -:6 E5:1 A5:3 -:6 | -:8 D5:1 D5:3 -:4 | -:6 G5:1 B5:3 -:6 | -
+snare: ........X....... | % | % | -
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | -
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+mix.hp: 25! | - | 25 36 55 93 | 96 177 354 769
+mix.res: 0! | - | - | 0.1 0.39
+bloom+square.lp: 441 562 | 743 1019 | 1450 2143 | 3286 5230
+bloom+square.lpq: 0.14! | - | - | -
+
+[2-flash 4]
+chords: Fmaj9 | Gsus4 | Am9 | Cadd9
+bloom: [G3 A3 F4 E5]:3! [G3 A3 F4 E5]:3! -:2 [G3 A3 F4 E5]:8@4! | [C4 D4 G4]:6@2! [C4 D4 G4]:2 -:2 [C4 D4 G4]:6@3! | [A3 C4 G4 B4]:3! [A3 C4 G4 B4]:3! -:2 [A3 C4 G4 B4]:8@4! | [G3 C4 E4 D5]:4! -:12
+crown: E5:3! C5:3! -:2 E5:8@4! | G5:6@2! A5:2 -:2 G5:6@3! | E5:3! E5:3! -:2 G5:8@4! | -
+chop: -:6 E5:1 A5:3 -:6 | -:8 D5:1 D5:3 -:4 | -:6 G5:1 B5:3 -:6 | -
+sub: F1:6 -:2 F1:8 | G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | -
+kick: X.........x..... | X.....x.......x. | X.........x..... | X...............
+snare: ........X....... | % | % | -
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | -
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+mix.lp: 17000! | - | 17000 15368 11689 7813 4795 2822 1663 1026 | 692 590 527 494 591 745 666 490 509 567 694 953 1504 2787 6207 17000
+mix.res: 0! | - | 0.00 0.00 0.00 0.02 0.06 0.11 0.19 0.28 | 0.36 0.40 0.43 0.45 0.45 0.45 0.45 0.45 0.45 0.45 0.45 0.45 0.45 0.33 0.15 0.00
+
+[3-verse 4]
+chords: Fmaj9 | Gsus4 | Am9 | Cadd9
+song: A4:6! B4:2? C5:8! | F5:4! E5:8! -:4 | G4:6! A4:2? B4:8! | A4:4! G4:8! -:4
+keys: [G3 F4 A4 E5]:6 [G3 F4 A4 E5]:2? [G3 F4 A4 E5]:6 [G3 F4 A4 E5]:2? | [D4 G4 C5]:6 [D4 G4 C5]:2? [D4 G4 C5]:6 [D4 G4 C5]:2? | [C4 G4 B4]:6 [C4 G4 B4]:2? [C4 G4 B4]:6 [C4 G4 B4]:2? | [C4 E4 G4 D5]:6 [C4 E4 G4 D5]:2? [C4 E4 G4 D5]:6 [C4 E4 G4 D5]:2?
+kick: X.....x......... | % | % | %
+snaps: ........x....... | % | % | %
+crash: X............... | - | % | %
+mix.hp: 25! | - | 25 34 51 82 | 84 146 273 550
+mix.res: 0! | - | - | 0.1 0.39
+song+keys+pad+sub+kick+snaps+shaker+tom.vol: 0! | - | - | 0! 0! 0! -60!
+keys.lp: 347 461 | 639 927 | 1403 2218 | 3664 6322
+keys.lpq: 0.13! | - | - | -
+song.plt: 0.45 0.50 | 0.55 0.60 | 0.65 0.70 | 0.75 0.80
+
+[4-verse 4]
+chords: Fmaj7 | G | Abmaj7 | Bbadd9
+song: C5:6! D5:2? E5:8! | A5:4! G5:8! -:4 | G4:6! C5:2? D5:8! | C5:12! -:4
+keys: [C4 F4 A4 E5]:6 [C4 F4 A4 E5]:2? [C4 F4 A4 E5]:6 [C4 F4 A4 E5]:2? | [D4 G4 B4]:6 [D4 G4 B4]:2? [D4 G4 B4]:6 [D4 G4 B4]:2? | [Eb4 G4 C5]:6 [Eb4 G4 C5]:2? [Eb4 G4 C5]:6 [Eb4 G4 C5]:2? | [C4 D4 Bb4 F5]:6 [C4 D4 Bb4 F5]:2? [C4 D4 Bb4 F5]:6 [C4 D4 Bb4 F5]:2?
+pad: [A3 C4 F4]:16 | [B3 D4 G4]:16 | [Ab3 C4 Eb4 G4]:16 | [C4 D4 F4]:16
+sub: F1:12 -:4 | G1:12 -:4 | Ab1:12 -:4 | Bb1:12 -:4
+kick: X.....x......... | % | % | %
+snaps: ........x....... | % | % | %
+shaker: o.o.o.o.o.o.o.o. | % | % | %
+tom: - | % | % | ..........x.x.x.
+keys.lp: 9752 5096 | 2663 1392 | 727 1392 | 2663 5096
+keys.lpq: 0.24! | - | - | -
+
+[5-drop 4]
+chords: Fmaj9 | Gsus4 | Am9 | Cadd9
+bloom: [G3 A3 F4 E5]:3! [G3 A3 F4 E5]:3! -:2 [G3 A3 F4 E5]:8@4! | [C4 D4 G4]:6@2! [C4 D4 G4]:2 -:2 [C4 D4 G4]:6@3! | [A3 C4 G4 B4]:3! [A3 C4 G4 B4]:3! -:2 [A3 C4 G4 B4]:8@4! | [G3 C4 E4 D5]:6@2! [G3 C4 E4 D5]:2 -:2 [G3 C4 E4 D5]:6@3!
+crown: E5:3! C5:3! -:2 E5:8@4! | G5:6@2! A5:2 -:2 G5:6@3! | E5:3! E5:3! -:2 G5:8@4! | E5:6@2! C5:2 -:2 D5:6@3!
+chop: -:6 E5:1 A5:3 -:6 | -:8 D5:1 D5:3 -:4 | -:6 G5:1 B5:3 -:6 | -:8 D5:1 E5:3 -:4
+sub: F1:6 -:2 F1:8 | G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | C2:6 -:2 C2:8
+kick: X.........x..... | X.....x.......x. | X.........x..... | X.....x...x.x...
+snare: ........X....... | % | % | ........X.....o.
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+
+[6-drop 4]
+chords: Fmaj7 | G | Abmaj7 | Bbadd9
+bloom: [A3 C4 F4]:3! [A3 C4 F4]:3! -:2 [A3 C4 F4]:8@4! | [B3 D4 G4]:6@2! [B3 D4 G4]:2 -:2 [B3 D4 G4]:6@3! | [Ab3 C4 Eb4 G4]:3! [Ab3 C4 Eb4 G4]:3! -:2 [Ab3 C4 Eb4 G4]:8@4! | [C4 D4 F4]:4@2! -:12
+crown: A5:3! G5:3! -:2 A5:8@4! | B5:6@2! D5:2 -:2 D5:6@3! | C5:3! C5:3! -:2 D5:8@4! | C5:4@2! -:12
+chop: -:6 E5:1 C6:3 -:6 | -:8 G5:1 G5:3 -:4 | -:6 Eb5:1 C6:3 -:6 | -:4 D5:2 D5:1 F5:1 Bb5:2 F5:2 F5:3 -:1
+sub: F1:6 -:2 F1:8 | G1:6 -:2 G1:8 | Ab1:6 -:2 Ab1:8 | Bb1:6 -:2 Bb1:8
+kick: X.........x..... | X.....x.......x. | X.........x..... | X.....x.........
+snare: ........X....... | % | % | ........X...x.x.
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+tom: - | % | % | ..........x..x..
+crown+glint.plt: 0.18! | - | - | 0.18! 0.18! 0.18! 0.9!
+bloom+square.lp: 11963 6148 | 3160 1624 | 835 1624 | 3160 6148
+bloom+square.lpq: 0.14! | - | - | -
+
+[7-rest 4]
+chords: Fmaj9 | Gsus4 | Am9 | Cadd9
+song: A4:6! B4:2? C5:8! | F5:4! E5:8! -:4 | G4:6! A4:2? B4:8! | A4:4! G4:8! -:4
+pad: [G3 A3 F4 E5]:16 | [C4 D4 G4]:16 | [A3 C4 G4 B4]:16 | [G3 C4 E4 D5]:16
+bell: - | -:12 G6:2? D6:2? | - | -:12 D6:2? E6:2?
+keys: [G3 F4 A4 E5]:16 | [D4 G4 C5]:16 | [C4 G4 B4]:16 | [C4 E4 G4 D5]:16
+fall: X............... | - | % | %
+mix.hp: 25! | - | 25 35 54 91 | 94 170 336 720
+mix.res: 0! | - | - | 0.1 0.58
+song+pad+bell+keys.vol: 0! | - | - | 0! 0! 0! -60!
+keys.lp: 285 386 | 546 810 | 1257 2045 | 3484 6218
+keys.lpq: 0.60! | - | - | -
+
+[8-peak 4]
+chords: Gmaj9 | Asus4 | Bm9 | Dadd9
+crown: F#5:3! D5:3! -:2 F#5:8@4! | A5:6@2! B5:2 -:2 A5:6@3! | F#5:3! F#5:3! -:2 A5:8@4! | F#5:6@2! D5:2 -:2 E5:6@3!
+chop: -:6 F#5:1 B5:3 -:6 | -:8 E5:1 E5:3 -:4 | -:6 F#5:1 B5:3 -:6 | -:8 E5:1 F#5:3 -:4
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | B1:6 -:2 B1:8 | D2:6 -:2 D2:8
+arp: [A3 G4 B4 F#5]:16 | [E4 A4 D5]:16 | [B3 D4 A4 C#5]:16 | [D4 F#4 A4 E5]:16
+shaker: oooooooooooooooo | % | % | %
+kick: X...X...X...X... | % | % | %
+snare: ....X.......X... | % | % | %
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+
+[9-peak 4]
+chords: Gmaj7 | A | Bbmaj7 | Cadd9
+bloom: [B3 D4 G4]:3! [B3 D4 G4]:3! -:2 [B3 D4 G4]:8@4! | [A3 C#4 E4]:6@2! [A3 C#4 E4]:2 -:2 [A3 C#4 E4]:6@3! | [Bb3 D4 F4 A4]:3! [Bb3 D4 F4 A4]:3! -:2 [Bb3 D4 F4 A4]:8@4! | [G3 C4 E4 D5]:4@2! -:12
+crown: B5:3! A5:3! -:2 B5:8@4! | C#6:6@2! E5:2 -:2 E5:6@3! | D5:3! D5:3! -:2 E5:8@4! | D5:4@2! -:12
+chop: -:6 F#5:1 D6:3 -:6 | -:8 E5:1 E5:3 -:4 | -:6 F5:1 D6:3 -:6 | -:4 D5:2 D5:1 E5:1 G5:2 E5:2 E5:3 -:1
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | Bb1:6 -:2 Bb1:8 | C2:6 -:2 C2:8
+arp: [D4 G4 B4 F#5]:16 | [E4 A4 C#5]:16 | [Bb3 F4 A4 D5]:16 | [C4 E4 G4 D5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+kick: X...X...X...X... | % | % | X...X...X.......
+snare: ....X.......X... | % | % | ....X.......X.x.
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+tom: - | % | % | ..........x..x..
+bloom+square.lp: 11790 8536 | 6180 4474 | 3239 2345 | 1698 1229
+bloom+square.lpq: 0.22! | - | - | -
+
+[10-sky 4]
+chords: Gmaj9 | Asus4 | Bm9 | Dadd9
+bloom: [G3 B3 A4]:3! [G3 B3 A4]:3! -:2 [G3 B3 A4]:8@4! | [A3 D4 E4]:6@2! [A3 D4 E4]:2 -:2 [A3 D4 E4]:6@3! | [A3 B3 D4 C#5]:3! [A3 B3 D4 C#5]:3! -:2 [A3 B3 D4 C#5]:8@4! | [F#3 A3 E4 D5]:6@2! [F#3 A3 E4 D5]:2 -:2 [F#3 A3 E4 D5]:6@3!
+crown: F#5:3! D5:3! -:2 F#5:8@4! | A5:6@2! B5:2 -:2 A5:6@3! | F#5:3! F#5:3! -:2 A5:8@4! | F#5:6@2! D5:2 -:2 E5:6@3!
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | B1:6 -:2 B1:8 | D2:6 -:2 D2:8
+arp: [A3 G4 B4 F#5]:16 | [E4 A4 D5]:16 | [B3 D4 A4 C#5]:16 | [D4 F#4 A4 E5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+song: B4:6! C#5:2? D5:8! | G5:4! F#5:8! -:4 | A4:6! B4:2? C#5:8! | B4:4! A4:8! -:4
+kick: X...X...X...X... | % | % | %
+snare: ....X.......X... | % | % | %
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+bloom+square.lp: 890 1229 | 1698 2345 | 3239 4474 | 6180 8536
+bloom+square.lpq: 0.22! | - | - | -
+
+[11-sky 4]
+chords: Gmaj7 | A | Bbmaj7 | Cadd9
+bloom: [B3 D4 G4]:3! [B3 D4 G4]:3! -:2 [B3 D4 G4]:8@4! | [A3 C#4 E4]:6@2! [A3 C#4 E4]:2 -:2 [A3 C#4 E4]:6@3! | [Bb3 D4 F4 A4]:3! [Bb3 D4 F4 A4]:3! -:2 [Bb3 D4 F4 A4]:8@4! | [G3 C4 E4 D5]:4@2! -:12
+crown: B5:3! A5:3! -:2 B5:8@4! | C#6:6@2! E5:2 -:2 E5:6@3! | D5:3! D5:3! -:2 E5:8@4! | D5:4@2! -:12
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | Bb1:6 -:2 Bb1:8 | C2:6 -:2 C2:8
+arp: [D4 G4 B4 F#5]:16 | [E4 A4 C#5]:16 | [Bb3 F4 A4 D5]:16 | [C4 E4 G4 D5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+song: D5:6! E5:2? F#5:8! | B5:4! A5:8! -:4 | A4:6! D5:2? E5:8! | D5:12! -:4
+kick: X...X...X...X... | % | % | X...X...X.......
+snare: ....X.......X... | % | % | ....X.......X.x.
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+tom: - | % | % | ..........x..x..
+
+[12-rest 4]
+chords: Fmaj9 | Gsus4 | Am9 | Cadd9
+pad: [G3 A3 F4 E5]:16 | [C4 D4 G4]:16 | [A3 C4 G4 B4]:16 | [G3 C4 E4 D5]:16
+bell: - | -:12 G6:2? D6:2? | - | -:12 D6:2? E6:2?
+keys: [G3 F4 A4 E5]:16 | [D4 G4 C5]:16 | [C4 G4 B4]:16 | [C4 E4 G4 D5]:16
+fall: X............... | - | % | %
+keys.lp: 382 508 | 705 1023 | 1551 2455 | 4062 7020
+keys.lpq: 0.34! | - | - | -
+pad.plt: 0.70 0.72 | 0.74 0.76 | 0.77 0.79 | 0.81 0.83
+
+[13-peak 4]
+chords: Gmaj9 | Asus4 | Bm9 | Dadd9
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | B1:6 -:2 B1:8 | D2:6 -:2 D2:8
+arp: [A3 G4 B4 F#5]:16 | [E4 A4 D5]:16 | [B3 D4 A4 C#5]:16 | [D4 F#4 A4 E5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+kick: X...X...X...X... | % | % | %
+snare: ....X.......X... | % | % | %
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+
+[14-peak 4]
+chords: Gmaj7 | A | Bbmaj7 | Cadd9
+bloom: [B3 D4 G4]:3! [B3 D4 G4]:3! -:2 [B3 D4 G4]:8@4! | [A3 C#4 E4]:6@2! [A3 C#4 E4]:2 -:2 [A3 C#4 E4]:6@3! | [Bb3 D4 F4 A4]:3! [Bb3 D4 F4 A4]:3! -:2 [Bb3 D4 F4 A4]:8@4! | [G3 C4 E4 D5]:4@2! -:12
+crown: B5:3! A5:3! -:2 B5:8@4! | C#6:6@2! E5:2 -:2 E5:6@3! | D5:3! D5:3! -:2 E5:8@4! | D5:4@2! -:12
+chop: -:6 F#5:1 D6:3 -:6 | -:8 E5:1 E5:3 -:4 | -:6 F5:1 D6:3 -:6 | -:4 D5:2 D5:1 E5:1 G5:2 E5:2 E5:3 -:1
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | Bb1:6 -:2 Bb1:8 | C2:6 -:2 C2:8
+arp: [D4 G4 B4 F#5]:16 | [E4 A4 C#5]:16 | [Bb3 F4 A4 D5]:16 | [C4 E4 G4 D5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+kick: X...X...X...X... | % | % | X...X...X.......
+snare: ....X.......X... | % | % | ....X.......X.x.
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+tom: - | % | % | ..........x..x..
+bloom+square.lp: 7136 5352 | 4014 3010 | 2258 1693 | 1270 953
+bloom+square.lpq: 0.29! | - | - | -
+
+[15-sky 4]
+chords: Gmaj9 | Asus4 | Bm9 | Dadd9
+bloom: [G3 B3 A4]:3! [G3 B3 A4]:3! -:2 [G3 B3 A4]:8@4! | [A3 D4 E4]:6@2! [A3 D4 E4]:2 -:2 [A3 D4 E4]:6@3! | [A3 B3 D4 C#5]:3! [A3 B3 D4 C#5]:3! -:2 [A3 B3 D4 C#5]:8@4! | [F#3 A3 E4 D5]:6@2! [F#3 A3 E4 D5]:2 -:2 [F#3 A3 E4 D5]:6@3!
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | B1:6 -:2 B1:8 | D2:6 -:2 D2:8
+arp: [A3 G4 B4 F#5]:16 | [E4 A4 D5]:16 | [B3 D4 A4 C#5]:16 | [D4 F#4 A4 E5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+kick: X...X...X...X... | % | % | %
+snare: ....X.......X... | % | % | %
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+bloom+square.lp: 714 953 | 1270 1693 | 2258 3010 | 4014 5352
+bloom+square.lpq: 0.29! | - | - | -
+
+[16-sky 4]
+chords: Gmaj7 | A | Bbmaj7 | Cadd9
+bloom: [B3 D4 G4]:3! [B3 D4 G4]:3! -:2 [B3 D4 G4]:8@4! | [A3 C#4 E4]:6@2! [A3 C#4 E4]:2 -:2 [A3 C#4 E4]:6@3! | [Bb3 D4 F4 A4]:3! [Bb3 D4 F4 A4]:3! -:2 [Bb3 D4 F4 A4]:8@4! | [G3 C4 E4 D5]:4@2! -:12
+crown: B5:3! A5:3! -:2 B5:8@4! | C#6:6@2! E5:2 -:2 E5:6@3! | D5:3! D5:3! -:2 E5:8@4! | D5:4@2! -:12
+sub: G1:6 -:2 G1:8 | A1:6 -:2 A1:8 | Bb1:6 -:2 Bb1:8 | C2:6 -:2 C2:8
+arp: [D4 G4 B4 F#5]:16 | [E4 A4 C#5]:16 | [Bb3 F4 A4 D5]:16 | [C4 E4 G4 D5]:16
+shaker: oooooooooooooooo | % | % | %
+ohat: ..x...x...x...x. | % | % | %
+song: D5:6! E5:2? F#5:8! | B5:4! A5:8! -:4 | A4:6! D5:2? E5:8! | D5:12! -:4
+kick: X...X...X...X... | % | % | X...X...X.......
+snare: ....X.......X... | % | % | ....X.......X.x.
+hat: x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o. | x.o.x.o.x.o.x.33 | x.o.x.o.x.o.x.o.
+crash: X............... | - | % | %
+tom: - | % | % | ..........x..x..
+
+[17-out 4]
+chords: Gmaj9 | Asus4 | Bm9 | Dadd9
+bell: B4:6? C#5:2? D5:8? | G5:4? F#5:8? -:4 | - | %
+pad: [G3 B3 A4]:16 | [A3 D4 E4]:16 | [A3 B3 D4 C#5]:16 | [F#3 A3 E4 D5]:16
+keys: [A3 G4 B4 F#5]:16? | [E4 A4 D5]:16? | [B3 D4 A4 C#5]:16? | [D4 F#4 A4 E5]:16?
+fall: X............... | - | % | %
+
+play 1-flash 2-flash 3-verse 4-verse 5-drop 6-drop 7-rest 8-peak 9-peak 10-sky 11-sky 12-rest 13-peak 14-peak 15-sky 16-sky 17-out
