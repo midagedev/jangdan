@@ -12,7 +12,7 @@ const SHARED = /* glsl */`
 uniform vec4 uRiver, uCanal, uDia, uLot[5], uMall; uniform float uTilt; uniform sampler2D uLand;
 float hw(float i){ return mod(i, 9.0) < 0.5 ? 6.4 : mod(i, 3.0) < 0.5 ? 3.7 : 1.7; }
 // x = 강까지(음수면 물), y = 물길까지, z = 빗긴 큰길까지, w = 강의 어느 쪽(음수면 건너)
-vec4 shore(vec2 p){ float zr = uRiver.x + uRiver.y * sin(p.x * 0.0068 + uRiver.z) + p.x * uTilt; float a = abs(p.y - zr) - uRiver.w, b = uCanal.w > 0.0 && p.y > zr ? abs(p.x - uCanal.x + p.y * ${Math.tan(TURN)} - uCanal.y * sin(p.y * 0.021 + uCanal.z)) - uCanal.w : 1000.0, d = uDia.w > 0.0 && p.y < zr ? abs((p.x - uDia.x) * cos(uDia.z) + (p.y - uDia.y) * sin(uDia.z)) - uDia.w : 1000.0; return vec4(a, b, d, p.y - zr); }
+vec4 shore(vec2 p){ float zr = uRiver.x + uRiver.y * sin(p.x * 0.0068 + uRiver.z) + p.x * uTilt; float a = abs(p.y - zr) - uRiver.w, b = uCanal.w > 0.0 && p.y > zr ? abs(p.x - uCanal.x + p.y * ${Math.tan(TURN).toFixed(5)} - uCanal.y * sin(p.y * 0.021 + uCanal.z)) - uCanal.w : 1000.0, d = uDia.w > 0.0 && p.y < zr ? abs((p.x - uDia.x) * cos(uDia.z) + (p.y - uDia.y) * sin(uDia.z)) - uDia.w : 1000.0; return vec4(a, b, d, p.y - zr); }
 `;
 const VW = /* glsl */`out vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const OUT = `layout(location = 0) out vec4 o; layout(location = 1) out vec4 k;`;
@@ -78,7 +78,7 @@ const material = () => new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: U,
 // 동네의 짜임: 물결치는 능선, 뭉친 언덕, 뒤로 갈수록 높은 계단, 고른 들
 float lay(vec2 p){ float a = uLay.y, f = 0.016 * uLay.z; vec2 d = vec2(cos(a), sin(a)); float u = dot(p, d), v = dot(p, vec2(-d.y, d.x)); int m = int(uLay.x + 0.5); if(m == 1) return 0.55 + 1.35 * smoothstep(-0.2, 0.9, sin(u * f + uLay.w)); if(m == 2) return 0.55 + 1.7 * smoothstep(0.1, 0.8, sin(u * f * 1.3 + uLay.w) * sin(v * f * 1.3 + uLay.w * 1.7)); if(m == 3) return 0.60 + 1.2 * smoothstep(300.0, 720.0, -p.y); return 1.0; }
 void main(){ vL = position * aD.xyz; vN = normalize(normal / aD.xyz); vF = aF; vA = aA; vD = aD; vP = power(aA.zw, fract(aA.x * 7.0)); vG = glow(aB, aA.x); vT = aB.x; bool tower = aA.y > 4.5 && aA.y < 5.5, plant = aA.y > 2.5 && aA.y < 3.5; if(tower) { vG.x = mix(0.05, 1.0, vG.x / 0.8); vG.y = 0.0; } else vG.x *= mix(1.0, lay(aA.zw), aB.x < -0.5 ? 0.0 : aB.x > 7.5 ? 0.6 : 0.12);
-  vB = h1(floor(GRID * aA.zw / vec2(54.0, 45.0)) + 3.0); float a = aT - ${TURN}, c = cos(a), s = sin(a), y = aD.w + vL.y; vec2 q = mat2(c, -s, s, c) * vL.xz; float rise = clamp(uRise * 1.6 - 0.6 * fract(aA.x * 3.7), 0.0, 1.0);
+  vB = h1(floor(GRID * aA.zw / vec2(54.0, 45.0)) + 3.0); float a = aT - ${TURN.toFixed(5)}, c = cos(a), s = sin(a), y = aD.w + vL.y; vec2 q = mat2(c, -s, s, c) * vL.xz; float rise = clamp(uRise * 1.6 - 0.6 * fract(aA.x * 3.7), 0.0, 1.0);
   y += vP.y * 2.6 * step(y, 2.0) * position.y; y *= tower ? vG.x : plant ? min(1.0, vG.x * 2.0) : min(mix(1.0, uTall, 0.45) * max(vG.x, 0.05), 58.0 / max(aD.y + aD.w, 1.0)); if(!tower && !plant && y > 2.0 && aB.x > -0.5 && aB.x < 7.5){ vec2 v; int sl = slotOf(aB, v); y *= 1.0 + 0.07 * texelFetch(uLife, ivec2(sl, 0), 0).w; } y = y * rise - (1.0 - rise) * 3.0; vec4 w = vec4(aA.z + q.x, GY + y, aA.w + q.y, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: /* glsl */`${AIR} in vec3 vW, vN, vL; flat in vec4 vA, vD, vG; flat in vec2 vP, vF; flat in float vT, vB; uniform float uBreath; ${OUT}
 void main(){

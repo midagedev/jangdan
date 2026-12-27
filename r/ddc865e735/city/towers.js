@@ -85,7 +85,7 @@ export function towers(scene, spots, still) {
           c.flash *= Math.exp(-dt * 6.5); { const x = t - (this.flareAt ?? -99) - [k * 0.03, (15 - k) * 0.03, Math.abs(k - 7.5) * 0.055, a.i * 0.09 + k * 0.012, Math.abs(a.i - 2) * 0.16 + (15 - k) * 0.012][this.order]; if (x >= 0 && x < 1.6) c.flash = Math.max(c.flash, 1 - (x / 1.6) ** 2); } const gone = c.amt * 2.3; y += gone; const g = 1 + a.lift * SHARE[k]; a.mat.uniforms.uHk.value[k] = g; M[k] = y; y += H * g; }
         const bend = (k) => Math.sin(t * 3.1 + k * 0.42 + a.i * 1.9) * 3.4 * a.ch[k].amt * (1 - k / 17) * a.R / 14; for (let k = 0; k < 16; k++) { const c = a.ch[k], beat = playing && a.on && a.now >= 0 ? Math.max(0, 1 - ((a.now - k + 16) % 16) / 1.6) : 0, f = wd * (1 + 0.03 * beat + 0.05 * c.flash); const sl = a.b.slide ? a.b.slide[k] * a.R * (1 - c.amt) * wd : 0; a.pose[k].set(a.x + bend(k) + sl * Math.cos(a.turn), M[k], a.turn + a.b.square + c.a, f); a.mat.uniforms.uZk.value[k] = -sl * Math.sin(a.turn); a.st[k].set(c.amt, c.flash, beat, c.on); }
         a.y = y; if (a.spun && t >= a.spun) { a.on = 0; a.spun = 0; } if (!a.on && a.ch.every((c) => c.on)) a.on = 1;
-        const f = a.R * a.b.front * wd + 1.2; a.board.position.set(a.x + bend(0) + Math.sin(a.look) * f, y + a.sign * 0.176, a.z + Math.cos(a.look) * f); a.board.rotation.set(-0.12, a.look, 0, 'YXZ'); a.sm.uniforms.uOn.value = a.on ? 1 : 0.28;
+        const f = a.R * a.b.front * wd + 1.2; a.board.position.set(a.x + bend(0) + Math.sin(a.turn) * f, y + a.sign * 0.176, a.z + Math.cos(a.turn) * f); a.board.rotation.set(-0.12, a.turn, 0, 'YXZ'); a.sm.uniforms.uOn.value = a.on ? 1 : 0.28;
       }
       return hit;
     } };
