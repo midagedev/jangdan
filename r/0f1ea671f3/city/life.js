@@ -1,5 +1,6 @@
 // 발밑 동네 = 악기. 마천루마다 제 동네가 있고, 동네는 그 갈래의 악기 수만큼 구역으로 나뉜다. 먼 동네는 곡의 구간이다.
 // 상자마다 색을 고치지 않는다. 악기마다의 값(높이, 지난 음, 크기)을 작은 텍스처 한 장으로 넘기면 셰이더가 켠다.
+import { Meter } from './vu.js';
 import * as T from './lib/three.module.js';
 import { U } from './look.js';
 export const SLOTS = 10, FAR = 780; const W = 64, clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -46,7 +47,7 @@ export class Life {
       const i = o.t * SLOTS + o.s, on = o.on; let k = jump ? -1 : o.k; if (jump) { let a = 0, b = on.length; while (a < b) { const m = (a + b) >> 1; on[m] <= tick ? (a = m + 1) : (b = m); } k = a - 1; o.last = [-99, 0.5, 0]; } else while (k + 1 < on.length && on[k + 1] <= tick) k++;
       if (k !== o.k && !jump && playing && !dark[o.t]) { const n = o.notes[k]; if (n) { o.prev = o.last; o.last = [t, (n[2] - o.lo + 0.5) / (o.hi - o.lo + 1), 0.45 + 0.55 * n[3]]; o.seed++; } } o.k = k;
       let level = 0; if (o.kind === 3 && !dark[o.t] && playing) { if (loud) { const v = loud(o.p); this.peak[o.p] = Math.max(this.peak[o.p] * 0.9995, v); level = v / this.peak[o.p]; } else { const n = o.notes[k]; level = n && tick < n[0] + n[1] ? 0.8 : 0; } } o.level = (o.level ?? 0) + (level - (o.level ?? 0)) * Math.min(1, dt * 9);
-      const r0 = i * 4, r1 = (W + i) * 4, r2 = (W * 2 + i) * 4; D[r0] = o.h; D[r0 + 1] = o.kind; D[r0 + 2] = o.level; D[r1] = Math.min(9, t - o.last[0]); D[r1 + 1] = o.last[1]; D[r1 + 2] = Math.min(9, t - o.prev[0]); D[r1 + 3] = o.prev[1]; D[r2] = o.last[2]; D[r2 + 1] = o.seed % 997; D[r2 + 2] = o.prev[2];
+      const r0 = i * 4, r1 = (W + i) * 4, r2 = (W * 2 + i) * 4; D[r0] = o.h; D[r0 + 1] = o.kind; D[r0 + 2] = o.level; D[r1] = Math.min(9, t - o.last[0]); D[r1 + 1] = o.last[1]; D[r1 + 2] = Math.min(9, t - o.prev[0]); D[r1 + 3] = o.prev[1]; D[r2] = o.last[2]; D[r2 + 1] = o.seed % 997; D[r2 + 2] = o.prev[2]; D[r0 + 3] = this.vu && loud && playing && !dark[o.t] ? (o.meter ??= new Meter()).step(dt, loud(o.p)) : 0;
     }
     const bar = tick / s.bar, u = bar / s.bars; for (let j = 0; j < W; j++) { const k = this.bins[j], q = s.sections[k], full = this.drop(k) ? 1 : Math.min(0.72, this.full[k] ?? 0.5), here = q && bar >= q.start && bar < q.start + q.bars, o = (W * 3 + j) * 4, want = 0.45 + 2.3 * full * full; D[o] += (want - D[o]) * Math.min(1, dt * 1.6); D[o + 1] = dark.every(Boolean) ? 0 : here ? ((j + 0.5) / W <= u ? 1 : 0.62) : (j + 0.5) / W < u ? 0.42 : 0.07; }
     U.uCalm.value = 0.35 + 0.45 * (this.full[s.sections.findIndex((x) => bar >= x.start && bar < x.start + x.bars)] ?? 0.5); this.tex.needsUpdate = true;

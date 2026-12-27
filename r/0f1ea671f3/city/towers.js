@@ -3,6 +3,7 @@ import * as T from './lib/three.module.js';
 import { U, AIR, G } from './look.js';
 import { sheet, LABEL } from './hand.js';
 import { body, H0 } from './body.js';
+import { SHARE } from './vu.js';
 export const NAMES = ['Beat', 'Chords', 'Melody', 'Sound', 'Story'];
 const OUT = `layout(location = 0) out vec4 o; layout(location = 1) out vec4 k;`, ease = (x) => 1 - (1 - x) ** 3, clamp = (x) => Math.max(0, Math.min(1, x));
 function sign(name) {
@@ -52,17 +53,17 @@ export function towers(scene, spots, still) {
   const pat = new T.DataTexture(new Float32Array(20 * 16), 20, 16, T.RedFormat, T.FloatType); pat.needsUpdate = true; const spinT = { value: 0 };
   const all = spots.map((s, i) => {
     const R = s.w / 2, st = Array.from({ length: 16 }, () => new T.Vector4(0, 0, 0, 1)), at = Array.from({ length: 16 }, () => new T.Vector4()), b = body(i, [0.3, 0.4, 0.6, 0.3, 0.3, 0.6], R);
-    const mat = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uPat: { value: pat }, uTower: { value: i }, uSpinT: spinT, uHush: { value: 0 }, uAtK: { value: at }, uStK: { value: st }, uHy: { value: 1 }, uZ0: { value: s.z } }, vertexShader: /* glsl */`uniform vec4 uAtK[16], uStK[16]; uniform float uHy, uZ0, uTower; in vec3 aPart; in float aK; out vec3 vW, vN, vPart; flat out vec4 vS; flat out vec2 vK; void main(){ int i = int(aK + 0.5); vec4 A = uAtK[i]; float c = cos(A.z), s = sin(A.z); mat2 M = mat2(c, -s, s, c); vec3 P = position; P.xz = M * P.xz * A.w; vec4 w = vec4(P.x + A.x, P.y * uHy + A.y, P.z + uZ0, 1.0); vW = w.xyz; vN = vec3(M * normal.xz, normal.y).xzy; vPart = aPart; vS = uStK[i]; vK = vec2(aK, fract(uTower * 0.171 + aK * 0.053 + 0.07)); gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: FRAG, side: T.DoubleSide });
+    const mat = new T.ShaderMaterial({ glslVersion: T.GLSL3, uniforms: { ...U, uPat: { value: pat }, uTower: { value: i }, uSpinT: spinT, uHush: { value: 0 }, uAtK: { value: at }, uStK: { value: st }, uHy: { value: 1 }, uZ0: { value: s.z }, uZk: { value: new Float32Array(16) }, uHk: { value: new Float32Array(16).fill(1) } }, vertexShader: /* glsl */`uniform vec4 uAtK[16], uStK[16]; uniform float uZk[16], uHk[16]; uniform float uHy, uZ0, uTower; in vec3 aPart; in float aK; out vec3 vW, vN, vPart; flat out vec4 vS; flat out vec2 vK; void main(){ int i = int(aK + 0.5); vec4 A = uAtK[i]; float c = cos(A.z), s = sin(A.z); mat2 M = mat2(c, -s, s, c); vec3 P = position; P.xz = M * P.xz * A.w; vec4 w = vec4(P.x + A.x, (min(P.y, 16.0) * uHk[i] + max(P.y - 16.0, 0.0)) * uHy + A.y, P.z + uZ0 + uZk[i], 1.0); vW = w.xyz; vN = vec3(M * normal.xz, normal.y).xzy; vPart = aPart; vS = uStK[i]; vK = vec2(aK, fract(uTower * 0.171 + aK * 0.053 + 0.07)); gl_Position = projectionMatrix * viewMatrix * w; }`, fragmentShader: FRAG, side: T.DoubleSide });
     const mesh = new T.Mesh(b.geo, mat); mesh.frustumCulled = false; scene.add(mesh);
     const sg = sign(NAMES[i]), sw = s.sign, sm = new T.ShaderMaterial({ glslVersion: T.GLSL3, side: T.DoubleSide, uniforms: { ...U, uMap: { value: sg.t }, uOn: { value: 1 }, uTower: { value: i } }, vertexShader: `out vec2 q; out vec3 vW; void main(){ q = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-      fragmentShader: /* glsl */`${AIR} uniform sampler2D uMap; uniform float uOn, uTower; in vec2 q; in vec3 vW; ${OUT} void main(){ vec4 t = texture(uMap, q); if(t.a < 0.5) discard; vec3 C = mix(uLight[int(uTower)], vec3(1.0, 0.95, 0.82), 0.45); vec3 c = mix(uFace[1] * 0.35, mix(uFace[0], C, uOn), step(0.5, t.r)); o = vec4(c, 1.0); k = vec4(0.5, 0.5, 0.71, 0.0); }` });
+      fragmentShader: /* glsl */`${AIR} uniform sampler2D uMap; uniform float uOn, uTower; in vec2 q; in vec3 vW; ${OUT} void main(){ vec4 t = texture(uMap, gl_FrontFacing ? q : vec2(1.0 - q.x, q.y)); if(t.a < 0.5) discard; vec3 C = mix(uLight[int(uTower)], vec3(1.0, 0.95, 0.82), 0.45); vec3 c = mix(uFace[1] * 0.35, mix(uFace[0], C, uOn), step(0.5, t.r)); o = vec4(c, 1.0); k = vec4(0.5, 0.5, 0.71, 0.0); }` });
     const board = new T.Mesh(new T.PlaneGeometry(sw, sw * 0.359), sm); board.renderOrder = 3; scene.add(board);
-    return { ...s, i, R, H: s.H, b, pose: at, st, to: null, slim: 1, mat, sink: 0, rise: 1, mesh, board, sm, ch: Array.from({ length: 16 }, () => ({ a: 0, w: 0, amt: 0, flash: 0, on: 1, mode: 0, stop: 0, from: 0, to: 0, t0: 0, began: 0 })), now: -1, on: 1, next: null };
+    return { ...s, i, R, H: s.H, b, pose: at, st, to: null, mat, mesh, board, sm, ch: Array.from({ length: 16 }, () => ({ a: 0, w: 0, amt: 0, flash: 0, on: 1, mode: 0, stop: 0, from: 0, to: 0, t0: 0, began: 0 })), now: -1, on: 1, next: null, vu: 0, calm: 0, lift: 0 };
   });
   const row = (i, k, B) => { for (let c = 0; c < 4; c++) pat.image.data[k * 20 + i * 4 + c] = B[k * 4 + c]; pat.needsUpdate = true; };
   return { all, pat, order: 0,
-    /** 새 모양으로: 도는 동안 허리를 졸랐다가 다른 건물이 되어 펴진다. v = { h, q } */
-    shape(i, v, at, now = false) { const a = all[i]; a.to = { ...v, worn: false }; a.toAt = at; if (now) { this.wear(a); a.H = a.to.h; a.to = null; a.slim = 1; } },
+    /** 새 모양으로: 층들이 가장 빠르게 도는 동안 갈아 끼운다. 줄거나 내려가지 않는다. v = { h, q } */
+    shape(i, v, at, now = false) { const a = all[i]; a.to = { ...v, worn: false }; a.toAt = at; if (now) { this.wear(a); a.H = a.to.h; a.to = null; } },
     wear(a) { const v = a.to; a.mesh.geometry.dispose(); a.b = body(a.i, v.q, a.R); a.mesh.geometry = a.b.geo; v.worn = true; v.h = Math.min(v.h, (294 - a.b.top) / 16.4); },
     set(i, B) { for (let k = 0; k < 16; k++) row(i, k, B); },
     dark(i) { for (const c of all[i].ch) c.on = 0; all[i].on = 0; },
@@ -75,16 +76,16 @@ export function towers(scene, spots, still) {
     update(dt, t, playing) {
       spinT.value = t; let hit = 0;
       for (const a of all) {
-        if (a.to) { const v = a.to; if (t < a.toAt) {} else if (!v.worn) { a.slim += (0.30 - a.slim) * Math.min(1, dt * 11); if (a.slim < 0.40) this.wear(a); } else { a.slim += (1 - a.slim) * Math.min(1, dt * 6); a.H += (v.h - a.H) * Math.min(1, dt * 5); if (Math.abs(a.slim - 1) + Math.abs(a.H - v.h) < 0.004) { a.slim = 1; a.H = v.h; a.to = null; } } }
-        let y = G - a.sink * 17.5 * a.H; const wd = a.slim, Q = a.b.fold; a.mat.uniforms.uHy.value = a.H / H0; const M = [], H = a.H;
+        if (a.to) { const v = a.to; if (t < a.toAt) {} else if (!v.worn) this.wear(a); else { a.H += (v.h - a.H) * Math.min(1, dt * 4); if (Math.abs(a.H - v.h) < 0.004) { a.H = v.h; a.to = null; } } }
+        let y = G; const wd = 1, Q = a.b.fold; a.mat.uniforms.uHy.value = a.H / H0; const M = [], H = a.H, still0 = a.ch.every((c) => c.mode !== 1 && c.mode !== 2); a.calm += ((still0 && a.on ? 1 : 0) - a.calm) * Math.min(1, dt * (still0 ? 14 : 9)); a.lift = a.vu * a.calm;
         for (let k = 15; k >= 0; k--) { const c = a.ch[k];
           if (c.mode === 1 && t >= c.began) { c.on = 0; c.amt += (1 - c.amt) * Math.min(1, dt * 5); c.w += (c.dir * c.speed - c.w) * Math.min(1, dt * 3.2); c.a += c.w * dt; if (c.stop && t > c.stop - (Q > 2 ? 0.42 : 0.30)) { c.mode = 2; c.from = c.a; c.t0 = t; const d = c.dir; c.to = d > 0 ? Math.ceil((c.a + 0.5) / Q) * Q : Math.floor((c.a - 0.5) / Q) * Q; } }
           if (c.mode === 2) { const x = clamp((t - c.t0) / Math.max(0.05, c.stop - c.t0)); c.a = c.from + (c.to - c.from) * (x < 1 ? x * x * (2.35 - 1.35 * x) : 1); c.amt = 1 - x ** 6; if (x >= 1) { c.mode = 3; c.t0 = t; c.flash = 1; c.on = 1; c.stop = 0; c.amt = 0; c.w = 0; if (a.next) row(a.i, k, a.next); hit++; } }
           if (c.mode === 3) { const x = t - c.t0; c.a = c.to + c.dir * 0.10 * Math.exp(-x * 13) * Math.sin(x * 40); if (x > 0.5) { c.mode = 0; c.a = 0; } }
-          c.flash *= Math.exp(-dt * 6.5); { const x = t - (this.flareAt ?? -99) - [k * 0.03, (15 - k) * 0.03, Math.abs(k - 7.5) * 0.055, a.i * 0.09 + k * 0.012, Math.abs(a.i - 2) * 0.16 + (15 - k) * 0.012][this.order]; if (x >= 0 && x < 1.6) c.flash = Math.max(c.flash, 1 - (x / 1.6) ** 2); } const gone = c.amt * 2.3; y += gone; M[k] = y; y += H; }
-        const bend = (k) => Math.sin(t * 3.1 + k * 0.42 + a.i * 1.9) * 3.4 * a.ch[k].amt * (1 - k / 17) * a.R / 14; for (let k = 0; k < 16; k++) { const c = a.ch[k], beat = playing && a.on && a.now >= 0 ? Math.max(0, 1 - ((a.now - k + 16) % 16) / 1.6) : 0, f = wd * (1 + 0.03 * beat + 0.05 * c.flash); a.pose[k].set(a.x + bend(k) + (a.b.slide ? a.b.slide[k] * a.R * (1 - c.amt) * wd : 0), M[k], a.turn + c.a, f); a.st[k].set(c.amt, c.flash, beat, c.on); }
+          c.flash *= Math.exp(-dt * 6.5); { const x = t - (this.flareAt ?? -99) - [k * 0.03, (15 - k) * 0.03, Math.abs(k - 7.5) * 0.055, a.i * 0.09 + k * 0.012, Math.abs(a.i - 2) * 0.16 + (15 - k) * 0.012][this.order]; if (x >= 0 && x < 1.6) c.flash = Math.max(c.flash, 1 - (x / 1.6) ** 2); } const gone = c.amt * 2.3; y += gone; const g = 1 + a.lift * SHARE[k]; a.mat.uniforms.uHk.value[k] = g; M[k] = y; y += H * g; }
+        const bend = (k) => Math.sin(t * 3.1 + k * 0.42 + a.i * 1.9) * 3.4 * a.ch[k].amt * (1 - k / 17) * a.R / 14; for (let k = 0; k < 16; k++) { const c = a.ch[k], beat = playing && a.on && a.now >= 0 ? Math.max(0, 1 - ((a.now - k + 16) % 16) / 1.6) : 0, f = wd * (1 + 0.03 * beat + 0.05 * c.flash); const sl = a.b.slide ? a.b.slide[k] * a.R * (1 - c.amt) * wd : 0; a.pose[k].set(a.x + bend(k) + sl * Math.cos(a.turn), M[k], a.turn + a.b.square + c.a, f); a.mat.uniforms.uZk.value[k] = -sl * Math.sin(a.turn); a.st[k].set(c.amt, c.flash, beat, c.on); }
         a.y = y; if (a.spun && t >= a.spun) { a.on = 0; a.spun = 0; } if (!a.on && a.ch.every((c) => c.on)) a.on = 1;
-        const f = a.R * a.b.front * wd + 1.2; a.board.position.set(a.x + bend(0) + Math.sin(a.look) * f, y + a.sign * 0.176, a.z + Math.cos(a.look) * f); a.board.rotation.set(-0.12, a.look, 0, 'YXZ'); a.board.visible = a.sink < 0.9; a.sm.uniforms.uOn.value = a.on ? 1 : 0.28;
+        const f = a.R * a.b.front * wd + 1.2; a.board.position.set(a.x + bend(0) + Math.sin(a.look) * f, y + a.sign * 0.176, a.z + Math.cos(a.look) * f); a.board.rotation.set(-0.12, a.look, 0, 'YXZ'); a.sm.uniforms.uOn.value = a.on ? 1 : 0.28;
       }
       return hit;
     } };
