@@ -78,14 +78,24 @@ export class City {
     const L = this.life, s = L.song; this.drop = false; if (!s || this.busy || this.dead || !this.playing) { this.sky.update(t, this.cam, null, this.still); return; }
     const k = L.section(this.tick), q = s.sections[k], full = L.full[k] ?? 0, spb = this.spb ?? 60 / s.tempo / (s.bar / 4); this.drop = L.drop(k); this.hush = !this.drop && full < 0.55; if (k !== this.sect) { this.sect = k; if (U.uStar.value > 0.5 && !this.still) U.uMeteor.value = t + 0.4; } const on = !this.tw.all[2].ch.some((c) => c.mode === 1), o = L.lead ??= null;
     const lead = L.slots.filter((x) => x.t === 2 && x.kind === 0).sort((a, b) => a.s - b.s)[0];
-    if (lead && on && !L.solo) { const ahead = this.tick + 1.02 / spb; if (this.fired > ahead + s.bar || this.fired < this.tick - s.bar) this.fired = this.tick; for (let i = 0; i < lead.on.length; i++) { const at = lead.on[i]; if (at <= this.fired) continue; if (at > ahead) break; this.fired = at; const n = lead.notes[i], when = t + (at - this.tick) * spb, sec = L.section(at), strong = n[3] >= 0.62 || at % (s.bar / 2) < 60; if (L.drop(sec) && strong && this.open < 0.04 && when - this.lastFire > (this.still ? 1.2 : 0.5)) { this.lastFire = when; const p = (n[2] - lead.lo + 0.5) / (lead.hi - lead.lo + 1), side = (Math.round(at / 240) * 0.618) % 1; this.sky.shoot(when, (side * 2 - 1) * 0.86, p, 62 + 26 * n[3], 2); } } }
+    if (lead && on && !L.solo) { const ahead = this.tick + 1.02 / spb; if (this.fired > ahead + s.bar || this.fired < this.tick - s.bar) this.fired = this.tick; for (let i = 0; i < lead.on.length; i++) { const at = lead.on[i]; if (at <= this.fired) continue; if (at > ahead) break; this.fired = at; const n = lead.notes[i], when = t + (at - this.tick) * spb, sec = L.section(at), strong = n[3] >= 0.62 || at % (s.bar / 2) < 60; if (L.drop(sec) && strong && this.open < 0.04 && when - this.lastFire > (this.still ? 1.2 : 0.5)) { this.lastFire = when; const p = (n[2] - lead.lo + 0.5) / (lead.hi - lead.lo + 1), side = (Math.round(at / 240) * 0.618) % 1; const kind = p > 0.72 ? 2 : p < 0.25 ? 3 : i % 7 === 3 ? 4 : 0; this.sky.shoot(when, (side * 2 - 1) * 0.86, 0.35 + 0.65 * p, 120 + 70 * n[3], i, this.still ? 0 : kind);
+      const bar = Math.round(at / s.bar), top = at % s.bar < 60 && !this.still; if (top && bar % 8 === 0) for (const x of [-0.8, 0, 0.8]) this.sky.shoot(when, x, 0.95, 210, 0, 1); if (top && bar % 4 === 0) for (let f = 0; f < 5; f++) this.sky.shoot(when, -0.9 + f * 0.45, 0, 160, f + bar, 5); } } }
     const far = (this.tick / s.bar - q.start) / q.bars; this.sky.update(t, this.cam, this.drop || this.focus !== null || this.soar > 0.3 || q.bars < 2 ? null : clamp(far), this.still);
   }
   /** 다섯이 다 맞은 순간: 도시 뒤에서 크게. 차례와 크기는 도시마다 다르다. */
-  finale(at) { // 해와 겹치면 빛살처럼 보인다. 늘 해의 양옆에서 터진다
-    const W = this.tall ? 200 / 700 : 610 / 760, sun = this.var ? this.var.sun[0] * (this.tall ? 0.35 : 1) : 0.05, side = (x) => clamp(sun + Math.sign(x) * (this.tall ? 0.24 : 0.30) + x * (this.tall ? 0.10 : 0.34), this.tall ? -0.40 : -0.74, this.tall ? 0.40 : 0.74) / W;
-    const show = [[[0, -0.4, 0.75, 96, 1], [0, 0.4, 0.9, 104, 2], [0.42, -1, 1, 100, 0], [0.9, 0.9, 0.6, 86, 3], [1.35, -0.3, 0.65, 84, 1]], [[0, -1, 0.5, 78, 0], [0.24, -0.6, 0.8, 88, 1], [0.48, -0.1, 1, 98, 2], [0.72, 0.1, 1, 98, 3], [0.96, 0.8, 0.7, 88, 0]], [[0, 0.5, 1, 128, 2], [0.8, -0.5, 0.9, 118, 0], [1.6, 0.9, 0.7, 84, 1]], [[0, -0.8, 0.9, 80, 3], [0, 0.8, 0.9, 80, 3], [0.6, -0.2, 0.7, 96, 0], [0.6, 0.2, 0.7, 96, 0], [1.3, 0.6, 1, 104, 1]]][this.var?.show ?? 0];
-    show.slice(0, this.still ? 2 : 5).forEach(([d, x, y, z, c]) => this.sky.shoot(at + d, side(x), y, z, c)); this.lastFire = at + 1.6; }
+  finale(at) { // 여섯 초쯤의 불꽃 쇼. 박자에 맞춰 부채, 꽃, 고리가 이어지고 금빛 버들이 하늘을 덮으며 끝난다. 그림 넷 가운데 하나를 도시가 고른다
+    const b = 60 / (this.life.song?.tempo ?? 120), q = (n) => at + n * (b > 0.55 ? b / 2 : b), s = this.var?.show ?? 0, go = (n, x, up, z, c, k) => this.sky.shoot(q(n), x, up, z, c + s, k);
+    if (this.still) { go(0, -0.6, 0.8, 170, 1, 0); go(3, 0.6, 0.9, 170, 2, 1); this.lastFire = q(5); return; }
+    go(0, -0.62, 0.72, 210, 1, 0); go(0, 0.62, 0.86, 220, 2, 0); for (let i = 0; i < 5; i++) go(0.25 + Math.abs(i - 2) * 0.12, -0.9 + i * 0.45, 0, 170, i, 5);
+    const acts = [
+      () => { go(1, -0.15, 1, 170, 3, 2); go(2, 0.92, 0.55, 180, 0, 3); go(2, -0.92, 0.55, 180, 1, 3); go(3, 0.28, 0.95, 200, 4, 4); go(4, -0.45, 0.6, 175, 2, 0); go(4.5, 0.5, 0.75, 175, 3, 0); go(5, 0, 1, 190, 1, 2); },
+      () => { for (let i = 0; i < 7; i++) go(1 + i * 0.5, -0.9 + i * 0.3, 0.45 + 0.5 * Math.sin((i / 6) * Math.PI), 150, i, i % 2 ? 2 : 0); go(5, -0.5, 0.9, 190, 0, 4); go(5, 0.5, 0.9, 190, 0, 4); },
+      () => { go(1, 0, 1, 260, 2, 0); go(2, -0.75, 0.8, 200, 0, 4); go(3, 0.75, 0.8, 200, 3, 4); go(4, -0.35, 0.7, 200, 1, 3); go(4, 0.35, 0.7, 200, 1, 3); go(5, 0, 1, 210, 4, 2); },
+      () => { for (const [n, z] of [[1, 150], [2, 165], [3, 180], [4, 200]]) { go(n, -0.25 * n, 0.55 + 0.1 * n, z, n, n % 2 ? 2 : 0); go(n, 0.25 * n, 0.55 + 0.1 * n, z, n, n % 2 ? 2 : 0); } go(5, 0, 1, 210, 0, 4); },
+    ][s % 4]; acts();
+    go(6, -0.7, 0.9, 200, 2, 0); go(6, 0.7, 0.9, 200, 3, 0); for (let i = 0; i < 5; i++) go(8, -0.9 + i * 0.45, 0, 200, i + 1, 5); // 해가 지는 여덟째 박부터 밤하늘에 금빛 버들
+    for (const [x, up, n] of [[-0.78, 0.8, 9], [0.78, 0.8, 9], [-0.32, 1.05, 9.5], [0.32, 1.05, 9.5]]) go(n, x, up, 240, 0, 1); go(10, 0, 1.15, 290, 0, 1); go(10, -0.55, 0.6, 175, 2, 4); go(10, 0.55, 0.6, 175, 2, 4);
+    this.lastFire = q(9.5); }
   /** 화면의 자리 → 구역이나 구간 */
   ground(x, y) { const r = new T.Raycaster(); r.setFromCamera(new T.Vector2((x / this.w) * 2 - 1, 1 - (y / this.h) * 2), this.cam); const p = r.ray.intersectPlane(new T.Plane(new T.Vector3(0, 1, 0), -(G + 8)), new T.Vector3()); return p && p.z > -1900 ? this.life.slotOf(p.x, p.z) : null; }
   spot(x, y, z) { const v = new T.Vector3(x, y, z).project(this.cam); return [(v.x + 1) / 2 * this.w, (1 - v.y) / 2 * this.h]; }
