@@ -159,6 +159,21 @@ const LOFI: Taste = Taste {
     ..SONG
 };
 
+/// 비운 도입이 곧 연출이다. 드롭 앞에서 숨을 멈추고, 그 뒤로는 크게 건드리지 않는다.
+const FILM: Taste = Taste {
+    hole: 0.0,
+    veil: 0.9,
+    long: 100.0,
+    linger: 0.6,
+    wet: 0.5,
+    up: &[(Gap, 2.0), (Rise, 1.0), (Void, 0.7)],
+    small: &[(Plain, 4.0), (Throw, 0.8)],
+    bite: 0.0,
+    busy: 0.1,
+    ends: &[(End::Plain, 3.0), (End::Dark, 1.0)],
+    ..DROP
+};
+
 pub(super) fn of(genre: &str) -> Option<&'static Taste> {
     Some(match genre {
         "house" => &HOUSE,
@@ -173,6 +188,7 @@ pub(super) fn of(genre: &str) -> Option<&'static Taste> {
         "chiptune" => &CHIP,
         "trap" => &TRAP,
         "lofi" => &LOFI,
+        "electronica" | "twostep" => &FILM,
         // 앰비언트는 길이가 다른 고리들이 겹치며 스스로 흘러간다.
         _ => return None,
     })

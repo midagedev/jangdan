@@ -252,6 +252,18 @@ pub fn render_at(score: &Score, on: Option<&[bool]>, volume: f32) -> Vec<f32> {
         p.render(&mut buf);
         out.extend_from_slice(&buf);
     }
+    // 영상에 맞춘 곡은 그 초에 정확히 끝난다. 마지막 울림을 1.2초에 걸쳐 거둔다.
+    if let Some((_, seconds)) = score.fitted {
+        let (n, tail) = ((seconds * 48000.0).round() as usize, 57600);
+        out.resize(2 * n, 0.0);
+        for i in 0..tail.min(n) {
+            let x = i as f32 / tail as f32;
+            let g = x * x * (3.0 - 2.0 * x);
+            let k = n - 1 - i;
+            out[2 * k] *= g;
+            out[2 * k + 1] *= g;
+        }
+    }
 
     out
 }

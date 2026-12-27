@@ -35,6 +35,7 @@ And then just talk:
 > *Keep the melody, but make the chords sadder.*<br>
 > *Take the drums out for two bars before the hook.*<br>
 > *Sweep the filter into the drop, and bring it back smoothly.*<br>
+> *Make it exactly 30 seconds, and land the drop at 8, when the product appears.*<br>
 > *Give me the bass on its own, and a MIDI file.*
 
 ## Why an agent can play it
@@ -52,7 +53,14 @@ lead:   C#5:6! C#5:2? Eb5:2~ C#5:6! | Ab4:3! Ab4:3 Ab4:6! -:4 | ...
 lead.lp: 800 17000
 ```
 
-**It never starts from a blank page.** `jd make lofi 9` writes a finished song: twelve genres, each with its own rules for harmony, groove, hooks, arrangement and mix. Then the agent changes only what you asked for. A new tune over the same drums is one number.
+**It never starts from a blank page.** `jd make lofi 9` writes a finished song: fourteen genres, each with its own rules for harmony, groove, hooks, arrangement and mix. Then the agent changes only what you asked for. A new tune over the same drums is one number.
+
+**It cuts to the picture.** One line makes the song end on the second and drop on the second. Add `bed` and the tune steps aside for a voice.
+
+```console
+$ jd make electronica 7 song.jd && jd fit song.jd film.jd 30 drop=8
+drops at 8.00 s, ends at 30.00 s, 120.0 BPM (was 121.0)
+```
 
 **It can check its own work.** An agent can't hear, so the engine tells it what it would have heard: which notes clash and in which bar, which part is buried, which chords would fit under the tune you want to keep.
 
@@ -83,7 +91,7 @@ To keep the skill, copy [`skills/jangdan`](skills/jangdan) into `~/.claude/skill
 
 | Command | |
 |---|---|
-| `jd make GENRE SEED out.jd` | Write a song: house, techno, synthwave, futurebass, dubstep, trance, vocaloid, chiptune, dnb, trap, lofi, ambient |
+| `jd make GENRE SEED out.jd` | Write a song: electronica, twostep, house, techno, synthwave, futurebass, dubstep, trance, vocaloid, chiptune, dnb, trap, lofi, ambient |
 | `jd again in.jd out.jd melody=7` | Rewrite one branch: harmony, rhythm, melody, form, sound or direct |
 | `jd show song.jd` | The map: sections, bars, chords, who plays where |
 | `jd chords song.jd CHORD [parts]` | Chords that could replace this one |

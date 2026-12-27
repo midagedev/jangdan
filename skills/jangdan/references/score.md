@@ -51,5 +51,6 @@ Fractions such as `4/3` work as lengths. A bar with only `-` rests. A line that 
 | `swap 5.1: E7` | Only the chord at bar 5, step 1 |
 | `edit lead: 5.3=E4:2@0.8 5.7=-C4` | Adds a note at bar 5, step 3 (2 long, strength 0.8); removes C4 at step 7. `5.3+17` is 17 ticks later |
 | `edit kick: 5.3=x@0.8 5.7=-` | The same for drums |
+| `fit 30 drop=8 bed` | Plays the finished song as a cut of 30 seconds that drops at 8 seconds. `drop=` is optional. `bed` leaves the tune out and turns the song down to -18 LUFS; `fit bed` does only that. Runs last, wherever it stands |
 
 They run in the order in which they are written.

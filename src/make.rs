@@ -16,6 +16,7 @@ mod chip;
 mod club;
 mod color;
 mod direct;
+mod film;
 mod hook;
 mod idol;
 mod more;
@@ -35,6 +36,8 @@ pub const GENRES: &[(&str, &str)] = &[
     ("techno", "애시드 테크노: 우는 303과 킥의 울림. 가락과 화음 없이 필터가 움직인다"),
     ("trance", "트랜스: 긴 브레이크다운의 노래, 쪼갠 슈퍼소, 굴러가는 베이스"),
     ("house", "하우스: 네 박 킥 사이의 베이스와 화음 찌르기, 짧은 반복구"),
+    ("electronica", "따뜻한 일렉트로니카: 뜯는 소리 하나로 열고 둥근 저음과 부드러운 네 박 킥이 함께 내려앉는다. 영상에 깔기 좋다"),
+    ("twostep", "투스텝: 비껴 치는 킥, 깊은 저음, 안개 낀 단조 화음. 느리고 말수가 적은 밤"),
     ("synthwave", "신스웨이브: 옥타브로 튀는 베이스, 문 닫는 잔향의 스네어, 길게 노래하는 리드"),
     ("eurobeat", "유로비트: 노래보다 화려한 신스 리프, 위로 튀는 옥타브 베이스"),
     ("hardcore", "해피 하드코어: 장조의 외치는 가락, 찌그러진 킥과 엇박의 동크"),
@@ -1181,6 +1184,8 @@ fn arrange(genre: &str, of: &dyn Fn(&str) -> u32, salt: u32) -> Option<Song> {
         "techno" => club::techno(of, salt),
         "trance" => club::trance(of, salt),
         "house" => night::house(of, salt),
+        "electronica" => film::electronica(of, salt),
+        "twostep" => film::twostep(of, salt),
         "synthwave" => night::synthwave(of, salt),
         "eurobeat" => rave::eurobeat(of, salt),
         "hardcore" => rave::hardcore(of, salt),
@@ -1280,7 +1285,7 @@ pub fn again(old: &str, change: &[(String, u32)]) -> Result<String, String> {
             Some(("edit", rest)) => same_shape && rest.split_once(':').is_some_and(|(name, _)| !moved.contains(&name.trim())),
             // 곡 전체에 걸어 둔 손잡이와 끈 파트는 구성이 바뀌어도 남는다. 없는 파트면 아래에서 걸러진다.
             Some(("move", rest)) => same_shape || rest.split_once(':').is_some_and(|x| x.1.split_whitespace().count() == 1 && x.1.trim().starts_with("1.1=")),
-            Some(("mute", _)) => true,
+            Some(("mute" | "fit", _)) => true,
             _ => false,
         };
         if keep {
@@ -1309,7 +1314,7 @@ pub fn brief(text: &str) -> Option<String> {
     let tone = tone.map_or(Some(Vec::new()), |t| t.split_whitespace().map(tenth).collect::<Option<Vec<_>>>())?;
     let row = |v: &[i32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ");
     let knobs: String = knobs.iter().map(|(k, v)| format!(" {k}={v}")).collect();
-    let mut tail: Vec<&str> = text.lines().rev().take_while(|l| ["swap ", "edit ", "move ", "mute "].iter().any(|w| l.starts_with(w)) || l.trim().is_empty()).collect();
+    let mut tail: Vec<&str> = text.lines().rev().take_while(|l| ["swap ", "edit ", "move ", "mute ", "fit "].iter().any(|w| l.starts_with(w)) || l.trim().is_empty()).collect();
     tail.reverse();
     tail.retain(|l| !l.trim().is_empty());
     let out = format!("{genre} {seed}{knobs}\n{}\n{}\n{}", row(&nums), row(&tone), tail.join("\n"));

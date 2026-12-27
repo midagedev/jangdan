@@ -43,6 +43,7 @@
 //! swap Dm7: G9sus4                  다 펼친 곡의 코드를 바꾸고 음을 데려간다. swap 5.1: E7은 그 자리 하나만. edit와 적힌 차례대로
 //! swap Dm7: Dm7b5 keep lead twin      그 파트들의 음은 그대로 두고 나머지가 맞춘다
 //! edit lead: 5.3=E4:2@0.8 5.7=-C4   다 펼친 곡에 음을 놓거나 치운다(마디.칸, 틱까지는 5.3+17). 타악은 5.3=x@0.8, 5.3=-
+//! fit 30 drop=8 bed                 다 펼친 곡을 30초로 줄이거나 늘린다. 8초에 떨어지고, bed면 가락을 빼고 조용히(말소리 밑)
 //! ```
 //!
 //! `|`로 시작하는 줄은 앞줄에 이어진다.
@@ -301,6 +302,9 @@ pub struct Score {
     /// `mute` 줄: 소리를 꺼 둔 파트.
     pub mute: Vec<usize>,
     pub bars: usize,
+    /// `fit` 줄이 맞춘 (떨어지는 초, 끝나는 초).
+    pub fitted: Option<(f64, f64)>,
+    fit: Option<(crate::fit::Fit, usize)>,
 }
 
 struct Line {
@@ -378,6 +382,8 @@ impl Score {
             mute: Vec::new(),
             edits: Vec::new(),
             bars: 0,
+            fitted: None,
+            fit: None,
         };
         let mut raws: Vec<Raw> = Vec::new();
         let mut play: Vec<String> = Vec::new();
@@ -429,6 +435,9 @@ impl Score {
                 _ => score.edit(&text),
             };
             done.map_err(|e| format!("line {n}: {e}"))?;
+        }
+        if let Some((want, n)) = score.fit.take() {
+            crate::fit::fit(&mut score, want).map_err(|e| format!("line {n}: {e}"))?;
         }
         Ok(score)
     }
@@ -518,6 +527,7 @@ impl Score {
         match word {
             "title" => self.title = rest.to_string(),
             "edit" => self.edits.push((rest.to_string(), n)),
+            "fit" => self.fit = Some((crate::fit::Fit::parse(rest)?, n)),
             "swap" | "move" | "mute" => self.edits.push((format!("{word} {rest}"), n)),
             "tempo" => self.tempo = number(word, rest, 40.0, 300.0)?,
             "loudness" => self.loudness = number(word, rest, -40.0, -6.0)?,

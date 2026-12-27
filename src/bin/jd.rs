@@ -7,9 +7,10 @@ use jangdan_seq::score::Score;
 use jangdan_seq::{lint, make, wav};
 
 const HELP: &str = "jd make GENRE SEED out.jd [BRANCH=SEED ...]      write a song
-    genres:   house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient
+    genres:   electronica twostep house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient
     branches: harmony rhythm melody form sound direct
 jd again in.jd out.jd BRANCH=SEED ...            rewrite only those branches; the rest and all edits stay
+jd fit in.jd out.jd SECONDS [drop=SECONDS] [bed] cut or stretch it to a video; bed = no tune, for under a voice
 jd show song.jd                                  sections with bar numbers, chords, and where each part plays
 jd chords song.jd CHORD [part,part]              chords that could replace CHORD, and which clash with those parts
 jd check song.jd                                 report on harmony and levels (exit code 1: something to fix)
@@ -78,6 +79,17 @@ fn run(args: &[String]) -> Result<i32, String> {
             }
             let text = make::again(&old, &turned)?;
             std::fs::write(out, text).map_err(|e| format!("{out}: {e}"))?;
+            Ok(0)
+        }
+        ["fit", from, out, want @ ..] => {
+            let old = std::fs::read_to_string(from).map_err(|e| format!("{from}: {e}"))?;
+            let kept: Vec<&str> = old.lines().filter(|l| !l.starts_with("fit ")).collect();
+            let text = format!("{}\nfit {}\n", kept.join("\n").trim_end(), want.join(" "));
+            let (before, s) = (Score::parse(&kept.join("\n")).map_err(|e| format!("{from} {e}"))?, Score::parse(&text)?);
+            std::fs::write(out, text).map_err(|e| format!("{out}: {e}"))?;
+            if let Some((drop, end)) = s.fitted {
+                println!("drops at {drop:.2} s, ends at {end:.2} s, {:.1} BPM (was {:.1})", s.tempo, before.tempo);
+            }
             Ok(0)
         }
         ["midi", path, out] => {

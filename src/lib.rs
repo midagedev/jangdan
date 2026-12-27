@@ -6,6 +6,7 @@
 pub mod arp;
 pub mod desk;
 pub mod drums;
+pub mod fit;
 pub mod fx;
 pub mod harmony;
 pub mod lint;
