@@ -43,6 +43,7 @@
 //! swap Dm7: G9sus4                  다 펼친 곡의 코드를 바꾸고 음을 데려간다. swap 5.1: E7은 그 자리 하나만. edit와 적힌 차례대로
 //! swap Dm7: Dm7b5 keep lead twin      그 파트들의 음은 그대로 두고 나머지가 맞춘다
 //! edit lead: 5.3=E4:2@0.8 5.7=-C4   다 펼친 곡에 음을 놓거나 치운다(마디.칸, 틱까지는 5.3+17). 타악은 5.3=x@0.8, 5.3=-
+//! fit 48 drop=10,24                  드롭 여럿. 마지막이 크고, 사이에 물러났다 돌아온다
 //! fit 30 drop=8 bed                 다 펼친 곡을 30초로 줄이거나 늘린다. 8초에 떨어지고, bed면 가락을 빼고 조용히(말소리 밑)
 //! ```
 //!
@@ -304,6 +305,8 @@ pub struct Score {
     pub bars: usize,
     /// `fit` 줄이 맞춘 (떨어지는 초, 끝나는 초).
     pub fitted: Option<(f64, f64)>,
+    /// 떨어지는 초 모두. 마지막이 `fitted`의 것이다.
+    pub drops: Vec<f64>,
     fit: Option<(crate::fit::Fit, usize)>,
 }
 
@@ -383,6 +386,7 @@ impl Score {
             edits: Vec::new(),
             bars: 0,
             fitted: None,
+            drops: Vec::new(),
             fit: None,
         };
         let mut raws: Vec<Raw> = Vec::new();

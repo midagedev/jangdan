@@ -12,24 +12,24 @@ clip 1.5
 tape 0.15
 mono 120
 wide 0.6
-tone -0.4 0.5 -4.0 1.1 2.9
+tone 0.0 1.1 -3.2 -1.2 3.2
 
 inst  kick:            bang live=0.2 drive=0.15 cut=5200 gain=-4.1
 inst  bass:            round late=0 loose=2 duck=0.85 drive=0.45 sub=0.35 a=0.008 gain=-2.5
 inst  pluck:           prism pos=0.12 rev=0 uni=2 det=5 spread=0.6 a=0.002 d=0.34 s=0 r=0.25 cut=1500 env=1.6 envd=0.1 hp=180 plt=0.35 del=0.4 duck=0.3 give=0.4 gain=0.3
-inst  chord:           felt a=0.006 cut=2200 duck=0.5 give=0.5 plt=0.25 gain=-0.2
-inst  song:            tine cut=3200 plt=0.35 del=0.25 front=1 gain=-10.3
-layer halo of song:    glass cut=3600 a=0.01 plt=0.5 duck=0.2 gain=-19.0
+inst  chord:           felt a=0.006 cut=1500 duck=0.5 give=0.5 plt=0.25 gain=1.1
+inst  song:            tine cut=2300 plt=0.35 del=0.25 front=1 gain=-10.3
+layer halo of song:    glass cut=2600 a=0.01 plt=0.5 duck=0.2 gain=-20.5
 inst  high:            vibes late=0 rev=0 cut=3400 plt=0.45 del=0.4 pan=-0.25 gain=-14.0
 inst  pad:             pad jp=0 rev=0 plt=0.5 a=0.5 r=1.2 cut=1100 duck=0.8 give=0.5 mud=-3 gain=-18.2
-inst  clap:            snap cut=5200 plt=0.25 rev=0 gain=-8.1
-inst  off:             metalo live=0.6 cut=9000 gain=-4.2
-inst  hat:             metal live=1 loose=4 pan=0.25 gain=9.9
-inst  click:           rim live=0.9 late=0 loose=5 pan=-0.3 plt=0.2 tune=4 gain=-6.3
+inst  clap:            snap cut=3400 plt=0.25 rev=0 gain=-8.0
+inst  off:             metalo live=0.6 cut=3500 gain=1.5
+inst  hat:             metal live=1 loose=4 pan=0.25 cut=4500 gain=14.0
+inst  click:           rim live=0.9 late=0 loose=5 pan=-0.3 plt=0.2 tune=-3 cut=2600 gain=-6.3
 inst  air:             breeze a=1.2 r=1.5 gain=-17.5
 inst  fall:            boom rev=0 plt=0.4 cut=1400 gain=-15.7
-inst  riser:           riser cut=7000 gain=-24.8
-inst  swell:           swell cut=7000 plt=0.3 gain=-7.0
+inst  riser:           riser cut=2600 gain=-21.8
+inst  swell:           swell cut=3000 plt=0.3 gain=-2.4
 lfo   pluck: cut 478 2286 tri 512
 lfo   pad: cut 700 2083 sine 384
 

@@ -2,40 +2,49 @@
 //!
 //! 다 펼친 음에서 마디를 골라 다시 이어 붙인다. 글로 적힌 곡과 `edit`는 그대로라서 그 줄만 지우면 온전한 곡으로 돌아간다.
 //! 떨어지는 자리는 마디의 첫 박이고, 초를 맞추려고 빠르기를 조금 옮긴다. 끝은 으뜸화음 하나를 울려 맺는다.
+//!
+//! `drop=10,24`처럼 여럿을 적으면 마지막이 큰 드롭(곡의 꼭대기)이고 앞의 것은 작은 드롭이다. 사이마다 물러났다 돌아오고, 드롭 앞에서 숨을 멈춘다.
+//! 큰 드롭은 그 초에 정확히, 작은 드롭은 가장 가까운 마디(0.25초 안)에 떨어진다.
 
 use crate::rhythm::TICKS;
 use crate::score::{BAR, Note, Ride, Score, Section};
 use crate::theory::Chord;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Fit {
     pub seconds: Option<f64>,
-    pub drop: Option<f64>,
+    /// 떨어지는 초들, 이른 차례로. 마지막이 가장 크다.
+    pub drops: Vec<f64>,
     /// 말소리 밑에 깔 것: 가락을 빼고 조용히.
     pub bed: bool,
 }
 
 /// 빠르기를 옮겨도 되는 만큼.
 const BEND: f64 = 0.1;
+/// 작은 드롭이 적은 초에서 벗어나도 되는 만큼.
+const NEAR: f64 = 0.25;
 
 impl Fit {
     pub fn parse(text: &str) -> Result<Fit, String> {
-        let mut f = Fit { seconds: None, drop: None, bed: false };
+        let mut f = Fit { seconds: None, drops: Vec::new(), bed: false };
         for w in text.split_whitespace() {
             let seconds = |t: &str| t.parse::<f64>().ok().filter(|v| (0.5..=600.0).contains(v)).ok_or_else(|| format!("fit: seconds must be 0.5-600: {t:?}"));
             if w == "bed" {
                 f.bed = true;
             } else if let Some(t) = w.strip_prefix("drop=") {
-                f.drop = Some(seconds(t)?);
+                f.drops = t.split(',').map(seconds).collect::<Result<_, _>>()?;
+                if f.drops.windows(2).any(|w| w[1] - w[0] < 3.0) {
+                    return Err("fit: write the drops in order, at least 3 seconds apart, such as: fit 48 drop=10,24".to_string());
+                }
             } else {
                 f.seconds = Some(seconds(w)?);
             }
         }
-        match (f.seconds, f.drop) {
-            (None, None) if !f.bed => Err("expected: fit SECONDS [drop=SECONDS] [bed]".to_string()),
+        match (f.seconds, f.drops.last()) {
+            (None, None) if !f.bed => Err("expected: fit SECONDS [drop=SECONDS[,SECONDS]] [bed]".to_string()),
             (None, Some(_)) => Err("fit: drop= needs the length too, such as: fit 30 drop=8".to_string()),
             (Some(s), _) if s < 6.0 => Err("fit: the shortest length is 6 seconds".to_string()),
-            (Some(s), Some(d)) if d > s - 4.0 => Err("fit: the drop needs at least 4 seconds after it".to_string()),
+            (Some(s), Some(d)) if *d > s - 4.0 => Err("fit: the drop needs at least 4 seconds after it".to_string()),
             _ => Ok(f),
         }
     }
@@ -110,6 +119,90 @@ fn body(score: &Score, from: usize, to: usize, want: usize) -> Vec<usize> {
     bars
 }
 
+/// 마지막으로 크게 떨어지는 마디: 드롭 뒤에서 꼭대기라 부르는 마지막 구간의 첫머리. 없으면 드롭 자리.
+fn peak_of(score: &Score, from: usize) -> usize {
+    let s = &score.sections;
+    let tops = ["peak", "drop", "chorus", "sabi", "show", "hook"];
+    let starts = |i: &usize| s[*i].start >= from && tops.iter().any(|t| base(&s[*i].name).starts_with(t)) && (*i == 0 || base(&s[*i - 1].name) != base(&s[*i].name));
+    (0..s.len()).rev().find(starts).map_or(from, |i| s[i].start)
+}
+
+/// `at` 바로 앞에서 킥이 쉬는 마디들, 많아야 여덟. 없으면 앞의 네 마디를 그냥 쓴다.
+fn calm(score: &Score, at: usize) -> (usize, usize) {
+    let kicks = |b: usize| {
+        let (a, z) = (b as u32 * BAR, (b as u32 + 1) * BAR);
+        score.parts.iter().any(|p| p.patch.drum.is_some() && (p.name.starts_with("kick") || p.name.starts_with("stomp")) && p.notes.iter().any(|n| n.start >= a && n.start < z))
+    };
+    let mut a = at;
+    while a > 0 && at - a < 8 && !kicks(a - 1) {
+        a -= 1;
+    }
+    (if a == at { at.saturating_sub(4) } else { a }, at)
+}
+
+/// 드롭 하나가 맡은 `n`마디가 하는 일: 치는 마디는 참, 물러난 마디는 거짓.
+/// 돌아오는 자리는 넷의 배수라 화음이 처음부터 다시 돈다. `more`면 뒤에 드롭이 또 있어 마지막 마디를 비운다.
+fn waves(n: usize, more: bool) -> Vec<bool> {
+    let mut on = vec![true; n];
+    let hold = if more { 1 } else { 0 };
+    if more && n > 1 {
+        on[n - 1] = false;
+    }
+    let first = if more { 4 } else { 8 };
+    if n >= first + 2 + hold {
+        // 마지막으로 돌아오는 자리. 긴 대목은 그 앞에서도 열여섯 마디마다 한 번씩 물러난다.
+        let mut back = (n - 2 - hold) / 4 * 4;
+        loop {
+            on[back - 2] = false;
+            on[back - 1] = false;
+            if back < 16 + first {
+                break;
+            }
+            back -= 16;
+        }
+    } else if more && n % 4 == 0 {
+        on[n - 2] = false;
+    }
+    on
+}
+
+/// 드롭이 여럿인 영상의 마디들. `at`은 드롭마다의 마디 자리, `end`는 끝 화음의 자리.
+fn arc(score: &Score, from: usize, to: usize, at: &[usize], end: usize) -> Vec<usize> {
+    let big = peak_of(score, from);
+    let quiet = [calm(score, from), calm(score, big)];
+    let mut bars = Vec::new();
+    for (i, a) in at.iter().enumerate() {
+        let more = i + 1 < at.len();
+        let (home, stop) = if more { (from, if big > from { big } else { to }) } else { (big, to) };
+        // 작은 드롭은 그 드롭의 구간들을, 큰 드롭은 꼭대기를 돈다. 쉬는 마디가 나오기 전까지만.
+        let run = beats(score, home, stop).iter().take_while(|x| **x).count().max(1) * 4;
+        let run = run.min(stop - home);
+        let n = if more { at[i + 1] } else { end } - a;
+        for (k, on) in waves(n, more).into_iter().enumerate() {
+            if on {
+                bars.push(home + k % run);
+                continue;
+            }
+            // 숨은 드롭 바로 앞의 마디, 물러난 곳은 화음의 차례가 같은 마디에서 가져온다.
+            let (qa, qz) = quiet[if big > from { 1 } else { 0 }];
+            let left = if more && k + 1 == n { 1 } else { 4 - k % 4 };
+            bars.push(if qz - qa >= left { qz - left } else { qz.max(1) - 1 });
+        }
+    }
+    bars
+}
+
+/// 드롭 바로 앞 한 박의 숨: 치던 것은 멈추고 울림과 부푸는 소리만 남는다.
+fn breath(score: &mut Score, drop: u32) {
+    let hush = drop - BAR / 4;
+    for p in score.parts.iter_mut().filter(|p| !["riser", "swell", "air", "dust"].contains(&p.name.as_str())) {
+        p.notes.retain(|n| n.start < hush || n.start >= drop);
+        for n in p.notes.iter_mut().filter(|n| n.start < hush && n.start + n.dur > hush) {
+            n.dur = hush - n.start;
+        }
+    }
+}
+
 /// 곡이 돌아갈 화음: 화음들을 가장 많이 담는 음계의 으뜸화음.
 fn home(score: &Score) -> Option<&Chord> {
     let best = (0..12).max_by_key(|t| {
@@ -153,6 +246,11 @@ fn cut(r: &Ride, a: u32, z: u32, to: u32) -> Option<Ride> {
     Some(Ride { key: r.key.clone(), start: s - a + to, end: e - a + to, points })
 }
 
+/// 이 빠르기에서 `s`초에 가장 가까운 마디의 첫 박.
+fn nearest(s: f64, tempo: f64) -> f64 {
+    (s * tempo / 240.0).round().max(1.0) * 240.0 / tempo
+}
+
 pub fn fit(score: &mut Score, want: Fit) -> Result<(), String> {
     if want.bed {
         for i in 0..score.parts.len() {
@@ -171,6 +269,8 @@ pub fn fit(score: &mut Score, want: Fit) -> Result<(), String> {
     let old = score.tempo;
     // 앞의 마디 수와 빠르기, 끝 화음이 떨어지는 마디를 함께 고른다.
     let mut best: Option<(f64, usize, usize, f64)> = None;
+    let big = want.drops.last().copied();
+    let small = &want.drops[..want.drops.len().saturating_sub(1)];
     let mut try_it = |a: usize, tempo: f64, extra: f64| {
         let bend = (tempo / old).ln().abs();
         if bend > BEND || a >= 64 {
@@ -188,10 +288,14 @@ pub fn fit(score: &mut Score, want: Fit) -> Result<(), String> {
             }
         }
     };
-    match want.drop {
+    match big {
         Some(d) => {
             for a in 1..64 {
-                try_it(a, 240.0 * a as f64 / d, [0.0, 0.4, 0.15, 0.4][a % 4]);
+                let tempo = 240.0 * a as f64 / d;
+                let miss = small.iter().map(|s| (s - nearest(*s, tempo)).abs()).fold(0.0, f64::max);
+                if miss <= NEAR {
+                    try_it(a, tempo, if small.is_empty() { [0.0, 0.4, 0.15, 0.4][a % 4] } else { miss * 8.0 });
+                }
             }
         }
         None => {
@@ -204,17 +308,28 @@ pub fn fit(score: &mut Score, want: Fit) -> Result<(), String> {
         }
     }
     let Some((_, a, end, tempo)) = best else {
-        let near = (1..64).map(|a| a as f64 * 240.0 / old).min_by(|x, y| (x - want.drop.unwrap_or(0.0)).abs().total_cmp(&(y - want.drop.unwrap_or(0.0)).abs())).unwrap_or(0.0);
+        if let Some(d) = big.filter(|_| !small.is_empty()) {
+            // 큰 드롭을 그대로 두고 작은 드롭이 갈 수 있는 자리 가운데 가장 가까운 것.
+            let can = (1..64).map(|a| 240.0 * a as f64 / d).filter(|t| (t / old).ln().abs() <= BEND);
+            let miss = |t: &f64| small.iter().map(|s| (s - nearest(*s, *t)).abs()).fold(0.0, f64::max);
+            if let Some(t) = can.min_by(|x, y| miss(x).total_cmp(&miss(y))) {
+                let list: Vec<String> = small.iter().map(|s| format!("{:.2}", nearest(*s, t))).collect();
+                return Err(format!("fit: with the last drop at {d}, the ones before it can't land on those seconds; {} works", list.join(",")));
+            }
+        }
+        let near = (1..64).map(|a| a as f64 * 240.0 / old).min_by(|x, y| (x - big.unwrap_or(0.0)).abs().total_cmp(&(y - big.unwrap_or(0.0)).abs())).unwrap_or(0.0);
         return Err(format!("fit: at about {old:.0} BPM the drop can't land on that second; {near:.1} works"));
     };
-    let lead = (0..a).map(|i| {
-        let mut b = from as i64 - a as i64 + i as i64;
+    let at: Vec<usize> = small.iter().map(|s| (s * tempo / 240.0).round() as usize).chain([a]).collect();
+    let open = at[0];
+    let lead = (0..open).map(|i| {
+        let mut b = from as i64 - open as i64 + i as i64;
         while b < 0 {
             b += 4.min(from.max(1)) as i64;
         }
         b as usize
     });
-    let bars: Vec<usize> = lead.chain(body(score, from, to, end - a)).collect();
+    let bars: Vec<usize> = lead.chain(if small.is_empty() { body(score, from, to, end - a) } else { arc(score, from, to, &at, end) }).collect();
     // 이어진 마디는 한 덩이로 옮긴다. 마디를 넘는 음이 끊기지 않게.
     let mut runs: Vec<(usize, usize, usize)> = Vec::new();
     for (i, b) in bars.iter().enumerate() {
@@ -260,6 +375,16 @@ pub fn fit(score: &mut Score, want: Fit) -> Result<(), String> {
     }
     sections.push(Section { name: "last".to_string(), start: end, bars: 1 });
     (score.chords, score.sections, score.bars, score.tempo) = (chords, sections, end + 1, tempo);
+    if !small.is_empty() {
+        for d in &at {
+            breath(score, *d as u32 * BAR);
+        }
+        // 바람을 몰아 올리는 소리는 적어 준 드롭 앞에서만. 돌아올 때마다 부풀면 뻔해진다.
+        for p in score.parts.iter_mut().filter(|p| p.name == "riser") {
+            p.notes.retain(|n| at.contains(&((n.start / BAR) as usize + 1)));
+        }
+    }
+    score.drops = at.iter().map(|d| *d as f64 * 240.0 / tempo).collect();
     score.fitted = Some((a as f64 * 240.0 / tempo, seconds));
     Ok(())
 }
@@ -272,23 +397,61 @@ mod tests {
 
     #[test]
     fn every_genre_ends_on_time_and_drops_on_time() {
-        for (genre, _) in make::GENRES {
-            let song = make::song(genre, 3, &[]).unwrap();
-            // 네 마디보다 조금 늦은 자리에 떨어뜨린다.
-            let late = (4.12 * 240.0 / Score::parse(&song).unwrap().tempo * 10.0).round() / 10.0;
-            let to = format!("fit 40 drop={late}");
-            for (line, seconds, drop) in [("fit 30", 30.0, None), ("fit 15", 15.0, None), ("fit 60 bed", 60.0, None), (to.as_str(), 40.0, Some(late)), ("fit 200", 200.0, None)] {
-                let s = Score::parse(&format!("{song}\n{line}\n")).unwrap_or_else(|e| panic!("{genre} {line}: {e}"));
-                let (at, len) = s.fitted.unwrap();
-                assert_eq!(len, seconds, "{genre} {line}");
-                if let Some(d) = drop {
-                    assert!((at - d).abs() < 1e-6, "{genre} {line}: {at}");
-                }
-                let end = s.bars as f64 * 240.0 / s.tempo;
-                assert!((s.bars - 1) as f64 * 240.0 / s.tempo < seconds - 1.0 && end > seconds - 6.0, "{genre} {line} {end}");
-                let wrong: Vec<String> = lint::notes(&s).iter().filter(|f| f.wrong).map(|f| f.text.clone()).collect();
-                assert!(wrong.is_empty(), "{genre} {line}: {wrong:?}");
-                assert!(s.parts.iter().all(|p| p.notes.windows(2).all(|w| w[0].start <= w[1].start)), "{genre} {line}");
+        // 장르마다 따로라 네 갈래로 나눠 함께 잰다.
+        std::thread::scope(|t| {
+            for lane in 0..4 {
+                t.spawn(move || make::GENRES.iter().skip(lane).step_by(4).for_each(|g| on_time(g.0)));
+            }
+        });
+    }
+
+    fn on_time(genre: &str) {
+        let song = make::song(genre, 3, &[]).unwrap();
+        // 네 마디보다 조금 늦은 자리에 떨어뜨린다.
+        let late = (4.12 * 240.0 / Score::parse(&song).unwrap().tempo * 10.0).round() / 10.0;
+        let to = format!("fit 40 drop={late}");
+        let bar = 240.0 / Score::parse(&song).unwrap().tempo;
+        let two = format!("fit 60 drop={},{}", 4.0 * bar, 8.0 * bar);
+        for (line, seconds, drop) in [("fit 30", 30.0, None), ("fit 15", 15.0, None), ("fit 60 bed", 60.0, None), (to.as_str(), 40.0, Some(late)), ("fit 200", 200.0, None), (two.as_str(), 60.0, Some(8.0 * bar))] {
+            let s = Score::parse(&format!("{song}\n{line}\n")).unwrap_or_else(|e| panic!("{genre} {line}: {e}"));
+            let (at, len) = s.fitted.unwrap();
+            assert_eq!(len, seconds, "{genre} {line}");
+            if let Some(d) = drop {
+                assert!((at - d).abs() < 1e-6, "{genre} {line}: {at}");
+            }
+            let end = s.bars as f64 * 240.0 / s.tempo;
+            assert!((s.bars - 1) as f64 * 240.0 / s.tempo < seconds - 1.0 && end > seconds - 6.0, "{genre} {line} {end}");
+            let wrong: Vec<String> = lint::notes(&s).iter().filter(|f| f.wrong).map(|f| f.text.clone()).collect();
+            assert!(wrong.is_empty(), "{genre} {line}: {wrong:?}");
+            assert!(s.parts.iter().all(|p| p.notes.windows(2).all(|w| w[0].start <= w[1].start)), "{genre} {line}");
+        }
+    }
+
+    #[test]
+    fn many_drops_rise_and_fall() {
+        let song = make::song("electronica", 1, &[]).unwrap();
+        let s = Score::parse(&format!("{song}\nfit 48 drop=10,24\n")).unwrap();
+        assert!((s.drops[0] - 10.0).abs() <= NEAR && (s.drops[1] - 24.0).abs() < 1e-6, "{:?}", s.drops);
+        let kick = s.parts.iter().find(|p| p.name == "kick").unwrap();
+        let on: Vec<bool> = (0..s.bars as u32).map(|b| kick.notes.iter().any(|n| n.start / BAR == b)).collect();
+        // 도입 | 작은 드롭, 물러남, 돌아옴, 숨 | 큰 드롭, 물러남, 마지막 한 번
+        let want: Vec<bool> = "0000011001101111110011".chars().map(|c| c == '1').collect();
+        assert_eq!(on[..want.len()], want);
+        for d in &s.drops {
+            let at = (d * s.tempo / 240.0).round() as u32 * BAR;
+            assert!(s.parts.iter().filter(|p| !["riser", "swell", "air"].contains(&p.name.as_str())).all(|p| p.notes.iter().all(|n| n.start >= at || n.start + n.dur <= at - BAR / 4)));
+        }
+        // 이룰 수 없는 초는 되는 초를 알려 준다.
+        let no = Score::parse(&format!("{song}\nfit 48 drop=7,24\n")).err().unwrap();
+        assert!(no.contains("works"), "{no}");
+    }
+
+    #[test]
+    fn every_length_of_wave_keeps_its_ends() {
+        for n in 1..80 {
+            for more in [false, true] {
+                let w = waves(n, more);
+                assert!(w.len() == n && w[0] && w[n - 1] == (!more || n == 1), "{n} {more} {w:?}");
             }
         }
     }
@@ -298,7 +461,7 @@ mod tests {
         let song = make::song("electronica", 1, &[]).unwrap();
         let s = Score::parse(&format!("{song}\nfit bed\n")).unwrap();
         assert!(s.parts.iter().filter(|p| p.patch.front > 0.0).all(|p| p.notes.is_empty()) && s.loudness == -18.0);
-        for bad in ["fit", "fit drop=8", "fit 3", "fit 10 drop=9", "fit x", "fit 30 drop=0.7"] {
+        for bad in ["fit", "fit drop=8", "fit 3", "fit 10 drop=9", "fit x", "fit 30 drop=0.7", "fit 48 drop=24,10", "fit 48 drop=10,12", "fit 48 drop=10,"] {
             assert!(Score::parse(&format!("{song}\n{bad}\n")).is_err(), "{bad}");
         }
     }

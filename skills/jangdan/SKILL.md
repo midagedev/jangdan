@@ -16,13 +16,13 @@ One file, nothing else to install. The script picks the build for this computer 
 
 ```sh
 sh <this skill's folder>/scripts/get.sh            # the newest version
-sh <this skill's folder>/scripts/get.sh 0.3.0      # the version that a song line names
+sh <this skill's folder>/scripts/get.sh 0.4.0      # the version that a song line names
 ```
 
 Without a local copy of this skill:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh -s -- 0.3.0
+curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh -s -- 0.4.0
 ```
 
 Below, `jd` means the printed path; it is not on the PATH, so write it out in every command. No build for this computer? With `git` and `cargo`: clone https://github.com/midagedev/jangdan and run `cargo build --release`.
@@ -46,7 +46,7 @@ Run `jd show song.jd` before the first edit. It lists the sections with their ba
 |---|---|
 | `jd make GENRE SEED out.jd [BRANCH=SEED ...]` | Write a song |
 | `jd again in.jd out.jd BRANCH=SEED ...` | Rewrite only those branches; the rest and all edits stay |
-| `jd fit in.jd out.jd SECONDS [drop=SECONDS] [bed]` | Cut or stretch the song to a video: it ends on that second and drops on that second. `bed` takes the tune out and turns it down, for under a voice |
+| `jd fit in.jd out.jd SECONDS [drop=SECONDS[,SECONDS]] [bed]` | Cut or stretch the song to a video: it ends on that second and drops on that second. Several drops, `drop=10,24`: the last is the big one. `bed` takes the tune out and turns it down, for under a voice |
 | `jd show song.jd` | Sections with bar numbers, chords, and where each part plays |
 | `jd chords song.jd CHORD [part,part]` | Chords that could replace CHORD, by mood, as ready `swap` lines; tells which clash with the parts you keep |
 | `jd check song.jd` | Report on harmony and levels. `고칠 것 N` (to fix) must be 0, else the exit code is 1. `살펴볼 것` (to look at) are hints; a generated song has some already |
@@ -117,11 +117,14 @@ edit kick: 5.3=x@0.8 5.7=-       the same for drums
 ```sh
 jd make electronica 7 song.jd
 jd fit song.jd film.jd 30 drop=8        # drops at 8.00 s, ends at 30.00 s
+jd fit song.jd film.jd 48 drop=10,24    # a small drop at 10 s, the big one at 24 s
 jd fit song.jd talk.jd 90 bed           # no tune, -18 LUFS, to lie under a voice
 jd render film.jd film.wav
 ```
 
 `fit` writes one line at the end of the file (`fit 30 drop=8`) and leaves the whole song in place: delete the line to get it back. Make other edits as usual, before or after. `jd show film.jd` prints the bars that are left, and the tempo it settled on; a bar lasts 240 / tempo seconds, so cut the picture on those. The drop always falls on the first beat of a bar and the tempo moves by 10 % at most: if a second can't be reached, `jd` names the nearest that can. Short edits work best with the drop at a quarter to a third of the length.
+
+From about 40 seconds up, give it two or three drops, on the cuts that matter: one drop leaves a long quiet half and a long loud half. With several, the music pulls back and returns between them, holds its breath for the last beat before each, and comes back once more near the end. The last drop lands on its second exactly; the earlier ones land on the nearest bar, within 0.25 s, and `jd fit` prints where. Put them at least 3 seconds apart.
 
 ## Common requests
 

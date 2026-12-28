@@ -158,30 +158,30 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         ("gem cut=520 env=2.6 envd=0.12 d=0.3 r=0.22 res=0.12 plt=0.35 del=0.4 duck=0.3", 2.0),
         ("nylon cut=2600 plt=0.35 del=0.35 duck=0.25", 1.0),
         ("prism pos=0.12 rev=0 uni=2 det=5 spread=0.6 a=0.002 d=0.34 s=0 r=0.25 cut=1500 env=1.6 envd=0.1 hp=180 plt=0.35 del=0.4 duck=0.3", 1.5),
-        ("lantern cut=2200 d=0.5 r=0.3 plt=0.35 del=0.35 duck=0.25", 1.0),
+        ("lantern cut=1700 d=0.5 r=0.3 plt=0.35 del=0.35 duck=0.25", 1.0),
     ]);
     let song = s.pick(&[
-        ("felt a=0.004 cut=3000 plt=0.35 del=0.2 front=1", 2.0),
+        ("felt a=0.004 cut=2300 plt=0.35 del=0.2 front=1", 2.0),
         ("ember cut=1300 vib=8 plt=0.35 front=1", 1.2),
-        ("tine cut=3200 plt=0.35 del=0.25 front=1", 1.5),
+        ("tine cut=2300 plt=0.35 del=0.25 front=1", 1.5),
     ]);
     let insts = vec![
         inst("kick", "bang live=0.2 drive=0.15 cut=5200".to_string(), -13.6),
         inst("bass", s.pick(&[("round late=0 loose=2 duck=0.85 drive=0.45 sub=0.35 a=0.008", 2.0), ("cellar cut=210 env=1.2 res=0.08 sub=0.8 duck=0.85 gate=0.95 s=0.7", 1.5)]).to_string(), -14.8),
         inst("pluck", format!("{pluck} give=0.4"), -21.5),
-        inst("chord", s.pick(&[("felt a=0.006 cut=2200 duck=0.5 give=0.5 plt=0.25", 2.0), ("tine cut=2400 duck=0.55 give=0.5 plt=0.25", 1.5), ("dusk cut=700 duck=0.6 give=0.5 plt=0.3", 1.5)]).to_string(), -21.0),
+        inst("chord", s.pick(&[("felt a=0.006 cut=1500 duck=0.5 give=0.5 plt=0.25", 2.0), ("tine cut=1700 duck=0.55 give=0.5 plt=0.25", 1.5), ("dusk cut=700 duck=0.6 give=0.5 plt=0.3", 1.5)]).to_string(), -21.0),
         inst("song", song.to_string(), -19.5),
-        layer("song", "halo", "glass cut=3600 a=0.01 plt=0.5 duck=0.2", -28.0),
+        layer("song", "halo", "glass cut=2600 a=0.01 plt=0.5 duck=0.2", -30.0),
         inst("high", "vibes late=0 rev=0 cut=3400 plt=0.45 del=0.4 pan=-0.25".to_string(), -27.0),
         inst("pad", "pad jp=0 rev=0 plt=0.5 a=0.5 r=1.2 cut=1100 duck=0.8 give=0.5 mud=-3".to_string(), -24.0),
-        inst("clap", "snap cut=5200 plt=0.25 rev=0".to_string(), -21.5),
-        inst("off", "metalo live=0.6 cut=9000".to_string(), -27.0),
-        inst("hat", "metal live=1 loose=4 pan=0.25".to_string(), -32.0),
-        inst("click", "rim live=0.9 late=0 loose=5 pan=-0.3 plt=0.2 tune=4".to_string(), -30.0),
+        inst("clap", "snap cut=3400 plt=0.25 rev=0".to_string(), -21.5),
+        inst("off", "metalo live=0.6 cut=3500".to_string(), -34.0),
+        inst("hat", "metal live=1 loose=4 pan=0.25 cut=4500".to_string(), -37.0),
+        inst("click", "rim live=0.9 late=0 loose=5 pan=-0.3 plt=0.2 tune=-3 cut=2600".to_string(), -31.0),
         inst("air", "breeze a=1.2 r=1.5".to_string(), -36.0),
         inst("fall", "boom rev=0 plt=0.4 cut=1400".to_string(), -25.0),
-        inst("riser", "riser cut=7000".to_string(), -31.0),
-        inst("swell", "swell cut=7000 plt=0.3".to_string(), -29.0),
+        inst("riser", "riser cut=2600".to_string(), -37.0),
+        inst("swell", "swell cut=3000 plt=0.3".to_string(), -35.0),
     ];
     let title = title(s, WARM_A, WARM_B);
     let head = format!(
