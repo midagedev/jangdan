@@ -1,4 +1,4 @@
-//! 영상에 깔기 좋은 음악: 따뜻한 일렉트로니카와 밤의 투스텝. 앞은 뜯는 소리 하나로 비워 두고, 드롭에서 둥근 저음이 한꺼번에 내려앉는다.
+//! 영상에 깔기 좋은 음악: 따뜻한 일렉트로니카와 밤의 투스텝. 앞은 작은 소리들만 주고받게 비워 두고, 드롭에서 둥근 저음이 한꺼번에 내려앉는다.
 //!
 //! 쓴 숫자는 비교 곡 둘(120 BPM과 100 BPM)을 마디마다 재서 얻었다. 드롭은 도입보다 9 dB쯤 크고, 큰 대목은 소리의 대부분이 120 Hz 아래다.
 
@@ -73,25 +73,89 @@ fn plucked(h: &Harmony, n: usize, gaps: &[u32], order: &[usize], low: i32, mark:
     repeat(&bars)
 }
 
+/// 뜯는 무늬가 두 마디(32칸)에서 비워 둔 칸들.
+fn holes(gaps: &[u32]) -> Vec<u32> {
+    let (mut t, mut k, mut hit) = (0, 0, Vec::new());
+    while t < 32 {
+        hit.push(t);
+        t += gaps[k % gaps.len()];
+        k += 1;
+    }
+    (0..32).filter(|c| !hit.contains(c)).collect()
+}
+
+/// 빈칸에 넣는 시계 같은 딸깍임, 두 마디.
+fn ticking(d: &mut Dice, gaps: &[u32]) -> [String; 2] {
+    let mut c = ['.'; 32];
+    for t in holes(gaps) {
+        if t % 2 == 0 && d.yes(0.65) {
+            c[t as usize] = if t % 4 == 2 { 'x' } else { 'o' };
+        }
+    }
+    [grid(&c[..16]), grid(&c[16..])]
+}
+
+/// 빈칸에서 뜯는 소리에 대답하는 작은 종. 두 마디에 세 번, 자리는 늘 같고 음은 화음을 따라간다.
+fn answers(d: &mut Dice, h: &Harmony, n: usize, gaps: &[u32]) -> String {
+    let free = holes(gaps);
+    let mut at: Vec<u32> = Vec::new();
+    for (low, high) in [(4, 12), (14, 22), (22, 30)] {
+        let can: Vec<u32> = free.iter().copied().filter(|t| *t >= low && *t < high && t % 2 == 0 && at.last().is_none_or(|l| t - l >= 4)).collect();
+        if !can.is_empty() {
+            at.push(can[d.below(can.len())]);
+        }
+    }
+    let steps = d.pick(&[([2usize, 1, 0], 2.0), ([0, 2, 1], 1.5), ([1, 2, 0], 1.0)]);
+    let bars: Vec<String> = (0..n as u32).map(|b| {
+        let (mut words, mut now) = (Vec::new(), 0);
+        for (k, t) in at.iter().enumerate().filter(|x| x.1 / 16 == b % 2) {
+            let cell = t % 16;
+            let set = rungs(h, b * 16 + cell, 74, 88);
+            if set.is_empty() {
+                continue;
+            }
+            if cell > now {
+                words.push(format!("-:{}", cell - now));
+            }
+            let long = 2.min(16 - cell);
+            words.push(format!("{}:{long}?", pitch_name(set[steps[k] % set.len()])));
+            now = cell + long;
+        }
+        if now == 0 {
+            return "-".to_string();
+        }
+        if now < 16 {
+            words.push(format!("-:{}", 16 - now));
+        }
+        words.join(" ")
+    }).collect();
+    repeat(&bars)
+}
+
+/// 두 마디 무늬를 `n`마디까지.
+fn times2(two: &[String; 2], n: usize) -> String {
+    repeat(&(0..n).map(|b| two[b % 2].clone()).collect::<Vec<_>>())
+}
+
 /// 음높이 없는 바람. 적는 음은 화음에서 고른다.
 fn hiss(h: &Harmony, n: usize) -> String {
     (0..n).map(|b| format!("{}:16", pitch_name(h.slot(b as u32 * 16).pad[0]))).collect::<Vec<_>>().join(" | ")
 }
 
-/// 도입은 뜯는 소리 하나, 드롭은 저음과 킥이 함께. 끝은 화음 하나를 오래 둔다.
+/// 도입은 뜯는 소리와 그 빈칸을 채우는 작은 소리들, 드롭은 저음과 킥이 함께. 끝은 화음 하나를 오래 둔다.
 const WARMS: &[(Plan, f32)] = &[
     (&[
-        ("in", 8, "pluck air padlate rise swell"),
+        ("in", 8, "pluck ticks bell air padlate rise swell"),
         ("drop", 8, "kick bass pluck chord off clicks fall"),
         ("tune", 8, "hold bass pluck chord song off clicks hat clap pad"),
-        ("break", 4, "pad pluck air ring rise swell"),
+        ("break", 4, "pad pluck bell air ring rise swell"),
         ("peak", 16, "kick bass pluck chord song2 high off clicks hat clap pad fall"),
         ("out", 4, "pluck2 last air"),
     ], 2.0),
     // 피아노가 먼저 말을 꺼내고, 드롭 뒤에 그 말을 다시 한다.
     (&[
         ("in", 4, "ring air"),
-        ("rise", 8, "songsoft pluck pad air rise swell"),
+        ("rise", 8, "songsoft pluck ticks pad air rise swell"),
         ("drop", 8, "kick bass pluck chord off clicks fall"),
         ("tune", 8, "hold bass pluck chord song off clicks hat clap"),
         ("break", 8, "pad ring songsoft air pluck rise swell"),
@@ -100,11 +164,11 @@ const WARMS: &[(Plan, f32)] = &[
     ], 1.5),
     // 두 번 떨어진다. 가운데에서 끝난 척한다.
     (&[
-        ("in", 8, "pluck air padlate clicklate rise swell"),
+        ("in", 8, "pluck ticks bell air padlate rise swell"),
         ("drop", 8, "kick bass pluck chord off clicks fall"),
         ("tune", 8, "hold bass pluck chord song off clicks hat clap"),
         ("still", 4, "last air"),
-        ("lift", 4, "pluck pad air rise swell"),
+        ("lift", 4, "pluck ticks bell pad air rise swell"),
         ("peak", 16, "kick bass pluck chord song2 high off clicks hat clap pad fall"),
         ("out", 4, "pluck2 last air"),
     ], 1.5),
@@ -150,7 +214,16 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let clicks = r.pick(&[("..o..x.o..o..x..", 2.0), (".o.x..o..x.o..x.", 1.5), ("..x..o..x..o.x.o", 1.5)]);
     let hats = r.pick(&[("o.o.o.o.o.o.o.o.", 1.5), ("..oo..oo..oo..oo", 1.5), ("o.xoo.xoo.xoo.xo", 1.0)]);
     let clap = r.pick(&[("....x.......x...", 3.0), ("............x...", 1.0)]);
-    let (kick, gap, open) = ("X...X...X...X...", "X...X...X.......", "X...............");
+    // 한 마디 안에서도 저음이 숨을 쉬는 무늬 셋: 약한 자리는 비우지 않고 여리게 잇는다. 네 박을 꼬박 치는 것도 남긴다.
+    let floor = "X...X...X...X...";
+    let (kick, walk) = Dice::new(seed("rhythm"), 8).pick(&[
+        ((floor, walk), 2.5),
+        (("X.....x...X.....", ["N:6 N:4? N:6?", "N:6 N:4? U:2? N:4?"]), 1.5),
+        (("X.....x.X.......", ["N:6 N:2 N:8?", "N:6 N:2 N:4? U:2? N:2?"]), 1.5),
+        (("X.......X.x.....", ["N:8 N:2 N:6?", "N:8 N:2 N:4? U:2?"]), 1.0),
+    ]);
+    let (gap, open) = (format!("{}....", &kick[..12]), "X...............");
+    let ticks = ticking(&mut Dice::new(seed("rhythm"), 7), gaps);
 
     let s = &mut Dice::new(seed("sound"), 4);
     let plan = Dice::new(seed("form"), 5).pick(WARMS);
@@ -173,6 +246,7 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         inst("song", song.to_string(), -19.5),
         layer("song", "halo", "glass cut=2600 a=0.01 plt=0.5 duck=0.2", -30.0),
         inst("high", "vibes late=0 rev=0 cut=3400 plt=0.45 del=0.4 pan=-0.25".to_string(), -27.0),
+        inst("bell", "vibes late=0 rev=0 cut=2400 plt=0.45 del=0.45 pan=0.3 give=0.4".to_string(), -27.0),
         inst("pad", "pad jp=0 rev=0 plt=0.5 a=0.5 r=1.2 cut=1100 duck=0.8 give=0.5 mud=-3".to_string(), -24.0),
         inst("clap", "snap cut=3400 plt=0.25 rev=0".to_string(), -21.5),
         inst("off", "metalo live=0.6 cut=3500".to_string(), -34.0),
@@ -185,7 +259,7 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     ];
     let title = title(s, WARM_A, WARM_B);
     let head = format!(
-        "title {title}\ntempo {}\nswing {}\nloudness -11\nspace 1.6\nplate 2.6\npump 0.6\ndip 3\ndrums 0.25\nclip 1.5\ntape 0.15\nmono 120\nwide 0.6\n",
+        "title {title}\ntempo {}\nswing {}\nloudness -14\nspace 1.6\nplate 2.6\npump 0.6\ndip 3\ndrums 0.25\nclip 1.5\ntape 0.15\nmono 120\nwide 0.6\n",
         s.between(114.0, 122.0) as u32,
         s.pick(&[(50, 2.0), (54, 1.0)])
     );
@@ -210,7 +284,7 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         sheet.put("chords", Harmony::text(&wide));
         for word in words.split_whitespace() {
             let (part, text) = match word {
-                "kick" => ("kick", phrase(n, kick, kick, gap)),
+                "kick" => ("kick", phrase(n, kick, kick, &gap)),
                 "hold" => ("kick", phrase(n, kick, kick, open)),
                 "bass" => ("bass", of(&low)),
                 "pluck" => ("pluck", of(&|n| plucked(&h, n, gaps, order, 62, "?"))),
@@ -229,7 +303,8 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
                 "off" => ("off", times("..x...x...x...x.", n)),
                 "hat" => ("hat", times(hats, n)),
                 "clicks" => ("click", phrase(n, clicks, clicks, "..o..x.o..xo.xox")),
-                "clicklate" => ("click", later(n, n / 2, clicks)),
+                "ticks" => ("click", times2(&ticks, n)),
+                "bell" => ("bell", answers(&mut Dice::new(seed("rhythm"), 9 + 1000 * salt), &h, n, gaps)),
                 "air" => ("air", hiss(&h, n)),
                 "fall" => ("fall", only(n, 0, open)),
                 "rise" => ("riser", only(n, n - 1, open)),
