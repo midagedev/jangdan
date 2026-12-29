@@ -2,6 +2,7 @@
 
 use crate::RATE;
 use crate::bow::{Bow, Touch};
+use crate::hammer::{Hammer, Key};
 use crate::math::{Rng, cos1, exp2, sin1, soft, tan_pi};
 use crate::patch::{Filter, Osc, Patch};
 use crate::sing::{Singer, Syllable};
@@ -284,6 +285,7 @@ pub struct Voice {
     mouth: Option<Box<Mouth>>,
     singer: Option<Box<Singer>>,
     bow: Option<Box<Bow>>,
+    hammer: Option<Box<Hammer>>,
     /// 음마다 다른 정도와, 이 음만의 밝기(옥타브)·변조 깊이·떠도는 빠르기와 자리.
     life: f32,
     tint: f32,
@@ -325,6 +327,10 @@ impl Voice {
             diode: [Diode::default(); 2],
             singer: None,
             bow: (p.osc == Osc::Bow).then(|| Box::new(Bow::new(pitch as f32 + 12.0 * p.oct, vel, hold, p.body, n, p.det, p.spread, seed))),
+            hammer: (p.osc == Osc::Hammer).then(|| {
+                let key = Key { felt: p.damp, ring: p.d, det: p.det, spread: p.spread, knock: p.bite, warm: p.warm };
+                Box::new(Hammer::new(pitch as f32 + 12.0 * p.oct, vel, &key, seed))
+            }),
             life: 0.0,
             tint: 0.0,
             bend: 1.0,
@@ -497,6 +503,10 @@ impl Voice {
         let mut bowed = [0.0f32; 2 * CONTROL];
         if let Some(b) = self.bow.as_mut() {
             b.play(&Touch { vib: p.vib, vibr: p.vibr, vibd: p.vibd, glide: p.glide, rise: p.a, husk: p.husk, bite: p.bite, scrape: p.scrape, size: p.body }, &mut bowed);
+        }
+        if let Some(h) = self.hammer.as_mut() {
+            h.play(&mut bowed);
+            self.done |= h.silent();
         }
         // 필터
         let filtered = p.cut < 17500.0 || p.filter != Filter::Low;
@@ -686,7 +696,7 @@ impl Voice {
                     l = sung[at];
                     r = l;
                 }
-                Osc::Bow => {
+                Osc::Bow | Osc::Hammer => {
                     l = bowed[2 * at];
                     r = bowed[2 * at + 1];
                 }

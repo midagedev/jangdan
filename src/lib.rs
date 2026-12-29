@@ -9,6 +9,7 @@ pub mod desk;
 pub mod drums;
 pub mod fit;
 pub mod fx;
+pub mod hammer;
 pub mod harmony;
 pub mod lint;
 pub mod live;

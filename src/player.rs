@@ -1080,7 +1080,8 @@ impl Track {
                     continue;
                 }
             }
-            if e.slur {
+            // 건반은 미끄러지지 않는다. 이은 음도 새로 친다.
+            if e.slur && self.patch.osc != Osc::Hammer {
                 if let Some(v) = self.voices.iter_mut().rev().find(|v| v.held()) {
                     v.slide(e.pitch, e.hold, e.wob);
                     continue;
