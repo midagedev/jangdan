@@ -14,6 +14,8 @@ pub enum Osc {
     /// 모음과 자음을 부르는 목소리.
     Sing,
     Singer,
+    /// 활로 켜는 현.
+    Bow,
 }
 
 /// 목소리마다 하나씩 있는 필터의 꼴. `cut`과 `res`가 움직인다.
@@ -183,7 +185,8 @@ params! {
     lp = 0.0, "이 파트 전체에 거는 가파른 로우패스(Hz). 0이면 끔. 손잡이로 돌리라고 있다";
     lpq = 0.0, "그 로우패스의 공명 0~1";
     vol = 0.0, "gain에 더하는 음량(dB). 믹싱을 건드리지 않고 올리고 내린다";
-    husk = 0.2, "singer: 숨소리 0~1";
+    husk = 0.2, "singer: 숨소리, bow: 활이 긁는 소리 0~1";
+    body = 1.0, "bow: 울림통. 1 바이올린, 0.8 비올라, 0.45 첼로";
     throat = 1.0, "singer: 목의 크기. 1보다 크면 어린 목소리, 작으면 굵은 목소리";
     mud = 0.0, "330 Hz 언저리의 이득(dB). 뭉치면 내린다";
     pres = 0.0, "3.2 kHz 언저리의 이득(dB). 올리면 앞으로 나온다";
@@ -275,6 +278,9 @@ pub const PRESETS: &[(&str, &str, &str)] = &[
     ("diva", "sing uni=2 det=6 spread=0.35 a=0.008 d=0.25 s=0.88 r=0.06 glide=0.045 vib=26 vibd=0.3 vibr=5.7 hp=190 drive=0.12 ott=0.45 duck=0.12 plt=0.22 del=0.16 gain=-10", "모음과 자음을 부르는 전자 목소리(~로 잇는다)"),
     ("idol", "singer a=0.004 d=0.2 s=1 r=0.05 glide=0.05 vib=38 vibd=0.28 vibr=5.6 loose=0 hp=170 plt=0.26 del=0.14 gain=-10", "가사를 부르는 목소리. 음 뒤에 =ra처럼 음절을 붙인다"),
     ("chops", "sing uni=3 det=11 spread=0.8 a=0.004 d=0.16 s=0.6 r=0.07 glide=0.03 penv=-2 pdec=0.05 hp=260 ott=0.5 duck=0.35 plt=0.35 del=0.3 gain=-11", "잘라 붙인 목소리 조각"),
+    ("violin", "bow a=0.03 r=0.2 vib=30 vibr=5.7 vibd=0.2 glide=0.075 husk=0.3 loose=4 hp=150 mud=1.5 pres=-3.5 rev=0.38 plt=0.3 gain=-6", "홀로 노래하는 바이올린. ~로 이으면 활을 떼지 않는다"),
+    ("violins", "bow uni=6 det=9 spread=0.9 a=0.06 r=0.28 vib=20 vibr=5.6 vibd=0.15 glide=0.06 husk=0.22 loose=8 hp=150 rev=0.3 plt=0.25 gain=-8", "여럿이 함께 켜는 바이올린"),
+    ("cello", "bow body=0.45 a=0.045 r=0.2 vib=20 vibr=5.2 vibd=0.22 glide=0.08 husk=0.2 loose=6 hp=50 rev=0.2 plt=0.18 gain=-6", "낮게 노래하는 첼로"),
     ("choir", "sing uni=6 det=16 spread=1 a=0.12 d=0.6 s=0.9 r=0.35 hp=200 vib=9 duck=0.35 plt=0.6 gain=-15", "멀리서 받치는 합창"),
     ("phonk", "fm ratio=1.48 index=1.5 idxd=0.12 idxs=0.55 ratio2=2.96 index2=0.7 a=0.001 d=0.3 s=0.12 r=0.09 cut=5200 hp=330 drive=0.55 plt=0.14 del=0.2 gain=-11", "음을 가진 카우벨 가락"),
     ("crunchy", "saw uni=2 det=9 spread=0.9 a=0.002 d=0.5 s=0.8 r=0.04 cut=3600 hp=130 grit=0.9 drive=0.35 gate=0.86 gain=-14", "근음과 5음을 긁는 전기 기타 자리"),
@@ -350,6 +356,7 @@ impl Patch {
                 "string" => self.osc = Osc::String,
                 "sing" => self.osc = Osc::Sing,
                 "singer" => self.osc = Osc::Singer,
+                "bow" => self.osc = Osc::Bow,
                 "low" => self.filter = Filter::Low,
                 "steep" => self.filter = Filter::Steep,
                 "band" => self.filter = Filter::Band,

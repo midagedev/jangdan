@@ -1,6 +1,7 @@
 //! 한 음을 내는 목소리.
 
 use crate::RATE;
+use crate::bow::{Bow, Touch};
 use crate::math::{Rng, cos1, exp2, sin1, soft, tan_pi};
 use crate::patch::{Filter, Osc, Patch};
 use crate::sing::{Singer, Syllable};
@@ -11,7 +12,7 @@ const MAX: usize = 8;
 
 /// 톱니파의 모서리를 둥글려 계단 잡음을 줄인다(polyBLEP).
 #[inline]
-fn blep(t: f32, dt: f32) -> f32 {
+pub fn blep(t: f32, dt: f32) -> f32 {
     if t < dt {
         let x = t / dt;
         x + x - x * x - 1.0
@@ -282,6 +283,7 @@ pub struct Voice {
     diode: [Diode; 2],
     mouth: Option<Box<Mouth>>,
     singer: Option<Box<Singer>>,
+    bow: Option<Box<Bow>>,
     /// 음마다 다른 정도와, 이 음만의 밝기(옥타브)·변조 깊이·떠도는 빠르기와 자리.
     life: f32,
     tint: f32,
@@ -322,6 +324,7 @@ impl Voice {
             wire: Vec::new(),
             diode: [Diode::default(); 2],
             singer: None,
+            bow: (p.osc == Osc::Bow).then(|| Box::new(Bow::new(pitch as f32 + 12.0 * p.oct, vel, hold, p.body, n, p.det, p.spread, seed))),
             life: 0.0,
             tint: 0.0,
             bend: 1.0,
@@ -392,13 +395,31 @@ impl Voice {
     }
 
     /// 숨을 끊지 않고 다음 음절을 부른다.
-    pub fn say(&mut self, pitch: i32, vel: f32, hold: i64, syl: Option<Syllable>) {
+    pub fn say(&mut self, pitch: i32, oct: f32, vel: f32, hold: i64, syl: Option<Syllable>) {
         if let Some(s) = self.singer.as_mut() {
             s.say(syl, vel);
+        }
+        if let Some(b) = self.bow.as_mut() {
+            b.say(pitch as f32 + oct, vel, hold);
         }
         self.age = 0.0;
         self.target = pitch as f32;
         self.hold = hold;
+    }
+
+    /// 활을 뒤집어 다음 음을 켠다.
+    pub fn stroke(&mut self, pitch: i32, oct: f32, vel: f32, hold: i64) {
+        if let Some(b) = self.bow.as_mut() {
+            b.stroke(pitch as f32 + oct, vel, hold);
+        }
+        self.age = 0.0;
+        self.target = pitch as f32;
+        self.hold = hold;
+    }
+
+    /// 켜고 있던 활인가(방금 시작한 음은 아니다).
+    pub fn bowing(&self) -> bool {
+        self.bow.is_some() && self.age > 0.02 && self.held()
     }
 
     /// 손을 뗀다.
@@ -426,6 +447,10 @@ impl Voice {
         let from = self.level;
         if self.hold <= 0 {
             self.level *= exp2(-6.0 * DT / p.r.max(0.004));
+        } else if self.bow.is_some() {
+            // 켜는 힘은 활이 스스로 정한다.
+            self.level = 1.0;
+            self.peaked = true;
         } else if !self.peaked {
             self.level += DT / p.a.max(0.0004);
             if self.level >= 1.0 {
@@ -468,6 +493,10 @@ impl Voice {
         let mut sung = [0.0f32; CONTROL];
         if let Some(m) = self.singer.as_mut() {
             m.sing(inc, p.husk, p.throat, &mut sung);
+        }
+        let mut bowed = [0.0f32; 2 * CONTROL];
+        if let Some(b) = self.bow.as_mut() {
+            b.play(&Touch { vib: p.vib, vibr: p.vibr, vibd: p.vibd, glide: p.glide, rise: p.a, husk: p.husk, size: p.body }, &mut bowed);
         }
         // 필터
         let filtered = p.cut < 17500.0 || p.filter != Filter::Low;
@@ -534,7 +563,7 @@ impl Voice {
             m.since += DT;
         }
 
-        let amp = self.vel * (0.45 + 0.55 * self.vel);
+        let amp = if self.bow.is_some() { 1.0 } else { self.vel * (0.45 + 0.55 * self.vel) };
         let mut gain = from * amp;
         let ramp = (self.level * amp - gain) / CONTROL as f32;
         for (at, frame) in out.chunks_exact_mut(2).enumerate() {
@@ -656,6 +685,10 @@ impl Voice {
                 Osc::Singer => {
                     l = sung[at];
                     r = l;
+                }
+                Osc::Bow => {
+                    l = bowed[2 * at];
+                    r = bowed[2 * at + 1];
                 }
                 Osc::Noise => {
                     l = self.rng.bipolar();

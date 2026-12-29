@@ -4,6 +4,7 @@
 //! 해시맵을 쓰지 않으며, 초월함수는 `math`에 직접 둔다(플랫폼의 libm이 달라도 소리가 같다).
 
 pub mod arp;
+pub mod bow;
 pub mod desk;
 pub mod drums;
 pub mod fit;

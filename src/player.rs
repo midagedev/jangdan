@@ -875,6 +875,9 @@ fn events(score: &Score, index: usize, step: f64) -> Vec<Event> {
     if p.osc == Osc::Singer {
         sung(&mut events);
     }
+    if p.osc == Osc::Bow {
+        bowed(&mut events, index as u32 + 1);
+    }
     // 다음 음이 이어지면(slur) 그때까지 손을 떼지 않는다.
     for i in 1..events.len() {
         if events[i].slur {
@@ -884,6 +887,35 @@ fn events(score: &Score, index: usize, step: f64) -> Vec<Event> {
         }
     }
     events
+}
+
+/// 사람이 켜듯 가락을 읽는다: 올라가는 데서 힘을 싣고, 먼 데로 뛰거나 숨을 쉰 뒤에는 조금 늦게 들어온다.
+fn bowed(events: &mut [Event], seed: u32) {
+    let mut rng = Rng(seed.wrapping_mul(2_891_336_453) | 1);
+    rng.next_u32();
+    let (mut mean, mut lean) = (events.first().map_or(0.0, |e| e.pitch as f32), 0.0f32);
+    for i in 0..events.len() {
+        let here = events[i].pitch as f32;
+        mean += (here - mean) * 0.2;
+        lean += (rng.bipolar() - lean) * 0.4;
+        let rest = i == 0 || events[i].frame - (events[i - 1].frame + events[i - 1].hold) > RATE as i64 / 8;
+        let leap = if i > 0 { (events[i].pitch - events[i - 1].pitch).abs() } else { 0 };
+        events[i].vel = (events[i].vel * (1.0 + 0.022 * (here - mean).clamp(-7.0, 7.0) + 0.05 * lean)).clamp(0.05, 1.0);
+        // 짧은 음들은 박을 지킨다.
+        let free = (events[i].hold as f32 / RATE * 2.0).min(1.0);
+        let late = free * (0.012 * lean + if rest { 0.012 } else { 0.0 } + if leap > 4 { 0.016 } else { 0.0 });
+        events[i].frame += (late * RATE) as i64;
+    }
+    events.sort_by_key(|e| e.frame);
+    // 바로 다음 음이 오면 활을 뒤집을 때까지 놓지 않는다. 짧게 끊은 음(gate)은 그대로 둔다.
+    for i in 0..events.len() {
+        let end = events[i].frame + events[i].hold;
+        if let Some(next) = events[i + 1..].iter().map(|e| e.frame).find(|f| *f > events[i].frame + RATE as i64 / 50) {
+            if next - end > 0 && next - end < (RATE as i64 / 14).max(events[i].hold / 12) {
+                events[i].hold = next - events[i].frame + BLOCK as i64;
+            }
+        }
+    }
 }
 
 /// 자음은 박보다 먼저 나오고 모음이 박에 열린다. 바짝 붙은 음들은 한 숨에 부른다.
@@ -1036,9 +1068,15 @@ impl Track {
                 self.hits.push(Hit { at: now - e.frame, vel: e.vel, own });
                 continue;
             }
-            if e.slur && self.patch.osc == Osc::Singer {
+            if e.slur && matches!(self.patch.osc, Osc::Singer | Osc::Bow) {
                 if let Some(v) = self.voices.iter_mut().rev().find(|v| v.held()) {
-                    v.say(e.pitch, e.vel, e.hold, e.syl);
+                    v.say(e.pitch, 12.0 * self.patch.oct, e.vel, e.hold, e.syl);
+                    continue;
+                }
+            }
+            if self.patch.osc == Osc::Bow {
+                if let Some(v) = self.voices.iter_mut().find(|v| v.bowing()) {
+                    v.stroke(e.pitch, 12.0 * self.patch.oct, e.vel, e.hold);
                     continue;
                 }
             }
