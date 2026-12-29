@@ -214,15 +214,8 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let clicks = r.pick(&[("..o..x.o..o..x..", 2.0), (".o.x..o..x.o..x.", 1.5), ("..x..o..x..o.x.o", 1.5)]);
     let hats = r.pick(&[("o.o.o.o.o.o.o.o.", 1.5), ("..oo..oo..oo..oo", 1.5), ("o.xoo.xoo.xoo.xo", 1.0)]);
     let clap = r.pick(&[("....x.......x...", 3.0), ("............x...", 1.0)]);
-    // 한 마디 안에서도 저음이 숨을 쉬는 무늬 셋: 약한 자리는 비우지 않고 여리게 잇는다. 네 박을 꼬박 치는 것도 남긴다.
-    let floor = "X...X...X...X...";
-    let (kick, walk) = Dice::new(seed("rhythm"), 8).pick(&[
-        ((floor, walk), 2.5),
-        (("X.....x...X.....", ["N:6 N:4? N:6?", "N:6 N:4? U:2? N:4?"]), 1.5),
-        (("X.....x.X.......", ["N:6 N:2 N:8?", "N:6 N:2 N:4? U:2? N:2?"]), 1.5),
-        (("X.......X.x.....", ["N:8 N:2 N:6?", "N:8 N:2 N:4? U:2?"]), 1.0),
-    ]);
-    let (gap, open) = (format!("{}....", &kick[..12]), "X...............");
+    // 킥은 언제나 네 박을 곧게 민다. 엇박으로 비껴 치는 무늬는 들어 보고 뺐다.
+    let (kick, gap, open) = ("X...X...X...X...", "X...X...X.......", "X...............");
     let ticks = ticking(&mut Dice::new(seed("rhythm"), 7), gaps);
 
     let s = &mut Dice::new(seed("sound"), 4);
@@ -284,7 +277,7 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         sheet.put("chords", Harmony::text(&wide));
         for word in words.split_whitespace() {
             let (part, text) = match word {
-                "kick" => ("kick", phrase(n, kick, kick, &gap)),
+                "kick" => ("kick", phrase(n, kick, kick, gap)),
                 "hold" => ("kick", phrase(n, kick, kick, open)),
                 "bass" => ("bass", of(&low)),
                 "pluck" => ("pluck", of(&|n| plucked(&h, n, gaps, order, 62, "?"))),
