@@ -12,6 +12,7 @@ use crate::score::Score;
 use crate::theory::{Chord, parse_chord, pitch_name};
 use crate::{BLOCK, lint};
 
+mod aria;
 mod chip;
 mod club;
 mod color;
@@ -38,6 +39,7 @@ pub const GENRES: &[(&str, &str)] = &[
     ("trance", "트랜스: 긴 브레이크다운의 노래, 쪼갠 슈퍼소, 굴러가는 베이스"),
     ("house", "하우스: 네 박 킥 사이의 베이스와 화음 찌르기, 짧은 반복구"),
     ("electronica", "따뜻한 일렉트로니카: 뜯는 소리 하나로 열고 둥근 저음과 부드러운 네 박 킥이 함께 내려앉는다. 영상에 깔기 좋다"),
+    ("aria", "아리아: 달리는 하우스와 피아노 위에서 바이올린이 길게 노래하다 한 옥타브 위로 뛰어오른다"),
     ("twostep", "투스텝: 비껴 치는 킥, 깊은 저음, 안개 낀 단조 화음. 느리고 말수가 적은 밤"),
     ("synthwave", "신스웨이브: 옥타브로 튀는 베이스, 문 닫는 잔향의 스네어, 길게 노래하는 리드"),
     ("eurobeat", "유로비트: 노래보다 화려한 신스 리프, 위로 튀는 옥타브 베이스"),
@@ -1186,6 +1188,7 @@ fn arrange(genre: &str, of: &dyn Fn(&str) -> u32, salt: u32) -> Option<Song> {
         "trance" => club::trance(of, salt),
         "house" => night::house(of, salt),
         "electronica" => film::electronica(of, salt),
+        "aria" => aria::aria(of, salt),
         "twostep" => film::twostep(of, salt),
         "synthwave" => night::synthwave(of, salt),
         "eurobeat" => rave::eurobeat(of, salt),

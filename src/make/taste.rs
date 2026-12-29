@@ -174,6 +174,9 @@ const FILM: Taste = Taste {
     ..DROP
 };
 
+/// 피아노로 여는 도입과 쉼은 적은 그대로 비워 둔다. 노래 앞에서 숨만 고른다.
+const ARIA: Taste = Taste { veil: 0.0, linger: 0.0, opening: 0.0, climb: 0.0, busy: 0.0, swap: 0.0, ..FILM };
+
 pub(super) fn of(genre: &str) -> Option<&'static Taste> {
     Some(match genre {
         "house" => &HOUSE,
@@ -189,6 +192,7 @@ pub(super) fn of(genre: &str) -> Option<&'static Taste> {
         "trap" => &TRAP,
         "lofi" => &LOFI,
         "electronica" | "twostep" => &FILM,
+        "aria" => &ARIA,
         // 앰비언트는 길이가 다른 고리들이 겹치며 스스로 흘러간다.
         _ => return None,
     })
