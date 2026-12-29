@@ -1,5 +1,6 @@
 //! 악보를 블록 단위로 연주한다. 명령줄과 웹이 같은 코드를 쓴다.
 
+use crate::bow;
 use crate::desk::{Bands, Ear, Give, Tone, Width};
 use crate::fx::{CEILING, Chorus, Crusher, Delay, Echo, Flanger, Gator, Hand, Master, Phaser, Punch, Reverb, Smash, Squash, Tape, Vinyl, pair};
 use crate::loud::Meter;
@@ -217,8 +218,9 @@ impl Player {
                 high: [Svf::default(); 2],
                 thin: Coef::new(p.hp.max(12.0), 0.0),
                 sway: 0.0,
-                left: loud * cos1(side),
-                right: loud * sin1(side),
+                // 꺼 둔 파트는 첫 타도 새지 않게 처음부터 0이다.
+                left: if score.mute.contains(&index) { 0.0 } else { loud * cos1(side) },
+                right: if score.mute.contains(&index) { 0.0 } else { loud * sin1(side) },
                 on: true,
                 meter: None,
                 most: 0,
@@ -903,8 +905,12 @@ fn bowed(events: &mut [Event], seed: u32) {
         events[i].vel = (events[i].vel * (1.0 + 0.022 * (here - mean).clamp(-7.0, 7.0) + 0.05 * lean)).clamp(0.05, 1.0);
         // 짧은 음들은 박을 지킨다.
         let free = (events[i].hold as f32 / RATE * 2.0).min(1.0);
-        let late = free * (0.012 * lean + if rest { 0.012 } else { 0.0 } + if leap > 4 { 0.016 } else { 0.0 });
-        events[i].frame += (late * RATE) as i64;
+        let late = free * (0.012 * lean + if rest { 0.012 } else { 0.0 } + if leap > 4 { 0.006 } else { 0.0 });
+        // 활은 소리가 서는 시간만큼 먼저 움직여야 박에 맞게 들린다. 한 활에 잇는 음은 손가락만 옮기니 그대로다.
+        let early = if events[i].slur { 0.0 } else { free * if rest { bow::EARLY[1] } else { bow::EARLY[0] } };
+        let shift = (((late - early) * RATE) as i64).max(-events[i].frame);
+        events[i].frame += shift;
+        events[i].hold += ((early * RATE) as i64).min(-shift).max(0);
     }
     events.sort_by_key(|e| e.frame);
     // 바로 다음 음이 오면 활을 뒤집을 때까지 놓지 않는다. 짧게 끊은 음(gate)은 그대로 둔다.

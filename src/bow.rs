@@ -139,6 +139,8 @@ struct Player {
     fall: f32,
     /// 활을 뒤집는 동안 남은 시간.
     flip: f32,
+    /// 활이 줄을 떠나지 않아 뒤집는 동안에도 남아 있는 소리의 비율.
+    kept: f32,
     /// 이번 한 바퀴의 길이와 크기.
     long: f32,
     big: f32,
@@ -153,6 +155,10 @@ struct Player {
 
 /// 활을 뒤집는 데 걸리는 시간(초).
 const FLIP: f32 = 0.026;
+/// 뒤집는 순간에 남는 소리. 0이면 음마다 끊겼다가 뒤늦게 부푼다.
+const KEPT: f32 = 0.4;
+/// 소리가 서는 데 걸리는 만큼 활이 박보다 먼저 움직인다(초). 뒤집을 때와 새로 댈 때.
+pub const EARLY: [f32; 2] = [0.034, 0.018];
 
 impl Player {
     /// 음마다 조금씩 다르게 켠다.
@@ -215,6 +221,7 @@ impl Bow {
                     peak: 0.45,
                     fall: 0.35,
                     flip: 0.0,
+                    kept: 0.0,
                     long: 1.0,
                     big: 1.0,
                     spot: [[rng.bipolar() * 0.5, 0.0], [rng.bipolar() * 0.5, 0.0]],
@@ -264,7 +271,7 @@ impl Bow {
         }
     }
 
-    /// 활을 뒤집어 새 음을 켠다. 소리가 잠깐 꺼졌다가 줄을 다시 문다.
+    /// 활을 뒤집어 새 음을 켠다. 소리가 잠깐 줄었다가 줄을 다시 문다.
     pub fn stroke(&mut self, pitch: f32, vel: f32, hold: i64) {
         self.level(pitch);
         let many = self.players.len();
@@ -326,24 +333,25 @@ impl Bow {
             let force = p.vel * arc * (1.0 + 1.6 * p.drift + 0.0035 * t.vib * p.grown * p.turn * wave);
             // 짧게 끊는 음일수록 빨리 문다.
             let rise = (t.rise * (1.5 - 0.8 * p.want)).min(0.3 * p.len + 0.004);
-            let start = 1.0 - decay(p.bow, rise);
+            let start = 1.0 - (1.0 - p.kept) * decay(p.bow, rise);
             // 손가락이 옮겨 가는 동안 소리가 살짝 꺼진다.
             let dip = if far > 0.01 { 1.0 - 0.22 * decay(since, 0.02) } else { 1.0 };
             let mut level = force * start * dip * p.even;
             if p.flip > 0.0 {
                 p.flip -= DT;
                 if p.flip < FLIP {
-                    level *= (p.flip / FLIP).max(0.0) * 0.8;
+                    level *= KEPT + (1.0 - KEPT) * (p.flip / FLIP).max(0.0);
                 }
                 if p.flip <= 0.0 {
                     p.bow = 0.0;
+                    p.kept = KEPT;
                 }
             }
             let dark = 1.0 - exp2(-9.064_72 * (900.0 * exp2(4.4 * force.min(1.1)) * (0.5 + 0.5 * start) * exp2(-0.07 * (p.pitch - 76.0 + 26.0 * (1.0 - t.size)).max(0.0))) / RATE);
             // 처음에는 줄이 고르게 돌지 못하고 활 소리가 더 난다.
-            let raw_start = decay(p.bow, 0.028);
+            let raw_start = (1.0 - p.kept) * decay(p.bow, 0.028);
             let rough = 0.0007 + 0.03 * raw_start;
-            let turning = if p.flip > 0.0 { 1.5 } else { 0.0 };
+            let turning = if p.flip > 0.0 { 0.6 } else { 0.0 };
             let scratch = t.husk * (0.35 + 0.5 * p.vel) * (0.32 + turning + 5.0 * raw_start * (0.3 + p.want));
             // 활이 닿는 자리의 마디에 걸린 배음은 약해진다. 자리가 떠돌면 배음마다 따로 오르내린다.
             for (k, s) in p.spot.iter_mut().enumerate() {
