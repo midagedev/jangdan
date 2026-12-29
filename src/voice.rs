@@ -496,7 +496,7 @@ impl Voice {
         }
         let mut bowed = [0.0f32; 2 * CONTROL];
         if let Some(b) = self.bow.as_mut() {
-            b.play(&Touch { vib: p.vib, vibr: p.vibr, vibd: p.vibd, glide: p.glide, rise: p.a, husk: p.husk, bite: p.bite, size: p.body }, &mut bowed);
+            b.play(&Touch { vib: p.vib, vibr: p.vibr, vibd: p.vibd, glide: p.glide, rise: p.a, husk: p.husk, bite: p.bite, scrape: p.scrape, size: p.body }, &mut bowed);
         }
         // 필터
         let filtered = p.cut < 17500.0 || p.filter != Filter::Low;
