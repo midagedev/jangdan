@@ -145,6 +145,9 @@ struct Player {
     /// 활이 닿는 자리(줄 길이의 비율)가 떠도는 정도. 두 겹이고, 각각 [지금, 향하는 곳].
     spot: [[f32; 2]; 2],
     dull: f32,
+    /// 활 잡음의 지금 크기와 바로 앞 표본.
+    rasp: f32,
+    hair: f32,
     level: f32,
     even: f32,
     left: f32,
@@ -178,6 +181,7 @@ pub struct Touch {
     pub glide: f32,
     pub rise: f32,
     pub husk: f32,
+    pub bite: f32,
     /// 울림통의 크기.
     pub size: f32,
 }
@@ -219,6 +223,8 @@ impl Bow {
                     big: 1.0,
                     spot: [[rng.bipolar() * 0.5, 0.0], [rng.bipolar() * 0.5, 0.0]],
                     dull: 0.0,
+                    rasp: 0.0,
+                    hair: 0.0,
                     level: 0.0,
                     even: 1.0,
                     left: norm * cos1((side + 1.0) * 0.125) * 1.414,
@@ -286,6 +292,7 @@ impl Bow {
         const DT: f32 = CONTROL as f32 / RATE;
         let wide = self.body.len() == 2;
         let mut raw = [0.0f32; 2 * CONTROL];
+        let mut wind = [0.0f32; 2 * CONTROL];
         for p in self.players.iter_mut() {
             p.since += DT;
             p.bow += DT;
@@ -344,7 +351,13 @@ impl Bow {
             let raw_start = decay(p.bow, 0.028);
             let rough = 0.0007 + 0.03 * raw_start;
             let turning = if p.flip > 0.0 { 1.5 } else { 0.0 };
-            let scratch = t.husk * (0.35 + 0.5 * p.vel) * (0.32 + turning + 5.0 * raw_start * (0.3 + p.want));
+            // 무는 순간의 잡음은 소리보다 먼저 온다. 줄이 짧고 가벼운 높은 음일수록 또렷하다.
+            let high = ((p.pitch - 69.0) / 12.0).clamp(0.0, 2.0);
+            let bite = t.bite * (0.25 + p.want) * (1.0 + 0.7 * high) * (6.0 * decay(p.bow, 0.016) + 2.2 * decay(p.bow, 0.055));
+            let shift = if far > 0.01 && p.flip <= 0.0 { 0.8 * t.bite * decay(since, 0.02) } else { 0.0 };
+            let quiet = if p.flip > 0.0 { 0.6 } else { 1.0 - decay(p.bow, 0.002) };
+            let scratch = 0.55 * t.husk * p.even.sqrt().min(1.1) * force * quiet * (0.85 + turning + shift + bite);
+            let grow = (scratch - p.rasp) / CONTROL as f32;
             // 활이 닿는 자리의 마디에 걸린 배음은 약해진다. 자리가 떠돌면 배음마다 따로 오르내린다.
             for (k, s) in p.spot.iter_mut().enumerate() {
                 if p.rng.unit() < DT * [3.0, 4.5][k] {
@@ -368,9 +381,15 @@ impl Bow {
                 // 미끄러지는 순간에 몰려 나는 잡음.
                 let rest = 1.0 - p.phase;
                 let rest = rest * rest;
-                let hair = p.rng.bipolar() * scratch * (0.25 + rest * rest * rest);
-                p.dull += (x + hair - p.dull) * dark;
-                let y = (p.dull + 0.3 * hair) * p.level;
+                p.rasp += grow;
+                let hair = p.rng.bipolar() * p.rasp * (0.25 + rest * rest * rest);
+                p.dull += (x - p.dull) * dark;
+                let y = p.dull * p.level + hair;
+                // 활털이 공기에 바로 내는 바람 소리.
+                let air = 0.13 * (hair - p.hair);
+                p.hair = hair;
+                wind[2 * i] += air * p.left;
+                wind[2 * i + 1] += air * p.right;
                 raw[2 * i] += y * p.left;
                 raw[2 * i + 1] += y * p.right;
             }
@@ -378,10 +397,10 @@ impl Bow {
         for (i, o) in out.chunks_exact_mut(2).enumerate() {
             let (l, r) = (raw[2 * i], raw[2 * i + 1]);
             if wide {
-                o[0] = self.body[0].run(l + 1e-18);
-                o[1] = self.body[1].run(r + 1e-18);
+                o[0] = self.body[0].run(l + 1e-18) + wind[2 * i];
+                o[1] = self.body[1].run(r + 1e-18) + wind[2 * i + 1];
             } else {
-                o[0] = self.body[0].run(0.5 * (l + r) + 1e-18);
+                o[0] = self.body[0].run(0.5 * (l + r) + 1e-18) + wind[2 * i];
                 o[1] = o[0];
             }
         }
