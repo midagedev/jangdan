@@ -188,8 +188,7 @@ params! {
     lpq = 0.0, "그 로우패스의 공명 0~1";
     vol = 0.0, "gain에 더하는 음량(dB). 믹싱을 건드리지 않고 올리고 내린다";
     husk = 0.2, "singer: 숨소리, bow: 활이 긁는 소리 0~1";
-    bite = 1.0, "bow: 활이 줄에 닿는 순간의 톡 하는 소리, hammer: 나무통을 두드리는 소리 0~3";
-    scrape = 0.75, "bow: 줄이 제 음에 걸릴 때까지 활털이 긁는 소리 0~2. 높은 음에서 더 또렷하다";
+    bite = 1.0, "hammer: 나무통을 두드리는 소리 0~3";
     body = 1.0, "bow: 울림통. 1 바이올린, 0.8 비올라, 0.45 첼로";
     warm = 0.0, "hammer: 낮은 배음을 북돋는 정도(dB)";
     throat = 1.0, "singer: 목의 크기. 1보다 크면 어린 목소리, 작으면 굵은 목소리";
@@ -289,7 +288,7 @@ pub const PRESETS: &[(&str, &str, &str)] = &[
     ("choir", "sing uni=6 det=16 spread=1 a=0.12 d=0.6 s=0.9 r=0.35 hp=200 vib=9 duck=0.35 plt=0.6 gain=-15", "멀리서 받치는 합창"),
     ("phonk", "fm ratio=1.48 index=1.5 idxd=0.12 idxs=0.55 ratio2=2.96 index2=0.7 a=0.001 d=0.3 s=0.12 r=0.09 cut=5200 hp=330 drive=0.55 plt=0.14 del=0.2 gain=-11", "음을 가진 카우벨 가락"),
     ("crunchy", "saw uni=2 det=9 spread=0.9 a=0.002 d=0.5 s=0.8 r=0.04 cut=3600 hp=130 grit=0.9 drive=0.35 gate=0.86 gain=-14", "근음과 5음을 긁는 전기 기타 자리"),
-    ("piano", "hammer damp=0.2 det=0.9 spread=0.6 warm=3 d=1 s=1 r=0.3 loose=6 rev=0.14 plt=0.14 gain=-6", "몸통이 두꺼운 그랜드피아노"),
+    ("piano", "hammer damp=0.05 det=0.9 spread=0.6 d=1 s=1 r=0.3 loose=6 hp=80 mud=-3 rev=0.14 plt=0.14 gain=-6", "그랜드피아노"),
     ("hush", "hammer damp=0.85 det=0.7 spread=0.5 warm=4 bite=1.4 d=1 s=1 r=0.5 loose=9 rev=0.3 plt=0.15 gain=-5", "천을 덧댄 여리고 두툼한 피아노"),
     ("grand", "string damp=0.3 det=2 spread=0.5 a=0.001 d=1.5 s=1 r=0.16 cut=6500 hp=90 plt=0.12 gain=-8", "밝은 피아노 자리의 현"),
     ("finger", "string damp=0.42 a=0.001 d=0.9 s=1 r=0.05 sub=0.35 cut=3200 drive=0.35 center=40 gain=-7", "손가락으로 뜯는 전기 베이스"),

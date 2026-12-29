@@ -165,16 +165,18 @@ fn songs(d: &mut Dice, h: &Harmony, low: i32, high: i32) -> [Vec<Tone>; 2] {
     }
     all.sort_by(|a, b| b.0.total_cmp(&a.0));
     let n = (all.len() / 25).max(1);
-    let one = all[d.below(n)].1.clone();
+    // E6보다 높이 오래 머물면 바이올린이 얇고 날카롭다. 첫 노래는 F#6까지, 더 높이 오르는 둘째 노래도 E6에서 멈춘다.
+    let peak = |m: &[Tone]| m.iter().map(|t| t.pitch).max().unwrap();
+    let first = d.below(n);
+    let one = all[first..].iter().chain(&all[..first]).find(|m| peak(&m.1) <= 90).map_or(&all[first], |m| m).1.clone();
     // 두 번째 노래: 앞은 그대로, 뒤는 더 높이 오르는 다른 노래에서 빌린다.
     let front: Vec<Tone> = one.iter().filter(|t| t.at < 64).copied().collect();
-    let peak = |m: &[Tone]| m.iter().map(|t| t.pitch).max().unwrap();
     let mut two = one.clone();
     let mut best = f32::MIN;
     for (_, m) in &all {
         let mix: Vec<Tone> = front.iter().chain(m.iter().filter(|t| t.at >= 64)).copied().collect();
         if let Some(s) = judge(&mix, h) {
-            let s = s + if (1..=4).contains(&(peak(&mix) - peak(&one))) { 2.0 } else { 0.0 };
+            let s = s + if (1..=4).contains(&(peak(&mix) - peak(&one))) { 2.0 } else { 0.0 } - if peak(&mix) > 88 { 6.0 } else { 0.0 };
             if s > best && mix != one {
                 (best, two) = (s, mix);
             }
@@ -237,10 +239,6 @@ fn rolling(h: &Harmony, n: usize, order: &[usize; 8], mark: &str) -> String {
             let set = rungs(h, b * 16, bass + 5, bass + 34);
             (0..8).map(|k| {
                 let p = if k == 0 || set.is_empty() { bass } else { set[order[k].min(set.len() - 1)] };
-                // 왼손은 옥타브로 짚어 바닥을 깔고, 박은 조금 또렷하게.
-                if k == 0 {
-                    return format!("[{} {}]:2", pitch_name(bass - 12), pitch_name(bass));
-                }
                 format!("{}:2{}", pitch_name(p), if k % 4 == 0 { "" } else { mark })
             }).collect::<Vec<_>>().join(" ")
         })
@@ -336,9 +334,9 @@ pub fn aria(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         inst("bass", s.pick(&[("sub duck=0.6 sub=0.2 drive=0.35 r=0.06", 2.0), ("round late=0 duck=0.6 drive=0.45 sub=0.35", 1.0)]).to_string(), -16.5),
         inst("violin", "violin front=1".to_string(), -16.5),
         inst("second", "violins pan=-0.2 give=0.3".to_string(), -23.5),
-        inst("piano", "piano give=0.3 r=1.1 pan=0.08".to_string(), -18.5),
+        inst("piano", "piano give=0.35 r=0.6 pan=0.08".to_string(), -20.0),
         inst("arp", s.pick(&[("tine cut=3000 duck=0.35 give=0.6 plt=0.3 del=0.3", 1.5), ("gem cut=900 env=2 d=0.16 duck=0.35 give=0.6 plt=0.3 del=0.35", 1.5)]).to_string(), -25.5),
-        inst("stac", "violins a=0.008 r=0.09 gate=0.55 vib=0 bite=1.6 scrape=0.5 duck=0.25 give=0.6 pan=0.25".to_string(), -25.0),
+        inst("stac", "violins a=0.008 r=0.09 gate=0.55 vib=0 duck=0.25 give=0.6 pan=0.25".to_string(), -25.0),
         inst("strings", "violins a=0.25 r=0.7 duck=0.35 give=0.6 mud=-2 plt=0.4".to_string(), -25.0),
         inst("cello", "cello pan=-0.15".to_string(), -22.0),
         inst("clap", "clap plt=0.25 rev=0".to_string(), -22.5),

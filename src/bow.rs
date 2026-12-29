@@ -139,20 +139,12 @@ struct Player {
     fall: f32,
     /// 활을 뒤집는 동안 남은 시간.
     flip: f32,
-    /// 줄이 제 음에 걸릴 때까지 긁히는 시간(초)과 세기, 지금 긁히는 정도, 헛미끄러진 자리.
-    snag: f32,
-    harsh: f32,
-    grit: f32,
-    slip: f32,
     /// 이번 한 바퀴의 길이와 크기.
     long: f32,
     big: f32,
     /// 활이 닿는 자리(줄 길이의 비율)가 떠도는 정도. 두 겹이고, 각각 [지금, 향하는 곳].
     spot: [[f32; 2]; 2],
     dull: f32,
-    /// 활 잡음의 지금 크기와 바로 앞 표본.
-    rasp: f32,
-    hair: f32,
     level: f32,
     even: f32,
     left: f32,
@@ -170,10 +162,6 @@ impl Player {
         self.rate = 1.0 + 0.09 * self.rng.bipolar();
         self.peak = 0.28 + 0.4 * self.rng.unit();
         self.fall = 0.3 + 0.25 * self.rng.unit();
-        // 높고 센 음일수록 오래 긁힌다. 짧은 음은 그 안에서 끝낸다.
-        let high = ((self.to - 69.0) / 12.0).clamp(0.0, 1.5);
-        self.snag = ((0.035 + 0.03 * high + 0.05 * self.rng.unit()) * (0.6 + 0.6 * self.want)).min(0.3 * self.len);
-        self.harsh = (0.3 + 0.1 * high) * (0.75 + 0.5 * self.rng.unit()) * (0.4 + 0.7 * self.want);
     }
 }
 
@@ -190,8 +178,6 @@ pub struct Touch {
     pub glide: f32,
     pub rise: f32,
     pub husk: f32,
-    pub bite: f32,
-    pub scrape: f32,
     /// 울림통의 크기.
     pub size: f32,
 }
@@ -229,16 +215,10 @@ impl Bow {
                     peak: 0.45,
                     fall: 0.35,
                     flip: 0.0,
-                    snag: 0.0,
-                    harsh: 0.0,
-                    grit: 0.0,
-                    slip: 0.4,
                     long: 1.0,
                     big: 1.0,
                     spot: [[rng.bipolar() * 0.5, 0.0], [rng.bipolar() * 0.5, 0.0]],
                     dull: 0.0,
-                    rasp: 0.0,
-                    hair: 0.0,
                     level: 0.0,
                     even: 1.0,
                     left: norm * cos1((side + 1.0) * 0.125) * 1.414,
@@ -306,7 +286,6 @@ impl Bow {
         const DT: f32 = CONTROL as f32 / RATE;
         let wide = self.body.len() == 2;
         let mut raw = [0.0f32; 2 * CONTROL];
-        let mut wind = [0.0f32; 2 * CONTROL];
         for p in self.players.iter_mut() {
             p.since += DT;
             p.bow += DT;
@@ -360,23 +339,12 @@ impl Bow {
                     p.bow = 0.0;
                 }
             }
-            let dark = 1.0 - exp2(-9.064_72 * (900.0 * exp2(4.4 * force.min(1.1)) * (0.5 + 0.5 * start + 1.2 * p.grit) * exp2(-0.07 * (p.pitch - 76.0 + 26.0 * (1.0 - t.size)).max(0.0))) / RATE);
+            let dark = 1.0 - exp2(-9.064_72 * (900.0 * exp2(4.4 * force.min(1.1)) * (0.5 + 0.5 * start) * exp2(-0.07 * (p.pitch - 76.0 + 26.0 * (1.0 - t.size)).max(0.0))) / RATE);
             // 처음에는 줄이 고르게 돌지 못하고 활 소리가 더 난다.
             let raw_start = decay(p.bow, 0.028);
-            // 긁힘은 한동안 그대로 이어지다가 줄이 걸리면 뚝 그친다.
-            let caught = p.bow > p.snag;
-            let want = if p.flip > 0.0 { 0.5 * p.harsh } else if !caught { p.harsh } else if far > 0.01 && since < 0.022 { 0.3 * p.harsh } else { 0.0 };
-            p.grit += (t.scrape * want - p.grit) * (1.0 - decay(DT, if want > 0.0 { 0.009 } else { 0.012 }));
-            let grit = p.grit;
-            let rough = 0.0007 + 0.03 * raw_start + 0.16 * grit;
+            let rough = 0.0007 + 0.03 * raw_start;
             let turning = if p.flip > 0.0 { 1.5 } else { 0.0 };
-            // 무는 순간의 잡음은 소리보다 먼저 온다. 줄이 짧고 가벼운 높은 음일수록 또렷하다.
-            let high = ((p.pitch - 69.0) / 12.0).clamp(0.0, 2.0);
-            let bite = t.bite * (0.25 + p.want) * (1.0 + 0.7 * high) * (2.0 * decay(p.bow, 0.016) + 0.7 * decay(p.bow, 0.055)) * (0.4 + 0.7 * p.want);
-            let shift = if far > 0.01 && p.flip <= 0.0 { 0.8 * t.bite * decay(since, 0.02) } else { 0.0 };
-            let quiet = if p.flip > 0.0 { 0.6 } else { 1.0 - decay(p.bow, 0.004) };
-            let scratch = 0.55 * t.husk * p.even.sqrt().min(1.1) * force * quiet * (0.85 + turning + shift + bite + 4.0 * grit);
-            let grow = (scratch - p.rasp) / CONTROL as f32;
+            let scratch = t.husk * (0.35 + 0.5 * p.vel) * (0.32 + turning + 5.0 * raw_start * (0.3 + p.want));
             // 활이 닿는 자리의 마디에 걸린 배음은 약해진다. 자리가 떠돌면 배음마다 따로 오르내린다.
             for (k, s) in p.spot.iter_mut().enumerate() {
                 if p.rng.unit() < DT * [3.0, 4.5][k] {
@@ -394,22 +362,15 @@ impl Bow {
                 if p.phase >= 1.0 {
                     p.phase -= 1.0;
                     p.long = 1.0 + rough * p.rng.bipolar();
-                    p.big = 1.0 + (0.0056 + 0.24 * raw_start + 0.7 * grit) * p.rng.bipolar();
-                    p.slip = 0.15 + 0.7 * p.rng.unit();
+                    p.big = 1.0 + 8.0 * rough * p.rng.bipolar();
                 }
-                let x = (saw(p.phase, inc) - 0.55 * saw(p.phase + near, inc) - 0.3 * saw(p.phase + away, inc)) * p.big + grit * saw(p.phase + p.slip, inc);
+                let x = (saw(p.phase, inc) - 0.55 * saw(p.phase + near, inc) - 0.3 * saw(p.phase + away, inc)) * p.big;
                 // 미끄러지는 순간에 몰려 나는 잡음.
                 let rest = 1.0 - p.phase;
                 let rest = rest * rest;
-                p.rasp += grow;
-                let hair = p.rng.bipolar() * p.rasp * (0.25 + rest * rest * rest);
-                p.dull += (x - p.dull) * dark;
-                let y = p.dull * p.level + hair;
-                // 활털이 공기에 바로 내는 바람 소리.
-                let air = 0.13 * (hair - p.hair);
-                p.hair = hair;
-                wind[2 * i] += air * p.left;
-                wind[2 * i + 1] += air * p.right;
+                let hair = p.rng.bipolar() * scratch * (0.25 + rest * rest * rest);
+                p.dull += (x + hair - p.dull) * dark;
+                let y = (p.dull + 0.3 * hair) * p.level;
                 raw[2 * i] += y * p.left;
                 raw[2 * i + 1] += y * p.right;
             }
@@ -417,10 +378,10 @@ impl Bow {
         for (i, o) in out.chunks_exact_mut(2).enumerate() {
             let (l, r) = (raw[2 * i], raw[2 * i + 1]);
             if wide {
-                o[0] = self.body[0].run(l + 1e-18) + wind[2 * i];
-                o[1] = self.body[1].run(r + 1e-18) + wind[2 * i + 1];
+                o[0] = self.body[0].run(l + 1e-18);
+                o[1] = self.body[1].run(r + 1e-18);
             } else {
-                o[0] = self.body[0].run(0.5 * (l + r) + 1e-18) + wind[2 * i];
+                o[0] = self.body[0].run(0.5 * (l + r) + 1e-18);
                 o[1] = o[0];
             }
         }
