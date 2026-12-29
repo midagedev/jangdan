@@ -11,20 +11,20 @@ clip 2.5
 multi 0.2
 mono 120
 wide 0.6
-tone 0.6 -1.3 -1.1 2.7 -0.8
+tone 0.7 -1.3 -1.0 2.6 -0.9
 
 inst  kick:            bang live=0 drive=0.35 gain=-2.8
 inst  snare:           snap live=0.2 tune=-3 gat=1 plt=0.15 pres=2 drive=0.3 gain=-3.8
 inst  tom:             tom live=0.3 rev=0 gat=0.8 drive=0.2 gain=-8.5
 inst  bass:            coil drive=0.3 duck=0.45 cut=416 sub=0.28 gain=-5.4
-layer growl of bass:   roll uni=4 det=14 spread=0.9 sub=0 a=0.001 d=0.16 s=0.3 r=0.03 gate=0.8 cut=900 env=1.6 envd=0.1 hp=260 drive=0.3 duck=0.45 gain=-1.0
-inst  lead:            glow uni=5 det=11 cut=3000 drive=0.3 sub=0.1 front=1 gain=-13.1
-layer halo of lead:    super oct=1 det=16 hp=900 cut=5500 duck=0.2 plt=0.45 gain=-24.2
-layer chest of lead:   lead uni=3 det=9 spread=0.6 oct=-1 a=0.01 r=0.15 glide=0.06 rev=0 dly=0 cut=1900 hp=150 plt=0.25 duck=0.3 gain=-13.7
-inst  twin:            aurora uni=5 det=12 spread=1 a=0.015 r=0.15 glide=0.05 vib=16 vibd=0.35 cut=2800 duck=0.15 plt=0.35 del=0.25 give=0.3 gain=-14.9
-inst  bell:            chime rev=0 plt=0.4 del=0.45 pan=-0.2 give=0.4 gain=-12.7
-inst  arp:             dusk uni=4 det=12 spread=1 d=0.26 s=0.12 r=0.14 cut=1100 env=2.2 envd=0.16 duck=0.3 give=0.5 del=0.4 delt=3 plt=0.25 gain=-11.5
-inst  pad:             aurora a=0.18 r=0.7 cut=2400 env=0.5 envd=1.2 cho=0.5 plt=0.5 del=0 duck=0.3 give=0.7 mud=-2 gain=-14.3
+layer growl of bass:   roll uni=4 det=14 spread=0.9 sub=0 a=0.001 d=0.16 s=0.3 r=0.03 gate=0.8 cut=900 env=1.6 envd=0.1 hp=260 drive=0.3 duck=0.45 gain=-0.9
+inst  lead:            glow uni=5 det=11 cut=3000 drive=0.3 sub=0.1 front=1 gain=-13.0
+layer halo of lead:    super oct=1 det=16 hp=900 cut=5500 duck=0.2 plt=0.45 gain=-23.5
+layer chest of lead:   lead uni=3 det=9 spread=0.6 oct=-1 a=0.01 r=0.15 glide=0.06 rev=0 dly=0 cut=1900 hp=150 plt=0.25 duck=0.3 gain=-12.3
+inst  twin:            aurora uni=5 det=12 spread=1 a=0.015 r=0.15 glide=0.05 vib=16 vibd=0.35 cut=2800 duck=0.15 plt=0.35 del=0.25 give=0.3 gain=-15.0
+inst  bell:            chime rev=0 plt=0.4 del=0.45 pan=-0.2 give=0.4 gain=-12.2
+inst  arp:             dusk uni=4 det=12 spread=1 d=0.26 s=0.12 r=0.14 cut=1100 env=2.2 envd=0.16 duck=0.3 give=0.5 del=0.4 delt=3 plt=0.25 gain=-11.6
+inst  pad:             aurora a=0.18 r=0.7 cut=2400 env=0.5 envd=1.2 cho=0.5 plt=0.5 del=0 duck=0.3 give=0.7 mud=-2 gain=-14.2
 inst  stab:            brass uni=5 det=12 spread=1 rev=0 plt=0.3 duck=0.3 give=0.6 mud=-2 gain=-17.3
 inst  hat:             hat live=0.2 gain=-6.2
 inst  ohat:            ohat live=0.2 rev=0 plt=0.08 gain=-8.1
@@ -66,7 +66,7 @@ hat: X.o.x.o.X.o.x.o. | % | % | %
 bass: Bb1:1 -:1 Bb2:1 -:1 Bb1:1 -:1 Bb2:1 -:1 Bb1:1 -:1 Bb2:1 -:1 Bb1:1 -:1 Bb2:1 -:1 | F1:1 -:1 F2:1 -:1 F1:1 -:1 F2:1 -:1 F1:1 -:1 F2:1 -:1 F1:1 -:1 F2:1 -:1 | C2:1 -:1 C3:1 -:1 C2:1 -:1 C3:1 -:1 C2:1 -:1 C3:1 -:1 C2:1 -:1 C3:1 -:1 | D2:1 -:1 D3:1 -:1 D2:1 -:1 D3:1 -:1 D2:1 -:1 D3:1 -:1 D2:1 -:1 D3:1 -:1
 arp: F4:2 Bb4:2 D5:2 A5:2 D5:2 Bb4:2 D5:2 A5:2 | F4:2 A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 | E4:2 G4:2 C5:2 E5:2 C5:2 G4:2 C5:2 E5:2 | F4:2 A4:2 D5:2 F5:2 D5:2 A4:2 D5:2 F5:2
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | [A3 D4 F4]:16
-bell: G4:4! Bb4:4 D5:6 F5:2 | C5:12! -:4 | - | %
+bell: C5:6! E5:2 E5:8 | % | - | %
 crash: X............... | - | % | %
 pad.lp: 1244 1392 | 1561 1756 | 1981 2241 | 2542 2892
 pad.lpq: 0.43! | - | - | -
@@ -81,7 +81,7 @@ hat: X.o.x.o.X.o.x.o. | % | % | %
 bass: Bb1:1 -:1 Bb2:1 -:1 Bb1:1 -:1 Bb2:1 -:1 Bb1:1 -:1 Bb2:1 -:1 Bb1:1 -:1 Bb2:1 -:1 | F1:1 -:1 F2:1 -:1 F1:1 -:1 F2:1 -:1 F1:1 -:1 F2:1 -:1 F1:1 -:1 F2:1 -:1 | C2:1 -:1 C3:1 -:1 C2:1 -:1 C3:1 -:1 C2:1 -:1 C3:1 -:1 C2:1 -:1 C3:1 -:1 | %
 arp: F4:1 Bb4:1 D5:1 F5:1 D5:1 Bb4:1 D5:1 F5:1 F4:1 Bb4:1 D5:1 F5:1 D5:1 Bb4:1 D5:1 F5:1 | F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 C5:1 F5:1 F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 C5:1 F5:1 | E4:1 G4:1 C5:1 E5:1 C5:1 G4:1 C5:1 E5:1 E4:1 G4:1 C5:1 E5:1 C5:1 G4:1 C5:1 E5:1 | %
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | %
-bell: Bb4:4! C5:4 F5:6 A5:2 | F5:12! -:4 | - | %
+bell: C5:6! E5:2 E5:8 | % | - | %
 riser: - | % | % | X...............
 tom: - | % | % | ............X.X.
 pad.lp: 3299 3773 | 4327 4977 | 5740 6639 | 7700 8954
@@ -94,8 +94,7 @@ snare: ....X.......X... | % | % | ....X.......X.X.
 hat: X.o.x.o.X.o.x.o. | % | % | %
 ohat: ..x...x...x...x. | % | % | %
 bass: Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 | F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 | C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 | D2:1! D2:1 D2:1 D2:1 D2:1! D2:1 D2:1 D2:1 D2:1! D2:1 D2:1 D2:1 D2:1! D2:1 D2:1 D2:1
-lead: G4:4! Bb4:4 D5:6! F5:2? | C5:12! -:4 | G4:4! G4:4 C5:6! E5:2? | D5:12! -:4
-bell: - | -:12 F5:2 A5:2 | - | -:12 A5:2 F5:2
+lead: C5:6! E5:2? E5:8! | % | E5:6! G5:2? G5:8! | C5:6! D5:8! -:2
 arp: F4:2 Bb4:2 D5:2 A5:2 D5:2 Bb4:2 D5:2 A5:2 | F4:2 A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 | E4:2 G4:2 C5:2 E5:2 C5:2 G4:2 C5:2 E5:2 | F4:2 A4:2 D5:2 F5:2 D5:2 A4:2 D5:2 F5:2
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | [A3 D4 F4]:16
 crash: X............... | - | % | %
@@ -108,15 +107,14 @@ snare: ....X.......X... | % | % | %
 hat: X.o.x.o.X.o.x.o. | % | % | %
 ohat: ..x...x...x...x. | % | % | %
 bass: Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 | F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 | C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 | %
-lead: Bb4:4! C5:4 F5:6! A5:2? | F5:12! -:4 | G4:4! C5:4 C5:6! G5:2? | E5:4! C5:12!
-bell: - | -:12 F5:2 A5:2 | - | %
+lead: C5:6! E5:2? E5:8! | % | E5:6! G5:2? G5:8! | C5:6! C5:8! -:2
 arp: F4:2 Bb4:2 D5:2 F5:2 D5:2 Bb4:2 D5:2 F5:2 | F4:2 A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 | E4:2 G4:2 C5:2 E5:2 C5:2 G4:2 C5:2 E5:2 | %
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | %
 tom: - | % | % | ............X.X.
 
 [7-night 4]
 chords: Bbmaj7 | F | C | Dm
-bell: G4:4! Bb4:4 D5:6 F5:2 | C5:12! -:4 | - | %
+bell: C5:6! E5:2 E5:8 | % | - | %
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | [A3 D4 F4]:16
 arp: F4:2 Bb4:2 D5:2 A5:2 D5:2 Bb4:2 D5:2 A5:2 | F4:2 A4:2 C5:2 F5:2 C5:2 A4:2 C5:2 F5:2 | E4:2 G4:2 C5:2 E5:2 C5:2 G4:2 C5:2 E5:2 | F4:2 A4:2 D5:2 F5:2 D5:2 A4:2 D5:2 F5:2
 fall: X............... | - | % | %
@@ -133,9 +131,8 @@ kick: X.....x.X....... | % | % | %
 snare: ....X.......X... | % | % | ....X.......X.X.
 ohat: ..x...x...x...x. | % | % | %
 bass: Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 | F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 | C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 | D2:1! D2:1 D2:1 D2:1 D2:1! D2:1 D2:1 D2:1 D2:1! D2:1 D2:1 D2:1 D2:1! D2:1 D2:1 D2:1
-lead: G4:4! Bb4:4 D5:2 F5:2? A5:2 F5:2? | C5:8! F5:2 A5:2? -:4 | G4:4! G4:4 C5:2 E5:2? G5:2 E5:2? | D5:8! F5:2 A5:2? -:4
-twin: D4:4! F4:4 Bb4:2 D5:2 F5:2 D5:2 | A4:8! C5:2 F5:2 -:4 | E4:4! E4:4 G4:2 C5:2 E5:2 C5:2 | A4:8! D5:2 F5:2 -:4
-bell: - | -:12 F5:2 A5:2 | - | -:12 A5:2 F5:2
+lead: C5:2! F5:2? A5:2 E5:2? E5:4 A5:2 D6:2? | C5:2! F5:2? A5:2 E5:2? E5:4 A5:2 C6:2? | E5:2! G5:2? C6:2 G5:2? G5:4 C6:2 G5:2? | C5:2! F5:2? A5:2 D5:4 F5:2? A5:2 -:2
+twin: F4:2! D5:2 F5:2 Bb4:2 Bb4:4 F5:2 A5:2 | A4:2! C5:2 F5:2 C5:2 C5:4 F5:2 A5:2 | C5:2! E5:2 G5:2 E5:2 E5:4 G5:2 E5:2 | A4:2! D5:2 F5:2 A4:4 D5:2 F5:2 -:2
 stab: [Bb3 D4 F4]:6! -:10 | [A3 C4 F4]:6! -:10 | [C4 E4 G4]:6! -:10 | [A3 D4 F4]:6! -:10
 arp: F4:1 Bb4:1 D5:1 A5:1 D5:1 Bb4:1 D5:1 A5:1 F4:1 Bb4:1 D5:1 A5:1 D5:1 Bb4:1 D5:1 A5:1 | F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 C5:1 F5:1 F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 C5:1 F5:1 | E4:1 G4:1 C5:1 E5:1 C5:1 G4:1 C5:1 E5:1 E4:1 G4:1 C5:1 E5:1 C5:1 G4:1 C5:1 E5:1 | F4:1 A4:1 D5:1 F5:1 D5:1 A4:1 D5:1 F5:1 F4:1 A4:1 D5:1 F5:1 D5:1 A4:1 D5:1 F5:1
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | [A3 D4 F4]:16
@@ -150,9 +147,8 @@ snare: ....X.......X... | % | % | %
 hat: XoxxXoxoXoxxXoxo | % | % | %
 ohat: ..x...x...x...x. | % | % | %
 bass: Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 Bb1:1! Bb1:1 Bb1:1 Bb1:1 | F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 F1:1! F1:1 F1:1 F1:1 | C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 C2:1! C2:1 C2:1 C2:1 | %
-lead: D5:2! E5:2? F5:2~ G5:2? D5:4 A5:2~ G5:2? | F5:12! -:4 | C5:2! D5:2? E5:2 E5:2? G5:4 E5:2~ D5:2? | C5:4! G4:12!
-twin: Bb4:2! Bb4:2 D5:2 D5:2 Bb4:4 F5:2 D5:2 | C5:12! -:4 | G4:2! G4:2 C5:2 C5:2 E5:4 C5:2 G4:2 | G4:4! E4:12
-bell: - | -:12 F5:2 A5:2 | - | %
+lead: F5:4! D5:2~ C5:2? Bb4:2 G4:2? F4:4 | F4:12! -:4 | C5:4! E5:2 G5:2? C5:2 Bb5:2? A5:4 | G5:2! A5:2? E5:12!
+twin: D5:4! Bb4:2 F4:2 F4:2 D4:2 D4:4 | C4:12! -:4 | G4:4! C5:2 E5:2 G4:2 G5:2 E5:4 | E5:2! E5:2 C5:12
 stab: [Bb3 D4 F4]:6! -:10 | [A3 C4 F4]:6! -:10 | [C4 E4 G4]:6! -:10 | %
 arp: F4:1 Bb4:1 D5:1 F5:1 D5:1 Bb4:1 D5:1 F5:1 F4:1 Bb4:1 D5:1 F5:1 D5:1 Bb4:1 D5:1 F5:1 | F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 C5:1 F5:1 F4:1 A4:1 C5:1 F5:1 C5:1 A4:1 C5:1 F5:1 | E4:1 G4:1 C5:1 E5:1 C5:1 G4:1 C5:1 E5:1 E4:1 G4:1 C5:1 E5:1 C5:1 G4:1 C5:1 E5:1 | %
 pad: [Bb3 D4 F4]:16 | [A3 C4 F4]:16 | [G3 C4 E4]:16 | %
