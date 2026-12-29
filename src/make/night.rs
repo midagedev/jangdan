@@ -23,18 +23,6 @@ const GROOVE: Voice = Voice {
     fresh: 0.0,
 };
 
-/// 기타 독주처럼 길게 끌며 노래하는 리드. 마디에 세 음에서 다섯 음.
-const NEON: Voice = Voice {
-    say: &[("x-----x-x-------", 2.0), ("x---x---x-----x-", 2.0), ("x-----x---x-x---", 2.0), ("..x-x---x-------", 1.5)],
-    breathe: &[("x-----------....", 2.0), ("x---x-------....", 2.0), ("x-----x-----....", 1.5)],
-    close: &[("x-------------..", 2.0), ("x---x-----------", 1.5)],
-    low: 65,
-    high: 83,
-    jump: &[(3, 2.0), (4, 3.0), (5, 1.5)],
-    stay: 1.2,
-    fresh: 0.35,
-};
-
 /// 단조의 도수에서 반음 수와 화음 이름들.
 const HOUSE_KINDS: [(i32, &[(&str, f32)]); 6] = [
     (0, &[("m9", 2.0), ("m7", 2.0)]),
@@ -268,7 +256,7 @@ pub fn synthwave(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         })
         .collect();
     let h = Harmony { slots: voice(&bars, [69, 60, 62], false, 28), tonic, minor: true, bars };
-    let tune = hook::hook(&mut Dice::new(seed("melody"), 2 + 1000 * salt), &NEON, &h);
+    let tune = motif::tune(&mut Dice::new(seed("melody"), 2 + 1000 * salt), &motif::NEON, &h);
 
     let r = &mut Dice::new(seed("rhythm"), 3);
     // 빠른 곡인가는 전개가 정한다. 리듬 씨앗이 정하면 북만 새로 뽑아도 곡이 통째로 바뀐다.
@@ -317,7 +305,7 @@ pub fn synthwave(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let full: Vec<Tone> = bold.iter().filter(|t| t.at < 64).chain(shred.iter().filter(|t| t.at >= 64)).copied().collect();
     let twin: Vec<Tone> = full.iter().map(|t| {
         let s = h.slot(t.at);
-        let p = (3..=9).map(|d| t.pitch - d).find(|p| s.chord.has(*p)).unwrap_or(t.pitch - 12);
+        let p = (3..=9).map(|d| t.pitch - d).find(|p| s.chord.has(*p) && (0..t.len).all(|c| h.rough(t.at + c, *p) == 0)).unwrap_or(t.pitch - 12);
         Tone { pitch: p, ..*t }
     }).collect();
     let lead = s.pick(&[("aurora uni=6 det=12 spread=0.8 a=0.012 r=0.18 glide=0.05 vib=20 vibd=0.35 cut=3400 duck=0.12 plt=0.36 del=0.32", 2.0), ("glow uni=5 det=11 cut=3000 drive=0.3 sub=0.1", 1.5), ("ember uni=5 det=11 spread=0.75 cut=2100 duck=0.12 plt=0.36 del=0.32", 1.5)]);

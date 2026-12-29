@@ -20,6 +20,7 @@ mod film;
 mod hook;
 mod idol;
 mod more;
+mod motif;
 mod night;
 mod rave;
 mod still;

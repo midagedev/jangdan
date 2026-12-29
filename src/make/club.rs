@@ -298,7 +298,7 @@ fn d_busy(seed: u32) -> f32 {
 }
 
 /// 자연단음계의 네 화음을 두 마디씩.
-fn sky(d: &mut Dice) -> Harmony {
+pub(super) fn sky(d: &mut Dice) -> Harmony {
     let tonic = d.pick(&[(4, 2.0), (5, 2.0), (6, 2.0), (7, 2.0), (9, 2.0), (2, 1.0), (11, 1.0)]);
     // 0=i 1=III 2=iv 3=v 4=VI 5=VII
     let root = [0, 3, 5, 7, 8, 10];
@@ -320,7 +320,7 @@ fn sky(d: &mut Dice) -> Harmony {
 pub fn trance(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let h = sky(&mut Dice::new(seed("harmony"), 1));
     let d = &mut Dice::new(seed("melody"), 2 + 1000 * salt);
-    let tune = hook::hook(d, &hook::ANTHEM, &h);
+    let tune = motif::tune(d, &motif::ANTHEM, &h);
 
     // 드롭: 같은 가락을 한 마디짜리 16분 무늬로 쪼갠다.
     let r = &mut Dice::new(seed("rhythm"), 3);
@@ -338,7 +338,8 @@ pub fn trance(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
             let s = h.slot(at);
             // 마디가 바뀌어 화음과 부딪치면 가장 가까운 화음 음으로 옮긴다.
             let fit = |p: i32| (0..7).flat_map(|k| [p - k, p + k]).find(|p| h.rough(at, *p) == 0).unwrap_or(p);
-            let top = if h.rough(at, top) > 0 { fit(top) } else { top };
+            // 화음 밖의 긴장음은 가락의 얼굴이니 둔다.
+            let top = if h.rough(at, top) > 1 { fit(top) } else { top };
             let low = dip > 0 && at % 8 == dip + 2;
             let pitch = if low { (1..14).map(|k| top - k).find(|p| s.chord.has(*p) && top - p >= 3).unwrap_or(top) } else { top };
             let len = if cells[((at + 1) % 16) as usize] == 'x' || at % 16 == 15 { 1 } else { 2 };
@@ -432,11 +433,11 @@ pub fn trance(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
             (true, Some(a)) if a <= 91 => vec![Tone { len: t.len - 4, ..*t }, Tone { at: t.at + t.len - 4, len: 2, pitch: a }, Tone { at: t.at + t.len - 2, len: 2, pitch: up(a).filter(|b| *b <= 91).unwrap_or(t.pitch) }],
             _ => vec![*t],
         }
-    }).filter(|t| h.rough(t.at, t.pitch) == 0).collect();
+    }).filter(|t| h.rough(t.at, t.pitch) <= 1).collect();
     // 그 아래를 나란히 따라가는 둘째 목소리. 화음 안의 음만 짚는다.
     let twin: Vec<Tone> = bold.iter().map(|t| {
         let s = h.slot(t.at);
-        let p = (3..=9).map(|d| t.pitch - d).find(|p| s.chord.has(*p)).unwrap_or(t.pitch - 12);
+        let p = (3..=9).map(|d| t.pitch - d).find(|p| s.chord.has(*p) && (0..t.len).all(|c| h.rough(t.at + c, *p) == 0)).unwrap_or(t.pitch - 12);
         Tone { pitch: p, ..*t }
     }).collect();
     let mut sheet = Sheet::new();

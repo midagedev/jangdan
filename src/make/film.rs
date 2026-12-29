@@ -13,18 +13,6 @@ const WARM_B: &[&str] = &["Lantern", "Window", "Morning", "Signal", "Harbor", "L
 const NIGHT_A: &[&str] = &["Late", "Empty", "Foggy", "Blue", "Unlit", "Slow", "Borrowed", "Grey"];
 const NIGHT_B: &[&str] = &["Platform", "Overpass", "Corridor", "Umbrella", "Night Bus", "Stairwell", "Curtain", "Ferry"];
 
-/// 한 음절씩 또박또박, 넉넉히 비우는 작은 가락.
-const SMALL: Voice = Voice {
-    say: &[("x-----x-x---....", 2.0), ("..x---x---x-....", 2.0), ("x---x-----x-....", 1.5), ("x-----x-----x---", 1.5)],
-    breathe: &[("x-------........", 2.0), ("x---x-----......", 1.5), ("..x-------......", 1.0)],
-    close: &[("x-----------....", 2.0), ("x---x-------....", 1.0)],
-    low: 67,
-    high: 82,
-    jump: &[(2, 1.0), (3, 2.0), (4, 1.5)],
-    stay: 1.2,
-    fresh: 0.25,
-};
-
 /// 밤길의 혼잣말. 박을 비켜 짧게 말하고 오래 쉰다.
 const MURMUR: Voice = Voice {
     say: &[("..x--x--..x-....", 2.0), ("...x--x-x---....", 2.0), ("x-....x--x--....", 1.5), ("..x-----x--x----", 1.0)],
@@ -194,7 +182,7 @@ pub fn electronica(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let turn = g.pick(&[(line[3], 2.0), (4, 1.0), (1, 1.0)]);
     let eight: Vec<usize> = (0..8).map(|b| if b == 7 { turn } else { line[b % 4] }).collect();
     let h = spelled(g, &eight, &SUNNY, tonic);
-    let tune = hook::hook(&mut Dice::new(seed("melody"), 2 + 1000 * salt), &SMALL, &h);
+    let tune = motif::tune(&mut Dice::new(seed("melody"), 2 + 1000 * salt), &motif::SMALL, &h);
 
     let r = &mut Dice::new(seed("rhythm"), 3);
     let gaps: &[u32] = r.pick(&[(&[6, 6, 6, 6, 6, 2][..], 2.0), (&[3, 3, 4, 3, 3], 1.2), (&[4, 6, 6], 1.5), (&[6, 4, 2, 4], 1.5)]);
