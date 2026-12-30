@@ -1,0 +1,196 @@
+# jd make electronica 1
+title Quiet Signal
+tempo 116
+swing 50
+loudness -14
+space 1.6
+plate 2.6
+pump 0.6
+dip 3
+drums 0.25
+clip 1.5
+tape 0.15
+mono 120
+wide 0.6
+tone 0.0 1.0 -2.7 -1.2 2.8
+
+inst  kick:            bang live=0.2 drive=0.15 cut=5200 gain=-4.1
+inst  bass:            round late=0 loose=2 duck=0.85 drive=0.45 sub=0.35 a=0.008 gain=-2.5
+inst  pluck:           prism pos=0.12 rev=0 uni=2 det=5 spread=0.6 a=0.002 d=0.34 s=0 r=0.25 cut=1500 env=1.6 envd=0.1 hp=180 plt=0.35 del=0.4 duck=0.3 give=0.4 gain=0.2
+inst  chord:           felt a=0.006 cut=1500 duck=0.5 give=0.5 plt=0.25 gain=1.1
+inst  song:            tine cut=2300 plt=0.35 del=0.25 front=1 gain=-10.7
+layer halo of song:    glass cut=2600 a=0.01 plt=0.5 duck=0.2 gain=-21.0
+inst  high:            vibes late=0 rev=0 cut=3400 plt=0.45 del=0.4 pan=-0.25 gain=-15.0
+inst  bell:            vibes late=0 rev=0 cut=2400 plt=0.45 del=0.45 pan=0.3 give=0.4 gain=-10.8
+inst  pad:             pad jp=0 rev=0 plt=0.5 a=0.5 r=1.2 cut=1100 duck=0.8 give=0.5 mud=-3 gain=-18.3
+inst  clap:            snap cut=3400 plt=0.25 rev=0 gain=-8.0
+inst  off:             metalo live=0.6 cut=3500 gain=1.5
+inst  hat:             metal live=1 loose=4 pan=0.25 cut=4500 gain=14.0
+inst  click:           rim live=0.9 late=0 loose=5 pan=-0.3 plt=0.2 tune=-3 cut=2600 gain=-6.4
+inst  air:             breeze a=1.2 r=1.5 gain=-17.3
+inst  fall:            boom rev=0 plt=0.4 cut=1400 gain=-16.2
+inst  riser:           riser cut=2600 gain=-21.8
+inst  swell:           swell cut=3000 plt=0.3 gain=-2.8
+lfo   pluck: cut 478 2286 tri 512
+lfo   pad: cut 700 2083 sine 384
+
+[1-in 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+click: ..x...........x. | ..x.o...o.....x. | ..x...........x. | ..x.o...o.....x.
+bell: -:8 C6:2? -:4 Ab5:2? | -:8 Eb5:2? -:6 | -:8 Ab5:2? -:4 F5:2? | -:8 Eb5:2? -:6
+air: Ab3:16 | G3:16 | Ab3:16 | C4:16
+pluck.lp: 347 369 | 392 419 | 448 481 | 517 557
+pluck.lpq: 0.20! | - | - | -
+
+[2-in 4]
+chords: Dbmaj7 | Ebadd9 | Fm9 | Abmaj7
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+click: ..x...........x. | ..x.o...o.....x. | ..x...........x. | ..x.o...o.....x.
+bell: -:8 C6:2? -:4 Ab5:2? | -:8 Eb5:2? -:6 | -:8 G5:2? -:4 F5:2? | -:8 Eb5:2? -:6
+air: Ab3:16 | G3:16 | Ab3:16 | C4:16
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+riser: - | % | % | X...............
+swell: - | % | % | X...............
+pluck.lp: 602 652 | 708 771 | 842 921 | 1010 1110
+pluck.lpq: 0.20! | - | - | -
+bell.lp: 384 494 | 662 923 | 1336 2012 | 3151 5130
+bell.lpq: 0.33! | - | - | -
+pad.plt: 0.50 0.54 | 0.59 0.63 | 0.68 0.72 | 0.76 0.81
+
+[3-drop 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+kick: X...X...X...X... | % | % | %
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 C5]:4 -:2 [Eb4 F4 Ab4 C5]:2? -:2 [Eb4 F4 Ab4 C5]:4? -:2 | -:2 [Eb4 Ab4 C5]:4 -:4 [Eb4 Ab4 C5]:4? -:2
+click: .o.x..o..x.o..x. | % | % | %
+fall: X............... | - | % | %
+pluck.lp: 1223 1352 | 1497 1662 | 1850 2064 | 2308 2588
+pluck.lpq: 0.20! | - | - | -
+
+[4-drop 4]
+chords: Dbmaj7 | Ebadd9 | Fm9 | Abmaj7
+kick: X...X...X...X... | % | % | X...X...X.......
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 G5]:4 -:2 [Eb4 F4 Ab4 G5]:2? -:2 [Eb4 F4 Ab4 G5]:4? -:2 | -:2 [Eb4 Ab4 C5 G5]:4 -:4 [Eb4 Ab4 C5 G5]:4? -:2
+off: ..x...x...x...x. | % | % | %
+click: .o.x..o..x.o..x. | % | % | ..o..x.o..xo.xox
+pluck.lp: 2909 3278 | 3702 4192 | 4758 5415 | 6176 7063
+pluck.lpq: 0.20! | - | - | -
+
+[5-tune 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+kick: X...X...X...X... | % | % | %
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 C5]:4 -:2 [Eb4 F4 Ab4 C5]:2? -:2 [Eb4 F4 Ab4 C5]:4? -:2 | -:2 [Eb4 Ab4 C5]:4 -:4 [Eb4 Ab4 C5]:4? -:2
+song: Eb5:3! Eb5:3 G5:4 -:6 | Eb5:3! Eb5:3 G5:8 -:2 | Eb5:3! Eb5:3 G5:4 -:6 | G5:4! Ab5:2 G5:6 -:4
+off: ..x...x...x...x. | % | % | %
+click: .o.x..o..x.o..x. | % | % | %
+hat: ..oo..oo..oo..oo | % | % | %
+clap: ....x.......x... | % | % | %
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 C4 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+
+[6-tune 4]
+chords: Dbmaj7 | Ebadd9 | Fm9 | Abmaj7
+kick: X...X...X...X... | % | % | X...............
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 G5]:4 -:2 [Eb4 F4 Ab4 G5]:2? -:2 [Eb4 F4 Ab4 G5]:4? -:2 | -:2 [Eb4 Ab4 C5 G5]:4 -:4 [Eb4 Ab4 C5 G5]:4? -:2
+song: G5:3! G5:3 Bb5:4 -:6 | Eb5:3! Eb5:3 G5:8 -:2 | Eb5:3! Eb5:3 G5:4 -:6 | Eb5:3! Eb5:3 C5:8 -:2
+off: ..x...x...x...x. | % | % | %
+click: .o.x..o..x.o..x. | % | % | ..o..x.o..xo.xox
+hat: ..oo..oo..oo..oo | % | % | %
+clap: ....x.......x... | % | % | %
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+
+[7-break 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 C4 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+air: Ab3:16 | G3:16 | Ab3:16 | C4:16
+chord: [C#4 F4 Ab4 C5]:16? | [F4 G4 Bb4]:16? | [Eb4 F4 Ab4 C5]:16? | [Eb4 Ab4 C5]:16?
+chord.lp: 408 465 | 537 626 | 738 879 | 1058 1287
+chord.lpq: 0.22! | - | - | -
+
+[8-break 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 C4 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+bell: -:8 C6:2? -:4 Ab5:2? | -:8 Eb5:2? -:6 | -:8 Ab5:2? -:4 F5:2? | -:8 Eb5:2? -:6
+air: Ab3:16 | G3:16 | Ab3:16 | C4:16
+chord: [C#4 F4 Ab4 C5]:16? | [F4 G4 Bb4]:16? | [Eb4 F4 Ab4 C5]:16? | [Eb4 Ab4 C5]:16?
+riser: - | % | % | X...............
+swell: - | % | % | X...............
+pad+pluck+bell+air+chord.vol: 0! | - | - | 0! 0! -60! -60!
+chord.lp: 1583 1967 | 2470 3136 | 4022 5215 | 6833 9049
+chord.lpq: 0.22! | - | - | -
+
+[9-peak 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+kick: X...X...X...X... | % | % | %
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 C5]:4 -:2 [Eb4 F4 Ab4 C5]:2? -:2 [Eb4 F4 Ab4 C5]:4? -:2 | -:2 [Eb4 Ab4 C5]:4 -:4 [Eb4 Ab4 C5]:4? -:2
+song: Eb5:3! Eb5:3 G5:4 -:6 | Eb5:3! Eb5:3 G5:8 -:2 | Eb5:3! Eb5:3 G5:4 -:6 | G5:4! Ab5:2 G5:6 -:4
+click: .o.x..o..x.o..x. | % | % | %
+hat: ..oo..oo..oo..oo | % | % | %
+clap: ....x.......x... | % | % | %
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 C4 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+fall: X............... | - | % | %
+
+[10-peak 4]
+chords: Dbmaj7 | Ebadd9 | Fm9 | Abmaj7
+kick: X...X...X...X... | % | % | %
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 G5]:4 -:2 [Eb4 F4 Ab4 G5]:2? -:2 [Eb4 F4 Ab4 G5]:4? -:2 | -:2 [Eb4 Ab4 C5 G5]:4 -:4 [Eb4 Ab4 C5 G5]:4? -:2
+song: G5:3! G5:3 Bb5:4 -:6 | Eb5:3! Eb5:3 G5:8 -:2 | Eb5:3! Eb5:3 G5:4 -:6 | Eb5:3! Eb5:3 C5:8 -:2
+off: ..x...x...x...x. | % | % | %
+click: .o.x..o..x.o..x. | % | % | %
+hat: ..oo..oo..oo..oo | % | % | %
+clap: ....x.......x... | % | % | %
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+
+[11-peak 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+kick: X...X...X...X... | % | % | %
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 C5]:4 -:2 [Eb4 F4 Ab4 C5]:2? -:2 [Eb4 F4 Ab4 C5]:4? -:2 | -:2 [Eb4 Ab4 C5]:4 -:4 [Eb4 Ab4 C5]:4? -:2
+song: Eb5:3! Eb5:3 G5:4 -:6 | Eb5:3! Eb5:3 G5:8 -:2 | Eb5:3! Eb5:3 G5:4 -:6 | G5:4! Ab5:2 G5:6 -:4
+high: Eb6:3? Eb6:3? G6:4? -:6 | Eb6:3? Eb6:3? G6:8? -:2 | Eb6:3? Eb6:3? G6:4? -:6 | G6:4? Ab6:2? G6:6? -:4
+off: ..x...x...x...x. | % | % | %
+click: .o.x..o..x.o..x. | % | % | %
+hat: ..oo..oo..oo..oo | % | % | %
+clap: ....x.......x... | % | % | %
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 C4 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+high.lp: 9942 7106 | 5079 3631 | 2595 1855 | 1326 948
+high.lpq: 0.17! | - | - | -
+
+[12-peak 4]
+chords: Dbmaj7 | Ebadd9 | Fm9 | Abmaj7
+kick: X...X...X...X... | % | % | X...X...X.......
+bass: C#2:6 C#2:2? -:2 C#2:4 C#2:2 | Eb2:6 Eb2:2? -:2 Eb2:2 Eb3:2 Eb2:2 | F1:6 F1:2? -:2 F1:4 F1:2 | Ab1:6 Ab1:2? -:2 Ab1:2 Ab2:2 Ab1:2
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | Eb5:6 Ab4:4? C5:2? F4:4? | C5:6? Eb4:4? G5:2? C5:4?
+chord: [C#4 F4 Ab4 C5]:4 -:2 [C#4 F4 Ab4 C5]:2? -:2 [C#4 F4 Ab4 C5]:4? -:2 | -:2 [F4 G4 Bb4]:4 -:4 [F4 G4 Bb4]:4? -:2 | [Eb4 F4 Ab4 G5]:4 -:2 [Eb4 F4 Ab4 G5]:2? -:2 [Eb4 F4 Ab4 G5]:4? -:2 | -:2 [Eb4 Ab4 C5 G5]:4 -:4 [Eb4 Ab4 C5 G5]:4? -:2
+song: G5:3! G5:3 Bb5:4 -:6 | Eb5:3! Eb5:3 G5:8 -:2 | Eb5:3! Eb5:3 G5:4 -:6 | Eb5:3! Eb5:3 C5:8 -:2
+high: G6:3? G6:3? Bb6:4? -:6 | Eb6:3? Eb6:3? G6:8? -:2 | Eb6:3? Eb6:3? G6:4? -:6 | Eb6:3? Eb6:3? C6:8? -:2
+off: ..x...x...x...x. | % | % | %
+click: .o.x..o..x.o..x. | % | % | ..o..x.o..xo.xox
+hat: ..oo..oo..oo..oo | % | % | %
+clap: ....x.......x... | % | % | %
+pad: [Ab3 C#4 F4 C5]:16 | [G3 Bb3 F4 Eb5]:16 | [Ab3 Eb4 F4]:16 | [C4 Eb4 Ab4]:16
+mix.lp: 17000 13581 | 10849 8667 | 6924 5532 | 4419 3530
+high.lp: 677 948 | 1326 1855 | 2595 3631 | 5079 7106
+high.lpq: 0.17! | - | - | -
+
+[13-out 4]
+chords: Dbmaj7 | Ebadd9 | Fm7 | Abmaj7
+pluck: Ab5:6 C5:4? F5:2? Ab4:4? | G4:6? Eb4:4? Eb5:2? G4:4? | - | %
+chord: [C#4 F4 Ab4 C5]:16 | - | % | %
+air: Ab3:16 | G3:16 | Ab3:16 | C4:16
+mix.lp: 2820 2253 | 1800 1438 | 1149 918 | 733 586
+
+play 1-in 2-in 3-drop 4-drop 5-tune 6-tune 7-break 8-break 9-peak 10-peak 11-peak 12-peak 13-out
