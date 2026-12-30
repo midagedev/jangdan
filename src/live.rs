@@ -482,7 +482,6 @@ impl Deck {
     }
 }
 
-/// 방 안의 어느 기계에 앉힐 파트인가.
 /// 악기 하나의 음색을 다른 견본으로 바꾼 글. 크기는 바꾸기 전과 같게 맞추고, 그 파트에 겹친 소리는 끈다.
 pub fn revoice(src: &str, part: &str, preset: &str) -> Result<String, String> {
     let score = Score::parse(src)?;
@@ -512,6 +511,7 @@ pub fn sounds() -> String {
     format!("[{}]", all.join(","))
 }
 
+/// 방 안의 어느 기계에 앉힐 파트인가.
 fn role(name: &str, p: &Patch, notes: &[Note]) -> &'static str {
     if let Some(kind) = p.drum {
         let kind = format!("{kind:?}").to_lowercase();
