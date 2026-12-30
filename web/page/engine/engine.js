@@ -76,7 +76,7 @@ export class Engine {
     e.analyser = e.ctx.createAnalyser();
     e.analyser.fftSize = 4096; e.analyser.smoothingTimeConstant = 0.72;
     e.node.connect(e.analyser).connect(e.ctx.destination);
-    e.node.port.onmessage = ({ data }) => (data.on ? e.#entered(data.on) : data.landed ? e.#landed(data.landed) : data.moves ? e.#wrote(data.moves) : e.#hear(data));
+    e.node.port.onmessage = ({ data }) => (data.on ? e.#entered(data.on) : data.landed ? e.#landed(data.landed) : data.moves ? e.#wrote(data.moves) : data.scope ? (e.scope = data) : e.#hear(data));
     e.maker = new Worker(new URL('./maker.js', import.meta.url), { type: 'module' });
     const hear = (w) => { w.onmessage = ({ data }) => e.#made(data); return w; }; hear(e.maker);
     e.#hire = () => hear(new Worker(new URL('./maker.js', import.meta.url), { type: 'module' }));
@@ -119,7 +119,7 @@ export class Engine {
   }
   on(what, f) { (this.#ears[what] ??= []).push(f); return this; }
   #tell(what, x) { for (const f of this.#ears[what] ?? []) f(x); }
-  #job(m, smooth = false) { const id = ++this.#id; return new Promise((ok, no) => { this.#jobs.set(id, { ok, no, smooth }); this.maker.postMessage({ id, ...m }); }); }
+  #job(m, smooth = false, here = false) { const id = ++this.#id; return new Promise((ok, no) => { this.#jobs.set(id, { ok, no, smooth, here }); this.maker.postMessage({ id, ...m }); }); }
   #small(what, args, wait = true) { if (!wait) { this.maker.postMessage({ small: what, args }); return null; } const id = `s${++this.#swaps}`; return new Promise((ok, no) => { this.#jobs.set(id, { ok, no }); this.maker.postMessage({ id, small: what, args }); }); }
   #made(m) {
     if (m.id === this.#stock?.id) return this.#ready(m);
@@ -130,7 +130,7 @@ export class Engine {
     if (m.step === 'fail') { if (typeof m.id === 'number') this.#tell('fail', m.why); return job.no(new Error(m.why)); }
     if (m.id !== this.#id) return job.ok(null); // 그사이 다른 곡을 청했다
     if (this.#coming) this.#coming.job.ok(null);
-    this.#coming = { m, job }; const table = !this.song ? null : job.at !== undefined ? Array(this.song.bars).fill(job.at) : job.smooth ? bars(this.song, m.song) : null;
+    this.#coming = { m, job }; const table = !this.song ? null : job.here ? 'here' : job.at !== undefined ? Array(this.song.bars).fill(job.at) : job.smooth ? bars(this.song, m.song) : null;
     this.node.port.postMessage(['deck', m.module, m.memory, m.deck, this.playing, m.id, this.#keep ?? 0, table], [m.memory]);
   }
   // 새 곡이 소리 실에서 막 울리기 시작했다.
@@ -201,6 +201,16 @@ export class Engine {
     if (song && was) { this.#past = [...past, was].slice(-12); this.#tell('takes', this.#past.length); } return song;
   }
   nudge(part, key, v = null) { const k = this.#knob(part, key); if (k >= 0) this.node.port.postMessage(['nudge', part, k, v ?? NaN]); }
+  /** 오실로스코프가 볼 파트(-1이면 끈다). 표본은 e.scope = {scope, of}에 계속 새로 담긴다. */
+  scope = null; watch(part) { this.scope = null; this.node.port.postMessage(['watch', part]); }
+  sounds() { return this.#small('sounds', []); }
+  /** 파트의 음색을 견본으로 바꾼다. 크기는 같게 맞춘다. 연주는 그 자리에서 이어진다. */
+  voice(part, preset) { return this.#here({ voice: `${this.song.parts[part].name} ${preset}` }, (s) => s); }
+  tempo(bpm) { return this.#here({}, (s) => { const i = s.indexOf('\n['); return `${s.slice(0, i)}${s.slice(i).replace(/\ntempo .*/g, '').trimEnd()}\ntempo ${bpm}\n`; }); }
+  async #here(more, f) {
+    this.#keep = this.now.tick; const was = { score: this.src, volume: this.#volume }, song = await this.#job({ ...more, score: f(was.score), volume: was.volume }, true, true);
+    if (song) { this.#past = [...this.#past, was].slice(-12); this.#tell('takes', this.#past.length); } return song;
+  }
   fix(part, key, v) { const k = this.#knob(part, key); if (part < 0 || k < 0) return; this.#grips.delete(`${part} ${key}`); this.node.port.postMessage(['fix', part, k, v]); if (key === 'vol') this.#hush(); }
   get takes() { return this.#past.length; }
   /** 지금 판을 되돌리기에 적어 둔다. swap처럼 스스로 적지 않는 것을 하기 앞에 부른다. */

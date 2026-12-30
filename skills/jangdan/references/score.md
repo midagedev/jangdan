@@ -49,6 +49,7 @@ Fractions such as `4/3` work as lengths. A bar with only `-` rests. A line that 
 |---|---|
 | `swap Dm7: G9sus4` | Changes that chord everywhere and moves the notes along |
 | `swap Dm7: Dm9 keep song twin` | The same, but the named parts keep every note and the others make room |
+| `voice lead: violin gain=-5` | Gives that part another sound; its notes stay, its layers go silent. Kept when you rewrite the tune, chords or beat |
 | `swap 5.1: E7` | Only the chord at bar 5, step 1 |
 | `edit lead: 5.3=E4:2@0.8 5.7=-C4` | Adds a note at bar 5, step 3 (2 long, strength 0.8); removes C4 at step 7. `5.3+17` is 17 ticks later |
 | `edit kick: 5.3=x@0.8 5.7=-` | The same for drums |

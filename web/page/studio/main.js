@@ -1,358 +1,289 @@
-// 원반 하나가 곡이고 믹서이고 편집기다. 고리를 돌리면 그 겹을 새로 짓고, 누르면 펼쳐서 음을 고친다.
+// 곡을 짓는 엔진 앞에 놓인 작업실. 왼쪽 위에서 짓고, 가운데에서 보고 치고, 아래 모듈로 만진다.
 import { Engine } from '../engine/engine.js';
 import { GENRES } from '../play/reels.js';
-import { Disc, RIM } from './disc.js';
-import { KEYS as PADS, LANES, LEVELS, Run, chart } from './game.js';
-import { LAYERS, mix, numbers, palette } from './look.js';
+import { Board, KEYS } from './board.js';
+import { mix, numbers, palette } from './look.js';
 
-const $ = (id) => document.getElementById(id), TAU = Math.PI * 2, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches, phone = () => innerWidth <= 760;
-const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const ICON = {
-  roll: svg('<path d="M20 12a8 8 0 1 1-2.6-5.9M20 3v4.6h-4.6"/>'), on: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.4 4.4 0 0 1 0 6M18.3 6.4a8 8 0 0 1 0 11.2"/>'), off: svg('<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5"/>'),
-  undo: svg('<path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/>'), link: svg('<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.600l-1 1M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/>'), save: svg('<path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 20h14"/>'),
-  left: svg('<path d="M15 5l-7 7 7 7"/>'), right: svg('<path d="M9 5l7 7-7 7"/>'), play: svg('<path d="M7 4.500v15l13-7.500z"/>'), pause: svg('<path d="M6 4.500h4.200v15H6zM13.800 4.500H18v15h-4.200z"/>'),
-};
-const LABEL = { beat: 'Beat', bass: 'Bass', chords: 'Chords', melody: 'Melody', air: 'Effects' };
-const SEED = { beat: 'rhythm', bass: 'rhythm', melody: 'melody', air: 'direct' };
-const TELL = { beat: 'New groove', bass: 'New groove', chords: 'New chords, same tune', melody: 'New melody', air: 'New effects' };
+const $ = (id) => document.getElementById(id), sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clamp = (x, a, b) => Math.min(b, Math.max(a, x)), phone = () => innerWidth <= 860, el = (tag, more = {}, ...kids) => { const x = Object.assign(document.createElement(tag), more); x.append(...kids); return x; };
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, press = (b, on) => b.setAttribute('aria-pressed', !!on);
+const ICON = { play: svg('<path class="f" d="M7 4.500v15l13-7.500z"/>'), pause: svg('<path class="f" d="M6 4.500h4.200v15H6zM13.800 4.500H18v15h-4.200z"/>'), loop: svg('<path d="M4 11V9a3 3 0 0 1 3-3h12M16 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H5M8 21l-3-3 3-3"/>'), rec: svg('<circle class="f" cx="12" cy="12" r="6.500"/>'), undo: svg('<path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/>'), link: svg('<path d="M10 14a4.500 4.500 0 0 0 6.400 0l3-3A4.500 4.500 0 0 0 13 4.600l-1 1M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1-1"/>'), save: svg('<path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 20h14"/>'), left: svg('<path d="M15 5l-7 7 7 7"/>'), right: svg('<path d="M9 5l7 7-7 7"/>'), pin: svg('<path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>') };
+const ARC = (a, b) => { const p = (x) => { const q = (-225 + x * 270) * (Math.PI / 180); return [23 + 19 * Math.cos(q), 23 + 19 * Math.sin(q)]; }, [x0, y0] = p(a), [x1, y1] = p(b); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A19 19 0 ${b - a > 0.667 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
+const NOTE = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], BLACK = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0], SCALE = { true: [0, 2, 3, 5, 7, 8, 10], false: [0, 2, 4, 5, 7, 9, 11] };
+const GENRE = { dnb: 'Drum & bass', futurebass: 'Future bass', twostep: 'Two-step', electronica: 'Electronica' }, nice = (g) => GENRE[g] ?? g[0].toUpperCase() + g.slice(1);
 const AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom|breeze|^air|fog|fill/, LOW = /bass|^sub|808|^low|^deep|cello|reese|growl|grr|talk|bite|zap|under/, TUNE = /violin|second|lead|song|twin|voice|harmony|line|reply|melody|crown|gem|arp|riff|acid|bell|^top|flip|stream|hum/;
-const KIND = ['kick', 'snare', 'perc', 'hat', 'fx'];
-const layerOf = (p) => (AIR.test(p.name) ? 'air' : p.drum ? 'beat' : LOW.test(p.name) ? 'bass' : TUNE.test(p.name) ? 'melody' : LOW.test(p.role) ? 'bass' : 'chords');
+const layerOf = (p) => (AIR.test(p.name) ? 'air' : p.drum ? 'beat' : LOW.test(p.name) ? 'bass' : TUNE.test(p.name) ? 'melody' : p.role === 'bass' ? 'bass' : 'chords'), KIND = ['kick', 'snare', 'perc', 'hat', 'fx'];
 
-let e = null, song = null, G = {}, genre = 'house', pal = palette(genre), col = numbers(pal), goal = col, busy = null, looping = null, starting = null;
-let run = null, level = 'Easy', base = 0, over = false; const press = [0, 0, 0, 0], chips = [];
-let sel = null, win = 0, edge = [1.05, 2.2, 2.7, 3.6, 4.9, RIM - 0.3], sizes = { beat: 1.2, bass: 0.62, chords: 0.95, melody: 1.2, air: 0.3 }, grow = 0, growTo = 1, flat = false, hot = -1;
-const spin = Object.fromEntries(LAYERS.map((l) => [l, { off: 0, v: 0, on: false, dip: 0 }])), lit = [0, 0, 0, 0, 0], kicks = [], disc = new Disc($('stage'));
+let e = null, song = null, T = [], genre = 'house', pal = palette(genre), goal = numbers(pal), col = goal, started = null, busy = false, looping = null, cold = 0, all = null;
+let sel = -1, hands = -1, edit = false, win = 0, tilt = 0.62; const board = new Board($('stage')), pins = new Set(), pressed = new Map(), chips = [], kicks = [];
 
-// ── 곡을 읽는다 ──
-const cellOf = () => song.bar / 16;
+// ── 곡 ──
 function read() {
   song = e.song ?? e.waiting; if (!song) return;
-  G = Object.fromEntries(LAYERS.map((l) => [l, { parts: [], lanes: [], bars: [], lo: 127, hi: 0, all: [] }]));
-  song.parts.forEach((p, i) => { const g = G[layerOf(p.layer !== null ? song.parts[p.layer] : p)]; g.all.push(i); if (p.layer === null && p.notes.length) g.parts.push(i); });
-  for (const l of LAYERS) {
-    const g = G[l]; g.parts.sort((a, b) => KIND.indexOf(song.parts[a].role) - KIND.indexOf(song.parts[b].role)); g.bars = Array.from({ length: song.bars }, () => []); g.long = 1;
-    g.parts.forEach((i, k) => { const p = song.parts[i]; for (const n of p.notes) { const b = Math.floor(n[0] / song.bar); if (b >= song.bars) continue; if (!p.drum) { g.lo = Math.min(g.lo, n[2]); g.hi = Math.max(g.hi, n[2]); } g.long = Math.max(g.long, Math.ceil(n[1] / song.bar)); g.bars[b].push({ s: n[0], d: n[1], p: n[2], v: n[3], i, k, drum: p.drum }); } });
-    for (const b of g.bars) b.sort((a, c) => a.s - c.s);
-  }
-  face(); map();
+  T = song.parts.map((p, i) => ({ i, name: p.name, layer: layerOf(p.layer !== null ? song.parts[p.layer] : p), drum: p.drum, under: p.layer, role: p.role, sound: p.sound, with: [i, ...song.parts.flatMap((q, k) => (q.layer === i ? [k] : []))], bars: null, long: 1 }));
+  for (const t of T) { t.bars = Array.from({ length: song.bars }, () => []); for (const n of song.parts[t.i].notes) { const b = Math.floor(n[0] / song.bar); if (b < song.bars) t.bars[b].push(n); t.long = Math.max(t.long, Math.min(6, Math.ceil(n[1] / song.bar))); } }
+  findDrops(); lay(); strip();
 }
-/** 이 고리에 줄이 몇 개이고, 음은 어느 줄인가. 펼친 고리는 곡의 음계만 줄로 세운다. */
-const SCALE = { true: [0, 2, 3, 5, 7, 8, 10], false: [0, 2, 4, 5, 7, 9, 11] };
-function lanes(l) {
-  const g = G[l]; if (!g) return { n: 1, at: () => 0 };
-  if (l === 'beat' || l === 'air') return { n: Math.max(1, g.parts.length), at: (x) => x.k };
-  if (l !== sel) { const n = Math.max(6, g.hi - g.lo + 1); return { n, at: (x) => x.p - g.lo + (n - (g.hi - g.lo + 1)) / 2 }; }
-  if (!g.list) { const main = lead(l), used = new Set(main < 0 ? [] : song.parts[main].notes.map((n) => n[2])), lo = Math.min(...used), hi = Math.max(...used); g.list = []; for (let p = lo - 2; p <= hi + 2; p++) if (used.has(p) || SCALE[!!song.key.minor].includes((p - song.key.tonic + 120) % 12)) g.list.push(p); }
-  return { n: Math.max(1, g.list.length), at: (x) => { const k = g.list.indexOf(x.p); return k >= 0 ? k : -1; }, pitch: (k) => g.list[k] };
+const shownParts = () => T.filter((t) => t.under === null && song.parts[t.i].notes.length);
+// ── 판의 자리: 왼쪽에 패드, 오른쪽에 건반 ──
+let L = { drums: [], lo: 48, hi: 72, x: () => 0, half: 20, keys: [] };
+function lay() {
+  if (!song) return; const m = phone(), cur = T[sel], onlyPads = m && cur?.drum, drums = m && !onlyPads ? [] : shownParts().filter((t) => t.drum).sort((a, b) => KIND.indexOf(a.role) - KIND.indexOf(b.role)).slice(0, m ? 6 : 9);
+  let lo = 200, hi = 0; for (const t of shownParts()) if (!t.drum && (!m || t.i === sel || cur === undefined)) for (const n of song.parts[t.i].notes) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); } if (lo > hi) [lo, hi] = [48, 72];
+  if (m && hi - lo > 26) lo = Math.max(lo, hi - 26); if (hi - lo < 19) { const mid = (lo + hi) >> 1; lo = mid - 10; hi = mid + 10; } lo = clamp(lo - 1, 21, 90); hi = clamp(hi + 1, lo + 12, 108); while (BLACK[lo % 12]) lo--; while (BLACK[hi % 12]) hi++;
+  const wide = 2, pad = drums.length ? drums.length * wide + 0.9 : 0; let w = 0; const at = new Map(); if (!onlyPads) for (let p = lo; p <= hi; p++) if (!BLACK[p % 12]) at.set(p, w++); else at.set(p, w - 0.5); const total = pad + w, x0 = -total / 2;
+  L = { drums: drums.map((t, k) => ({ t, a: x0 + k * wide + 0.08, b: x0 + (k + 1) * wide - 0.08 })), lo, hi, half: total / 2, keys: [], onlyPads }; if (!onlyPads) for (let p = lo; p <= hi; p++) { const b = BLACK[p % 12], x = x0 + pad + at.get(p) + 0.5; L.keys.push({ p, black: b, a: x - (b ? 0.31 : 0.48), b: x + (b ? 0.31 : 0.48), x }); }
+  L.by = new Map(L.keys.map((k) => [k.p, k])); L.pad = new Map(L.drums.map((d) => [d.t.i, d])); const on = SCALE[!!song.key.minor].map((s) => (s + song.key.tonic + 120) % 12);
+  board.pave([...L.drums.map((d, k) => [d.a - 0.08, d.b + 0.08, k % 2 ? 0.2 : 0.1]), ...L.keys.filter((k) => !k.black).map((k) => [k.x - 0.5, k.x + 0.5, on.includes(k.p % 12) ? (k.p % 12 === (song.key.tonic + 120) % 12 ? 0 : 0.08) : 0.34])], 62);
 }
-/** 펼쳤을 때 손이 닿는 파트: 지금 마디들에서 음이 가장 많은 것. */
-function lead(l) { const g = G[l], a = win * song.bar, b = a + span() * song.bar, c = (i, f) => song.parts[i].notes.filter(f).length; if (g.main !== undefined && g.mainAt === win) return g.main; const best = [...g.parts].sort((x, y) => c(y, (n) => n[0] >= a && n[0] < b) - c(x, (n) => n[0] >= a && n[0] < b) || c(y, () => 1) - c(x, () => 1))[0] ?? -1; g.main = best; g.mainAt = win; g.list = null; return best; }
-const span = () => (flat ? (phone() ? 1 : 2) : run ? (song?.tempo > 145 ? 3 : 2) : 4);
 
 // ── 시계 ──
-const seen = { tick: 0, at: 0 }; let cold = 0;
+const seen = { tick: 0, at: 0 };
 function tickNow() {
-  if (!song) return 0; const now = performance.now(), rate = (song.tempo / 60000) * (song.bar / 4), all = song.bars * song.bar;
-  if (!starting) return cold; if (!e.playing) return (seen.tick = e.now.tick);
-  if (e.now.tick !== seen.tick) { seen.tick = e.now.tick; seen.at = now; }
-  const t = seen.tick + Math.min(140, now - seen.at) * rate - Math.min(0.2, e.ctx.outputLatency || 0) * 1000 * rate; return ((t % all) + all) % all;
+  if (!song) return 0; const now = performance.now(), rate = (song.tempo / 60000) * (song.bar / 4), total = song.bars * song.bar; if (!started) return cold; if (!e.playing) return e.now.tick;
+  if (e.now.tick !== seen.tick) { seen.tick = e.now.tick; seen.at = now; } const t = seen.tick + Math.min(140, now - seen.at) * rate - Math.min(0.2, e.ctx.outputLatency || 0) * 1000 * rate; return ((t % total) + total) % total;
+}
+/** 터지는 대목의 첫머리: 이름이 그렇거나, 앞 두 마디보다 소리가 확 불어나 곡에서 가장 센 축에 드는 구간. */
+let drops = []; function findDrops() {
+  const E = new Float32Array(song.bars); for (const t of T) if (t.under === null) t.bars.forEach((b, i) => { let v = 0; for (const n of b) v += t.role === 'kick' ? n[3] * song.bar / 5 : t.drum ? n[3] * song.bar / 20 : n[1] * n[3] * (t.layer === 'bass' ? 1.4 : 0.5); E[i] += Math.min(v, song.bar * (t.role === 'kick' ? 1.2 : 1)); });
+  const avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += E[i] ?? 0; return s / Math.max(1, b - a); }, top = [...E].sort((a, b) => b - a)[Math.floor(song.bars / 8)]; const kind = (s) => s?.name.replace(/^\d+-/, '').replace(/[_\d].*/, '');
+  drops = song.sections.filter((s, i) => { const k = kind(s), a = avg(s.start, s.start + 4); return s.start >= 2 && k !== kind(song.sections[i - 1]) && !/build|break|^in$|^out|rest|dip|gap/.test(k) && (/drop|peak|chorus|sabi|show|two|high|last/.test(k) || (a > 0.68 * top && a > 1.3 * avg(s.start - 2, s.start))); });
 }
 const firstDrop = (s) => { const x = s.sections.filter((x) => x.start >= 3), d = x.find((x) => /drop|peak|chorus|sabi|tune|show|run|lift/i.test(x.name)) ?? x.find((x) => /hook|again|groove|verse/i.test(x.name)); return d ? Math.max(0, d.start - 2) : 0; };
-
-// ── 듣기 ──
-const bins = 32, REACH = 24, trail = [], loudAt = new Float32Array(64); let spec = null, wave = null, loud = 0, loudWas = 0, lastCell = -1;
-function listen() {
-  const now = new Float32Array(bins); const a = e?.analyser;
-  if (a && e.playing) {
-    spec ??= new Uint8Array(a.frequencyBinCount); wave ??= new Float32Array(1024); a.getByteFrequencyData(spec); a.getFloatTimeDomainData(wave);
-    for (let k = 0; k < bins; k++) { const f0 = 3 * 2 ** (k * 0.265), f1 = Math.max(f0 + 1, 3 * 2 ** ((k + 1) * 0.265)); let m = 0; for (let i = Math.floor(f0); i < f1 && i < spec.length; i++) m = Math.max(m, spec[i]); now[k] = clamp((m / 255 - 0.3 + k * 0.004) * 1.75, 0, 1) ** 1.35; }
-    let s = 0; for (const x of wave) s += x * x; loud = clamp(Math.sqrt(s / wave.length) * 3.2, 0, 1);
-  } else { loud *= 0.9; const t = performance.now() / 1000; for (let k = 0; k < bins; k++) now[k] = 0.1 + 0.09 * Math.sin(t * 1.3 + k * 0.4); }
-  trail.unshift(now); if (trail.length > 100) trail.length = 100;
-}
+const span = () => (phone() ? 1 : 2);
 
 // ── 그린다 ──
-const W = { main: 4 }; let ribbon = [], t0 = performance.now(), energy = 0, tilt = 0.86, view = null;
-function camera(dt) {
-  const w = innerWidth, h = innerHeight, m = phone(); let x, y, px, to;
-  const foot = $('line').getBoundingClientRect().top;
-  if (run) { const low = $('pads').getBoundingClientRect().top, lanesWide = m ? w * 0.91 : Math.min(680, w * 0.6, (low - 40) * 1.25); px = (lanesWide * RIM) / (edge[4] - edge[0]); x = (m ? w / 2 : w * 0.56) - (px * (edge[4] + edge[0])) / 2 / RIM; y = low - (m ? 46 : 58); to = m ? 0.98 : 0.86; }
-  else if (m) { const top = 92, low = sel ? $('shift').getBoundingClientRect().top : $('all').getBoundingClientRect().top; x = w / 2; y = (top + low) / 2; px = Math.min(w * 0.47, ((low - top) / 2) * 0.98); to = sel ? 1.5 : 1.0; }
-  else { const left = $('side').getBoundingClientRect().right; x = (left + w) / 2 + 6; const top = sel ? 76 : 20; y = (top + foot) / 2 - (sel ? 0 : 6); px = sel ? Math.min((w - left) * 0.48, (foot - top) * 0.485) : Math.min((w - left) * 0.47, (foot - top) * 0.55); to = sel ? 1.5 : 0.86; }
-  px *= 1 + 0.03 * energy; const k = 1 - Math.exp(-dt * 6); view ??= { x, y, px }; view.x += (x - view.x) * k; view.y += (y - view.y) * k; view.px += (px - view.px) * k; tilt += (to - tilt) * k; base += ((run ? Math.PI / 2 : 0) - base) * k;
-  disc.look({ tilt, px: view.px, cx: view.x, cy: view.y });
-  if (run) { LANES.forEach((_, i) => { const [a] = disc.place(base, edge[i] + 0.05, 0), [b] = disc.place(base, edge[i + 1] - 0.05, 0), q = $('pads').children[i].style; q.left = `${a}px`; q.width = `${b - a}px`; }); const [hx, hy] = disc.place(0, 0, 0.3), c = $('combo').style; c.transform = hx > 90 ? `translate(-50%,-50%) translate(${hx}px,${hy}px)` : ''; c.position = hx > 90 ? 'fixed' : ''; }
-  const [cx, cy] = disc.place(0, 0, 0.1), d = clamp(view.px * 0.3, 60, 130), b = $('play').style; b.width = b.height = `${d}px`; b.margin = `${-d / 2}px 0 0 ${-d / 2}px`; b.transform = `translate(${cx}px,${cy}px)`;
+let spec = null, wave = new Float32Array(2048), loud = 0, last = performance.now(), warp = 0; const trail = [], BINS = 22, HOT = [1, 0.985, 0.94];
+function listen() {
+  const now = new Float32Array(BINS), a = e?.analyser; if (a && started) { spec ??= new Uint8Array(a.frequencyBinCount); a.getByteFrequencyData(spec); a.getFloatTimeDomainData(wave); let s = 0; for (let i = 0; i < 1024; i++) s += wave[i] * wave[i]; loud = Math.sqrt(s / 1024); } else spec = null;
+  for (let k = 0; k < BINS; k++) { if (spec) { const f0 = 3 * 2 ** (k * 0.37), f1 = Math.max(f0 + 1, 3 * 2 ** ((k + 1) * 0.37)); let m = 0; for (let i = Math.floor(f0); i < f1 && i < spec.length; i++) m = Math.max(m, spec[i]); now[k] = clamp((m / 255 - 0.32 + k * 0.006) * 1.75, 0, 1) ** 1.4; } if (!started || !e.playing) now[k] = Math.max(now[k], 0.13 + 0.1 * Math.sin(performance.now() / 700 + k * 0.55)); }
+  trail.unshift(now); trail.length = Math.min(trail.length, 130);
 }
-/** 고리의 폭. 펼친 고리가 나머지를 밀어낸다. */
-function face(dt = 1) {
-  const base = run ? { beat: 1, bass: 1, chords: 1, melody: 1, air: 0.12 } : { beat: 1.2, bass: 0.62, chords: 0.95, melody: 1.2, air: 0.3 }, total = RIM - 0.3 - 1.05, want = {}; let sum = 0;
-  for (const l of LAYERS) { want[l] = sel ? (l === sel ? 5 : 0.28) : base[l]; sum += want[l]; } const k = 1 - Math.exp(-dt * 9); let r = 1.05;
-  LAYERS.forEach((l, i) => { sizes[l] += ((want[l] * total) / sum - sizes[l]) * k; edge[i] = r; r += sizes[l]; }); edge[5] = r;
-}
-const HIT = [1, 0.985, 0.94];
+let boomAt = -1; function boom(at) { if (at === boomAt) return; boomAt = at; kicks.unshift(performance.now()); kicks.length = Math.min(6, kicks.length); }
+function spray(x, c, n) { for (let i = 0; i < n && chips.length < 160; i++) chips.push({ x, y: 0.5, z: 0, vx: (Math.random() - 0.5) * 7, vy: 5 + Math.random() * 8, vz: -Math.random() * 5, s: 0.09 + Math.random() * 0.13, c, t: 0 }); }
+const fired = new Map(), silent = (i) => !!e?.song && e.silent(i);
 function frame() {
-  requestAnimationFrame(frame); const nowMs = performance.now(), dt = Math.min(0.05, (nowMs - t0) / 1000); t0 = nowMs;
-  col = Object.fromEntries(Object.entries(goal).map(([k, v]) => [k, mix(col[k], v, 1 - Math.exp(-dt * 4))])); face(dt); camera(dt); listen();
-  if (growTo !== grow) { grow = growTo > grow ? Math.min(growTo, grow + dt * 4) : Math.max(growTo, grow - dt * 6); }
-  const { fine, coarse } = disc; fine.clear(); coarse.clear(); ribbon = [];
-  const t = tickNow(), turn = []; let mode = -1;
+  requestAnimationFrame(frame); const ms = performance.now(), dt = Math.min(0.05, (ms - last) / 1000); last = ms; for (const k in goal) col[k] = mix(col[k] ?? goal[k], goal[k], 1 - Math.exp(-dt * 5)); listen();
+  tilt += ((edit ? 1.5 : 0.6) - tilt) * (1 - Math.exp(-dt * 7)); warp += ((edit ? 1 : 0) - warp) * (1 - Math.exp(-dt * 7)); board.size(); const W = $('stage').clientWidth || 1, H = $('stage').clientHeight || 1, deep = Math.max(12, ((2 * L.half * H) / W) * 1.0), full = deep, unit = edit ? (full - KEYS - 0.3) / span() : phone() ? 7 : 9; const t = tickNow(), B = board; drama(t, dt); motion(ms); const calm = still.matches ? 0 : 1; board.look(tilt - squeeze * 0.12 * calm + punch * 0.07 * calm, L.half + 0.15, edit ? full : 0, 1 - squeeze * 0.13 * calm + punch * 0.05 * calm);
+  B.clear(); let shift = 0; const keyLit = new Map(), padLit = new Map();
   if (song) {
-    const bar = song.bar, S = span(), Wt = S * bar, per = TAU / Wt, [A, B] = flat ? [win * bar, win * bar + Wt] : looping ? looping : [0, song.bars * bar], L = B - A, kickRate = Math.exp(-dt * 7);
-    if (e.playing && e.now.parts.length) { let en = 0; const s = song.sections.findLast((x) => x.start * bar <= t); en = s ? (fullness[song.sections.indexOf(s)] ?? 0) : 0; energy += (en - energy) * dt; }
-    LAYERS.forEach((l, li) => {
-      const g = G[l], sp = spin[l], c = goalMix(l), ln = lanes(l), r0 = edge[li] + 0.05, wide = edge[li + 1] - edge[li] - 0.1, lane = wide / ln.n, main = sel === l && l !== 'beat' && l !== 'air' ? lead(l) : -1;
-      if (sp.on) { sp.v += (11 - sp.v) * Math.min(1, dt * 4); sp.off += sp.v * dt; sp.dip = Math.min(1, sp.dip + dt * 5); } else if (sp.hold) { sp.dip = Math.min(0.5, sp.dip + dt * 5); } else { const to = Math.round(sp.land ?? 0) * TAU; sp.off += (to - sp.off) * (1 - Math.exp(-dt * 7)); sp.dip *= Math.exp(-dt * 6); if (Math.abs(sp.off - to) < 0.002 && sp.land) { sp.off = 0; sp.land = 0; } }
-      turn.push(flat ? Math.PI : sp.off - t * per + base); lit[li] *= kickRate; if (!g) return;
-      const up = grow * (1 - sp.dip * 0.8), quiet = g.all.length > 0 && g.all.every((i) => e.silent?.(i)), other = sel && sel !== l;
-      const show = (n, at) => {
-        const d = at - t, end = d + n.d; let a0, a1, sink = 1;
-        if (flat) { a0 = (at - A) * per; a1 = (Math.min(at + n.d, B) - A) * per; if (at < A) return; [a0, a1] = [Math.PI - a1, Math.PI - a0]; }
-        else { const tail = -0.06 * Wt, far = 0.84 * Wt; if (end < tail || d > far) return; a0 = Math.max(d, tail) * per; a1 = Math.min(end, far) * per; if (n.drum) a1 = a0; a0 += base; a1 += base; sink = clamp((far - d) / (0.1 * Wt), 0, 1) * (end < 0 ? clamp(1 - end / tail, 0, 1) : 1); }
-        const k = ln.at(n); if (k < 0) return; const cell = bar / 16, passed = e.playing && !quiet ? -d : -1, on = passed >= 0 && (n.drum ? passed < cell * 1.6 : end > 0), age = (passed / bar) * (240 / song.tempo);
-        const hit = on ? (n.drum ? Math.exp(-age * 9) : 0.55 + 0.45 * Math.exp(-age * 8)) : 0, jump = passed >= 0 && age < 0.7 ? n.v * Math.exp(-age * 7) * Math.abs(Math.cos(age * 13)) : 0;
-        if (passed >= 0 && age < 0.05) { lit[li] = Math.max(lit[li], n.v); if (n.drum && song.parts[n.i].role === 'kick') boom(at); }
-        const pad = 0.12 * cell * per, len = Math.max(cell * (n.drum ? 0.74 : 0.6) * per, a1 - a0 - pad), ghost = (main >= 0 && n.i !== main) || quiet; let q = c; if (ghost) q = mix(c, goalCol('disc'), 0.62); if (hit > 0.02) q = mix(q, HIT, hit * 0.75);
-        const norm = l === 'beat' || l === 'air' ? 0.5 : (n.p - g.lo) / Math.max(1, g.hi - g.lo), thin = other ? 0.35 : 1; let y0 = 0, h, r, w;
-        if (l === 'beat') { w = Math.min(lane * 0.8, 0.42); r = r0 + (k + 0.5) * lane; h = (0.08 + 0.22 * n.v) * (KIND.indexOf(song.parts[n.i].role) === 0 ? 1.25 : 0.9); }
-        else if (l === 'bass') { w = sel === l ? lane * 0.82 : Math.max(0.17, lane * 1.3); r = r0 + clamp((k + 0.5) * lane, w / 2, wide - w / 2); h = 0.3; }
-        else if (l === 'chords') { w = sel === l ? lane * 0.82 : Math.max(0.085, lane * 0.95); r = r0 + clamp((k + 0.5) * lane, w / 2, wide - w / 2); h = 0.12 + 0.1 * n.v; }
-        else if (l === 'melody') { w = sel === l ? lane * 0.82 : 0.15; r = r0 + clamp((k + 0.5) * lane, w / 2, wide - w / 2); y0 = sel || ghost ? 0 : 0.3 + 0.75 * norm; h = 0.13; }
-        else { w = lane * 0.8; r = r0 + (k + 0.5) * lane; h = 0.14; }
-        if (run && l !== 'air') return; if (flat && a1 - a0 < len) a0 = a1 - len; const s = up * sink * thin * (quiet ? 0.25 : 1) * (run ? 0.3 : 1), y = (y0 + jump * (l === 'melody' ? 0.45 : 0.6)) * s; if (s < 0.03) return;
-        fine.add(a0 + sp.off, a0 + len + sp.off, r - w / 2, r + w / 2, l === 'melody' || jump > 0.02 ? y : 0, y + h * s, q); return { a0: a0 + sp.off, a1: a0 + len + sp.off, r, y: y + h * s * 0.5, c: q, d: n.d, at };
-      };
-      const vb0 = Math.floor((t - A) / bar) - g.long - 1, vb1 = flat ? 0 : Math.floor((t - A + 0.84 * Wt) / bar), last = new Map(), bars = Math.max(1, Math.round(L / bar)), first = Math.round(A / bar);
-      const each = (n, at) => { const m = show(n, at); if (!m || l !== 'melody' || sel) return; const w = last.get(n.i); if (w && m.at - w.at - w.d < song.bar / 4 && m.a0 > w.a0) tie(w, m); last.set(n.i, m); };
-      if (flat) for (let b = first; b < first + bars; b++) for (const n of g.bars[b] ?? []) each(n, n.s); else for (let v = Math.max(vb0, looping || t > bar * 4 ? -99 : 0); v <= vb1; v++) { const m = ((v % bars) + bars) % bars, b = first + m, shift = (v - m) * bar; for (const n of g.bars[b] ?? []) each(n, n.s + shift); }
-    });
-    // 바늘
-    const hand = flat ? Math.PI - ((((t - A) % L) + L) % L) * per : base, hc = goalCol('ink'); if (!sel || flat) fine.add(hand - 0.006, hand + 0.006, 1.0, RIM + 0.1, 0.02, sel ? 0.07 : 0.1, mix(hc, goalCol('text'), 0.92));
-    // 바깥 테: 한 바퀴 동안 실제로 난 소리의 크기가 새겨진다.
-    const cells = 64, now = Math.floor((t / Wt) * cells); if (now !== lastCell) { loudAt[((now % cells) + cells) % cells] = loud; lastCell = now; } else loudAt[((now % cells) + cells) % cells] = Math.max(loudAt[((now % cells) + cells) % cells], loud);
-    for (let k = 0; k < cells; k++) { const d = flat ? Math.PI - (k + 1) * (TAU / cells) : ((now - k) / cells) * TAU - (t / Wt) * TAU + base, i = flat ? k : (((now - k) % cells) + cells) % cells, h = loudAt[i] * (flat ? 1 : 1 - (k / cells) * 0.7); coarse.add(d + 0.012, d + TAU / cells - 0.012, RIM - 0.22, RIM - 0.05, 0, 0.02 + h * 0.45, mix(goalCol('disc'), goalCol('text'), 0.25 + h * 0.6)); }
-    if (run) lanesDraw(t, per, dt); mode = LAYERS.indexOf(sel); progress(t);
+    const bar = song.bar, a0 = win * bar, from = edit ? a0 : t, lz = (at) => (-(at - from) / bar) * unit; shift = edit ? 0 : (t / bar) % 1; const reach = edit ? span() * bar : (56 / unit) * bar, [A, Z] = looping && !edit ? looping : [0, song.bars * bar], len = Z - A;
+    for (const tr of T) {
+      if (tr.under !== null) continue; const c0 = col[tr.layer], off = silent(tr.i), other = edit && tr.i !== sel; if (off && !edit) continue; const pad = L.pad.get(tr.i), c = other ? mix(c0, col.disc, 0.72) : c0, playing = started && e.playing;
+      const vb0 = edit ? win : Math.floor((t - A) / bar) - tr.long, vb1 = edit ? win + span() - 1 : Math.floor((t - A + reach) / bar);
+      for (let v = vb0; v <= vb1; v++) {
+        let b = v, add = 0; if (!edit) { const n = Math.max(1, Math.round(len / bar)), m = ((v % n) + n) % n; if (v < 0 && !looping) continue; b = A / bar + m; add = (v - m) * bar; }
+        for (const [s, d, p, vel] of tr.bars[b] ?? []) {
+          const at = s + add, end = at + d; const live = playing && t >= at && t < (tr.drum ? at + bar / 12 : end);
+          if (live) { if (tr.drum) padLit.set(tr.i, Math.max(padLit.get(tr.i) ?? 0, vel * (1 - (t - at) / (bar / 12)))); else if (!(keyLit.get(p)?.i === sel)) keyLit.set(p, { c: c0, i: tr.i }); const f = fired.get(tr.i); if (f !== at) { fired.set(tr.i, at); if (tr.role === 'kick' && t - at < bar / 8) boom(at); const q = tr.drum ? pad && (pad.a + pad.b) / 2 : L.by.get(p)?.x; if (q !== undefined && q !== false && !edit && t - at < bar / 8 && chips.length < 120) spray(q, mix(c0, HOT, 0.35), tr.layer === 'melody' ? 4 : tr.role === 'hat' ? 1 : 2); } }
+          let z1 = lz(at), z0 = lz(end); if (tr.drum) z0 = z1 - Math.max(0.42, unit / 18); else z0 = Math.min(z0 + 0.1, z1 - 0.28); if (!edit) { if (z0 >= 0) continue; z1 = Math.min(z1, 0); if (z1 < -56) continue; } else if (tr.drum ? !pad : false) continue;
+          const h = other ? 0.08 : tr.drum ? 0.2 + 0.3 * vel : 0.24 + 0.26 * vel, q = live ? mix(c, HOT, 0.55) : c; if (tr.drum) { if (pad) B.notes.add(pad.a + 0.14, pad.b - 0.14, z0, z1, 0, h, q); else if (tr.layer === 'air' && !edit) continue; } else { const k = L.by.get(p); if (k) B.notes.add(k.x - (k.black ? 0.3 : 0.4), k.x + (k.black ? 0.3 : 0.4), z0, z1, k.black ? 0.05 : 0, h + (k.black ? 0.05 : 0), q); }
+        }
+      }
+    }
+    if (edit) { const z = lz(clamp(t, a0, a0 + span() * bar)); B.notes.add(-L.half, L.half, z - 0.05, z + 0.05, 0.1, 0.62, col.text, 1); }
+    // 건반과 패드
+    for (const [k, i] of pressed.values()) { const c = col[T[i]?.layer] ?? col.beat; if (T[i]?.drum) padLit.set(i, 1); else keyLit.set(k, { c, i, hand: true }); }
+    for (const k of L.keys) { const on = keyLit.get(k.p), down = on ? 0.17 : 0, c = on ? mix(on.c, HOT, 0.12) : k.black ? mix(col.ink, [0, 0, 0], 0.2) : [0.965, 0.937, 0.886]; if (k.black) B.keys.add(k.a, k.b, 0.06, 3.7, 0, 0.92 - down * 1.4, c, on ? 0.3 : 0, 1); else B.keys.add(k.a, k.b, 0.06, KEYS, 0, 0.5 - down, c, 0, 1); }
+    for (const d of L.drums) { const v = padLit.get(d.t.i) ?? 0, off = silent(d.t.i), c = off ? mix(col.beat, col.ink, 0.7) : mix(mix(col[d.t.layer], col.ink, d.t.i === sel ? 0 : 0.18), HOT, v * 0.8), sy = 0.62 - v * 0.34; for (const [a, b] of [[0.25, 3], [3.2, KEYS]]) B.keys.add(d.a + 0.06, d.b - 0.06, a, b, 0, a > 1 ? sy * 0.75 : sy, c, 0, 1); }
+    if (L.drums.length && L.keys.length) B.keys.add(L.drums.at(-1).b + 0.2, L.keys[0].a - 0.12, 0.06, KEYS, 0, 0.7, col.ink, 0, 1); heads(t);
   }
-  sea(); for (let i = 0; i < 6; i++) { const k = kicks[i]; disc.kicks[i * 2] = k ? (nowMs - k) / 1000 : 9; disc.kicks[i * 2 + 1] = k ? 1 : 0; }
-  // 가운데 판: 소리의 크기만큼 부푼다.
-  for (let k = 0; k < 12; k++) coarse.add((k * TAU) / 12, ((k + 1) * TAU) / 12, 0, 0.92, 0, 0.12 + loud * 0.14, goalCol('ink'));
-  disc.draw(col, { edge, turn: turn.length ? turn : [0, 0, 0, 0, 0], lit, steps: span() * 16, hot, open: flat ? mode : -1, lanes: sel && song ? lanes(sel).n : 1 }, new Float32Array(ribbon)); meters();
+  for (let i = chips.length - 1; i >= 0; i--) { const p = chips[i]; p.t += dt; p.vy -= dt * 26; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < 0 || p.t > 1.4) { chips.splice(i, 1); continue; } B.land.add(p.x - p.s, p.x + p.s, p.z - p.s, p.z + p.s, p.y, p.y + p.s * 2, p.c, 0.2, 1); }
+  tags(); if (warp < 0.96) land(1 - warp); for (let i = 0; i < 6; i++) { const k = kicks[i]; B.kicks[i * 2] = k ? Math.max(0, ms - k) / 1000 : 9; B.kicks[i * 2 + 1] = k && !edit ? 1 + punch * 1.6 : 0; }
+  const dim = squeeze * 0.5, C = dim > 0.01 || punch > 0.01 ? { ...col, sky: mix(mix(col.sky, col.ink, dim), col.beat, punch * 0.75), disc: mix(mix(col.disc, col.ink, dim * 0.8), col.text, punch * 0.3) } : col;
+  B.draw(C, { unit, shift, fine: edit }, edit ? new Float32Array() : ribbon()); instruments();
 }
-const goalCol = (k) => col[k], goalMix = (l) => col[l];
-/** 이웃한 가락의 음을 띠로 잇는다. */
-function tie(a, b) {
-  const N = 8, w = 0.035, c = mix(b.c, col.ink, 0.18), at = (x) => { const s = x * x * (3 - 2 * x), g = a.a1 + (b.a0 - a.a1) * x; return [g, a.y + (b.y - a.y) * s, a.r + (b.r - a.r) * s]; }; if (b.a0 - a.a1 < 0.001) return;
-  for (let i = 0; i < N; i++) { const p = at(i / N), q = at((i + 1) / N); for (const [v, d] of [[p, -w], [p, w], [q, w], [p, -w], [q, w], [q, -w]]) ribbon.push(v[0], v[1], v[2] + d, ...c); }
+let tagged = null; function tags() { const box = $('tags'); if (tagged !== L) { tagged = L; box.replaceChildren(...L.drums.map((d) => el('span', { textContent: label(d.t.name) }))); } L.drums.forEach((d, i) => { const [x, y] = board.place((d.a + d.b) / 2, 0.5, 4.7), s = box.children[i].style; s.left = `${x}px`; s.top = `${y}px`; }); }
+// ── 곡이 스스로 돌리는 손잡이 ──
+// 적힌 연출(필터 쓸기, 잔향 던지기)이 움직이는 동안 그 손잡이를 판 위에 띄운다. 큰 변화부터 넷까지.
+const LOGX = (lo, hi) => (v) => clamp(Math.log2(Math.max(lo, v) / lo) / Math.log2(hi / lo), 0, 1), kilo = (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Math.round(v)} Hz`), pct = (v) => `${Math.round(v * 100)}%`;
+const AUTO = { lp: ['Filter', (v) => (v <= 0 ? 1 : LOGX(120, 16000)(v)), (v) => (v <= 0 || v > 16000 ? 'open' : kilo(v))], hp: ['Low cut', LOGX(30, 4000), kilo], cut: ['Cutoff', LOGX(120, 16000), kilo], plt: ['Reverb', (v) => v, pct], del: ['Echo', (v) => v, pct], drive: ['Drive', (v) => v, pct], crush: ['Crush', (v) => v, pct], cho: ['Chorus', (v) => v, pct], pha: ['Phaser', (v) => v, pct], fla: ['Flanger', (v) => v, pct], res: ['Resonance', (v) => v, pct], rep: ['Stutter', (v) => (v > 0 ? 1 : 0), (v) => (v > 0 ? 'on' : 'off')], stop: ['Tape stop', (v) => v, pct] };
+const autos = new Map(), slots = Array.from({ length: 4 }, () => { const d = el('div', { className: 'auto' }); d.innerHTML = `<svg viewBox="0 0 46 42"><path class="bg" d="${ARC(0, 1)}"/><path class="on"/><circle cx="23" cy="23" r="13"/><line x1="23" y1="23" x2="23" y2="12"/></svg><b></b><small></small>`; $('autos').append(d); return { d, on: d.querySelector('.on'), line: d.querySelector('line'), name: d.querySelector('b'), num: d.querySelector('small'), key: null }; });
+let hand = 0; addEventListener('pointermove', (ev) => { if (ev.buttons) hand = performance.now(); }, true);
+function motion(ms) {
+  if (!started || !e.song) return; const jumped = Math.abs(e.now.tick - motion.tick) > song.bar; motion.tick = e.now.tick; const mine = ms - hand < 500;
+  const look = (id, who, layer, key, v) => { if (v === undefined) return; const x = AUTO[key][1](v), a = autos.get(id); if (!a) return void autos.set(id, { who, layer, key, x, from: x, at: ms, till: 0, size: 0, v }); a.v = v; a.x = x; if (jumped || !e.playing) { a.from = x; a.at = ms; return; } const d = Math.abs(x - a.from); if (d > 0.035 && !mine) { a.till = ms + 900; a.size = Math.max(a.size * 0.8, d); a.from = x; a.at = ms; } else if (ms - a.at > 1200) { a.from = x; a.at = ms; } };
+  for (const k of ['lp', 'hp', 'rep', 'stop']) look(`m${k}`, 'Song', 'beat', k, e.now.mix[k]); for (const t of T) if (t.under === null && !silent(t.i) && (e.now.parts[t.i]?.loud ?? 0) > 0.002) for (const k of ['lp', 'hp', 'cut', 'plt', 'del', 'drive', 'crush', 'cho', 'pha', 'fla']) look(`${t.i}${k}`, label(t.name), t.layer, k, e.now.parts[t.i]?.[k]);
+  const most = phone() ? 3 : 4, live = [...autos].filter(([, a]) => a.till > ms && e.playing && !edit).sort((p, q) => (q[0][0] === 'm') - (p[0][0] === 'm') || q[1].size - p[1].size).slice(0, most).map((x) => x[0]);
+  for (const s of slots) if (s.key && (!autos.get(s.key) || !(autos.get(s.key).till > ms) || edit || !e.playing)) { s.key = null; s.free = ms; s.d.classList.remove('up'); }
+  for (const id of live) if (!slots.some((s) => s.key === id)) { const s = slots.slice(0, most).find((s) => !s.key && !(ms - s.free < 200)); if (!s) break; const a = autos.get(id); s.key = id; s.x = a.x; s.d.style.setProperty('--c', `var(--${a.layer})`); s.name.textContent = `${a.who} ${AUTO[a.key][0].toLowerCase()}`.replace(/^Song (.)/, (_, c) => `Song ${c}`); s.d.classList.add('up'); }
+  for (const s of slots) if (s.key) { const a = autos.get(s.key); s.x += (a.x - s.x) * 0.35; s.on.setAttribute('d', ARC(0, Math.max(0.001, s.x))); s.line.setAttribute('transform', `rotate(${-135 + s.x * 270} 23 23)`); const n = AUTO[a.key][2](a.v); if (s.num.textContent !== n) s.num.textContent = n; }
 }
-/** 원반 둘레의 바다: 지금 나는 소리의 높낮이가 둘레를 따라 놓이고, 물결로 퍼져 나간다. 낮은 소리가 먼 쪽이다. */
-function sea() {
-  const { coarse } = disc, half = bins, step = Math.PI / half, swell = 1 + Math.min(run?.combo ?? 0, 60) / 75, lo = mix(col.bg, col.ink, 0.2), hi = mix(col.bg, col.disc, 0.62), peak = mix(col.disc, col.chords, 0.55);
-  for (let k = 0; k < REACH; k++) {
-    const r = RIM + 0.12 + k * 0.42 + k * k * 0.008, w = 0.42 + k * 0.016, h = trail[Math.min(trail.length - 1, k * 3)]; if (!h) break; const fade = 0.55 + 0.45 * Math.min(1, k / 6);
-    for (let i = 0; i < half; i++) { const x = h[half - 1 - i], v = Math.round(x * 7) / 7, y = -0.55 + (x * 1.25 * swell + k * 0.012) * fade, c = v > 0.8 ? mix(hi, peak, (v - 0.7) * 2.6 * (1 - k / REACH)) : mix(lo, hi, v * v * 1.1 + (k % 2) * 0.06); for (const s of [1, -1]) { const a = s > 0 ? i * step : -(i + 1) * step; coarse.add(a, a + step, r, r + w, -2, y, c); } }
-  }
+/** 다음 큰 대목까지 얼마나 조여 왔는가 0~1. 마지막 네 마디에서 오른다. */
+const still = matchMedia('(prefers-reduced-motion:reduce)'); let punch = 0, squeeze = 0, lastBar = -1;
+function drama(t, dt) {
+  punch *= Math.exp(-dt * 3.2); let want = 0; if (song && started && e.playing && !edit) { const b = t / song.bar, n = drops.find((s) => s.start > b); if (n && n.start - b < 4) want = (1 - (n.start - b) / 4) ** 2; if (drops.some((s) => lastBar < s.start && b >= s.start && b - lastBar < 0.5)) burst(); lastBar = b; } squeeze += (want - squeeze) * Math.min(1, dt * (want < squeeze ? 14 : 5));
 }
-let lastBoom = -1; function boom(at) { if (at === lastBoom) return; lastBoom = at; kicks.unshift(performance.now()); kicks.length = Math.min(kicks.length, 6); }
-
-// ── 아래 띠 ──
-let fullness = [], paper = null;
-function map() {
-  const c = $('map'), d = Math.min(2, devicePixelRatio || 1), w = (c.width = Math.max(1, Math.round(c.clientWidth * d))), h = (c.height = Math.round(c.clientHeight * d)); if (!song) return;
-  paper = new OffscreenCanvas(w, h); const x = paper.getContext('2d'), all = song.bars * song.bar, row = h / 5, order = ['air', 'melody', 'chords', 'bass', 'beat'], p = palette(genre);
-  order.forEach((l, k) => { const g = G[l], ln = Math.max(1, l === 'beat' || l === 'air' ? g.parts.length : g.hi - g.lo + 1); x.fillStyle = p[l]; const th = Math.max(1.5 * d, (row - 4 * d) / ln); for (const b of g.bars) for (const n of b) { const q = l === 'beat' || l === 'air' ? n.k : n.p - g.lo; x.fillRect((n.s / all) * w, row * (k + 1) - 2 * d - (q + 1) * ((row - 4 * d) / ln), Math.max(d, (n.d / all) * w - 0.5 * d), th); } });
-  const by = song.sections.map((s) => { let n = 0; for (const l of LAYERS) for (let b = s.start; b < s.start + s.bars; b++) n += G[l].bars[b]?.length ?? 0; return n / s.bars; }), top = Math.max(...by, 1); fullness = by.map((v) => v / top);
-  const names = []; for (const s of song.sections) { const n = s.name.replace(/^\d+-/, '').replace(/[_\d].*/, ''), z = names.at(-1); if (z && z.n === n) z.bars += s.bars; else names.push({ n, start: s.start, bars: s.bars }); }
-  $('names').replaceChildren(...names.map((s) => { const b = document.createElement('button'); b.textContent = s.n; b.title = `${s.n}, ${s.bars} bars`; b.style.left = `${(s.start / song.bars) * 100}%`; b.style.width = `${(s.bars / song.bars) * 100}%`; b.dataset.a = s.start; b.dataset.b = s.start + s.bars; b.onclick = () => { if (looping) loopAt(s.start, s.start + s.bars); go(s.start); }; return b; }));
+function burst() { punch = 1; boomAt = -1; const now = performance.now(); kicks.unshift(now, now + 90, now + 180); kicks.length = Math.min(6, kicks.length); for (let i = 0; i < 70; i++) { const x = (Math.random() * 2 - 1) * L.half, c = [col.beat, col.chords, col.melody, col.air][i % 4]; chips.push({ x, y: 0.4, z: -Math.random() * 3, vx: x * 0.35 + (Math.random() - 0.5) * 6, vy: 10 + Math.random() * 15, vz: -Math.random() * 12, s: 0.13 + Math.random() * 0.26, c, t: -0.6 }); } }
+/** 소리의 산: 지금 나는 소리의 높낮이가 좌우로 놓이고, 뒤로 물러나며 식는다. 가운데가 낮은 소리다. */
+function land(k) {
+  const lo = mix(col.sky, col.ink, 0.25), hi = mix(col.sky, col.disc, 0.45), top = mix(col.disc, col.chords, 0.35), w = Math.max(1.9, L.half / 9), rows = 27;
+  for (let r = 0; r < rows; r++) { const far = r / rows, z = KEYS + 2 - r * (2.6 + r * 0.09), dz = 2.6 + (r + 1) * 0.09 + r * 0.09, h = trail[Math.min(trail.length - 1, 2 + r * 4)]; for (let i = 0; i < BINS * 1.7; i++) { const x = i * w; if (x < L.half + 0.3 && z > -63) { if (x + w <= L.half + 0.3) continue; } const bin = Math.min(BINS - 1, Math.max(0, z > -63 ? Math.floor((x - L.half) / w) + 1 : i)), v = h[bin] * (i > BINS ? 0.6 : 1), y = -0.5 + v * (0.9 + 7 * far * far + (z <= -63 ? 3 : 0)) * k, q = Math.round(v * 6) / 6, c = q > 0.75 ? mix(hi, top, (q - 0.7) * 3) : mix(lo, hi, q * 1.25 + (r % 2) * 0.05); const a = Math.max(x, z > -63 ? L.half + 0.3 : 0); board.land.add(a, x + w, z - dz, z, -3, y, c, 0, 1); board.land.add(-x - w, -a, z - dz, z, -3, y, c, 0, 1); } }
 }
-function progress(t) {
-  const c = $('map'), x = c.getContext('2d'), w = c.width, h = c.height, all = song.bars * song.bar; if (!paper || paper.width !== w) return; x.clearRect(0, 0, w, h); const sh = (a, b, f) => { x.fillStyle = f; x.fillRect((a / all) * w, 0, ((b - a) / all) * w, h); };
-  if (sel) sh(win * song.bar, (win + span()) * song.bar, 'rgba(255,255,255,.2)'); else if (looping) sh(...looping, 'rgba(255,255,255,.14)'); x.drawImage(paper, 0, 0); x.fillStyle = '#f6efe2'; x.fillRect((t / all) * w - 1.5, 0, 3, h);
-  const bar = t / song.bar; for (const b of $('names').children) b.classList.toggle('now', bar >= +b.dataset.a && bar < +b.dataset.b);
-}
-function go(bar) { if (!song) return; cold = bar * song.bar; if (e.song && starting) { e.go(bar * song.bar, false); e.now.tick = bar * song.bar; } if (sel) { win = clamp(Math.floor(bar / span()) * span(), 0, song.bars - span()); shown(); } }
-{ const c = $('map'); let on = false; const to = (ev) => { const r = c.getBoundingClientRect(); go(Math.floor(clamp((ev.clientX - r.left) / r.width, 0, 0.999) * song.bars)); }; c.onpointerdown = (ev) => { if (!song) return; on = true; c.setPointerCapture(ev.pointerId); if (looping && !sel) setLoop(false); to(ev); }; c.onpointermove = (ev) => { if (on) to(ev); }; c.onpointerup = c.onpointercancel = () => (on = false); }
-function loopAt(a, b) { looping = [a * song.bar, b * song.bar]; if (!sel) e.cycle(...looping); }
-function setLoop(on) { if (!song) return; if (on) { const b = tickNow() / song.bar, n = [...$('names').children].find((x) => b >= +x.dataset.a && b < +x.dataset.b); if (n) loopAt(+n.dataset.a, +n.dataset.b); } else { looping = null; if (!sel) e.cycle(0, 0); } $('loop').setAttribute('aria-pressed', !!looping); }
-$('loop').onclick = () => setLoop(!looping);
-
-// ── 말 ──
-let hush = 0; function say(text, ms = 2600) { $('say').textContent = text; $('say').classList.add('up'); clearTimeout(hush); hush = setTimeout(() => $('say').classList.remove('up'), ms); }
-const KEYS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], NAMES = { dnb: 'Drum & bass', futurebass: 'Future bass', twostep: 'Two-step', vocaloid: 'Vocaloid style' }, nice = (g) => NAMES[g] ?? g[0].toUpperCase() + g.slice(1);
-function facts() {
-  $('title').textContent = song?.title ?? 'Jangdan Studio'; $('style').textContent = nice(genre); $('facts').textContent = song ? `${Math.round(song.tempo)} BPM  ${KEYS[((song.key.tonic % 12) + 12) % 12]} ${song.key.minor ? 'minor' : 'major'}` : '';
-  pal = palette(genre); goal = numbers(pal); for (const [k, v] of Object.entries(pal)) document.documentElement.style.setProperty(`--${k}`, v); $('undo').disabled = !e?.takes; document.title = song ? `${song.title}, Jangdan Studio` : 'Jangdan Studio';
+/** 음이 닿는 선에 선 파형. 지금 나는 소리 그대로다. */
+function ribbon() {
+  const N = 220, out = new Float32Array((N * 2) * 36), c = col.text, d = mix(col.text, col.ink, 0.35); let o = 0; if (!started) return new Float32Array(); let s0 = 0; for (let i = 1; i < 700; i++) if (wave[i - 1] <= 0 && wave[i] > 0) { s0 = i; break; }
+  const at = (i) => { const x = i / N, v = wave[s0 + Math.floor(x * 1200)] ?? 0; return [-L.half + x * 2 * L.half, 1.0 + clamp(v * 2.6, -0.9, 2.6) * Math.min(1, x * 8, (1 - x) * 8)]; };
+  for (let i = 0; i < N; i++) { const [x0, y0] = at(i), [x1, y1] = at(i + 1), w = 0.075; for (const [q, zz, cc, a, b] of [[0, -0.02, c, w, -w], [1, -0.1, d, w * 1.9, -w * 1.9]]) for (const [x, y] of [[x0, y0 + b], [x1, y1 + b], [x1, y1 + a], [x0, y0 + b], [x1, y1 + a], [x0, y0 + a]]) { out[o++] = x; out[o++] = y; out[o++] = zz; out[o++] = cc[0]; out[o++] = cc[1]; out[o++] = cc[2]; } } return out;
 }
 
-// ── 겹의 줄 ──
-const row = {};
-for (const l of LAYERS) {
-  const r = document.createElement('div'); r.className = 'row'; r.style.setProperty('--c', `var(--${l})`);
-  r.innerHTML = `<div class="head"><span class="dot"></span><button class="name" aria-expanded="false">${LABEL[l]}</button><button class="icon roll" aria-label="${TELL[l]}" title="${TELL[l]}">${ICON.roll}</button><button class="icon mute" aria-label="Mute ${LABEL[l]}">${ICON.on}</button></div><div class="more" hidden></div>`;
-  $('rows').append(r); row[l] = { el: r, more: r.querySelector('.more'), dot: r.querySelector('.dot'), name: r.querySelector('.name'), mute: r.querySelector('.mute') };
-  row[l].name.onclick = () => (sel === l ? close() : open(l)); r.querySelector('.roll').onclick = () => roll(l); row[l].mute.onclick = () => mute(l);
-  r.onpointerenter = () => (hot = LAYERS.indexOf(l)); r.onpointerleave = () => (hot = -1);
+// ── 모듈 ──
+const val = (key) => e?.now?.parts[sel]?.[key], held = {};
+/** 연주 중에 돌리는 동안은 소리만, 손을 떼면 곡 전체에 적는다. */
+const nudge = (key, v) => { held[key] = v; if (e?.song && sel >= 0) for (const i of T[sel].with) if (!e.muted(i) || key !== 'vol') e.nudge(i, key, v); };
+const settle = (...keys) => { for (const key of keys) { const v = held[key]; if (v === undefined || !e?.song || sel < 0) continue; for (const i of T[sel].with) e.fix(i, key, v); delete held[key]; } };
+const reset = (...keys) => { if (e?.song && sel >= 0) for (const key of keys) for (const i of T[sel].with) e.clear(i, key); };
+const cur = (key) => held[key] ?? val(key) ?? 0;
+const KNOB = { det: ['Detune', 0, 45], sub: ['Sub', 0, 1], glide: ['Glide', 0, 0.3], vib: ['Vibrato', 0, 90], vol: ['Volume', -24, 9], pan: ['Pan', -1, 1], drive: ['Drive', 0, 1], crush: ['Crush', 0, 1], cho: ['Chorus', 0, 1], pha: ['Phaser', 0, 1], fla: ['Flanger', 0, 1], del: ['Echo', 0, 0.8], plt: ['Reverb', 0, 1], duck: ['Pump', 0, 1] };
+const dials = [];
+function knob(key, into, synthOnly) {
+  const [name, lo, hi] = KNOB[key], k = el('div', { className: 'knob', tabIndex: 0, title: `${name}. Drag up or down, double-click to reset` }); k.setAttribute('role', 'slider'); k.setAttribute('aria-label', name); k.setAttribute('aria-valuemin', lo); k.setAttribute('aria-valuemax', hi); k.innerHTML = `<svg viewBox="0 0 46 42"><path class="arc bg" d="${ARC(0, 1)}"/><path class="arc on"/><circle cx="23" cy="23" r="13"/><line x1="23" y1="23" x2="23" y2="13"/></svg>${name}`; const on = k.querySelector('.on'), line = k.querySelector('line'), zero = lo < 0 ? -lo / (hi - lo) : 0; let g = null, was = -1;
+  const pos = () => clamp((cur(key) - lo) / (hi - lo), 0, 1); k.onpointerdown = (ev) => { ev.preventDefault(); k.focus({ preventScroll: true }); if (!ready()) return; k.setPointerCapture(ev.pointerId); g = { y: ev.clientY, x: ev.clientX, v: pos(), moved: false }; }; k.onpointermove = (ev) => { if (!g) return; const d = g.y - ev.clientY + (ev.clientX - g.x); if (!g.moved && Math.abs(d) < 3) return; g.moved = true; nudge(key, lo + clamp(g.v + d / 150, 0, 1) * (hi - lo)); }; k.onpointerup = k.onpointercancel = () => { if (g?.moved) settle(key); g = null; };
+  k.ondblclick = () => reset(key); let wh = 0; k.addEventListener('wheel', (ev) => { ev.preventDefault(); if (!started) return; nudge(key, lo + clamp(pos() - Math.sign(ev.deltaY) * 0.03, 0, 1) * (hi - lo)); clearTimeout(wh); wh = setTimeout(() => settle(key), 250); }, { passive: false }); k.onkeydown = (ev) => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key]; if (!d || !started) return; ev.preventDefault(); ev.stopPropagation(); nudge(key, lo + clamp(pos() + d * 0.04, 0, 1) * (hi - lo)); settle(key); };
+  dials.push({ k, synthOnly, draw() { const x = pos(); if (Math.abs(x - was) < 0.002) return; was = x; on.setAttribute('d', ARC(Math.min(x, zero), Math.max(x, zero) + 0.001)); line.setAttribute('transform', `rotate(${-135 + x * 270} 23 23)`); k.setAttribute('aria-valuenow', cur(key).toFixed(2)); } }); into.append(k);
 }
-function rows() { for (const l of LAYERS) { const g = G[l], R = row[l], off = !!g?.all.length && g.all.every((i) => e.muted(i)); R.el.classList.toggle('off', off); R.el.classList.toggle('none', !g?.parts.length); R.el.classList.toggle('sel', sel === l); R.name.setAttribute('aria-expanded', sel === l); R.mute.innerHTML = off ? ICON.off : ICON.on; } }
-function meters() { if (!e?.song || !G.beat) return; for (const l of LAYERS) { let m = 0; for (const i of G[l].all) m = Math.max(m, e.now.parts[i]?.loud ?? 0); row[l].dot.style.transform = `scaleY(${(0.35 + 0.65 * clamp(m * 2.4, 0, 1)).toFixed(3)})`; } }
-function mute(l, on) { if (!e?.song) return; const all = G[l].all, want = on ?? !all.every((i) => e.muted(i)); for (const i of all) e.mute(i, want); rows(); if (sel === l) panel(); }
-/** 믹서의 손잡이 셋. 값은 곡 전체에 적힌다. */
-const DIAL = {
-  vol: { name: 'Volume', min: -18, max: 9, def: 0, to: (x) => x, tell: (x) => `${x > 0 ? '+' : ''}${x.toFixed(0)} dB` },
-  lp: { name: 'Brightness', min: 0, max: 1, def: 1, to: (x) => 250 * 2 ** (x * 6.1) },
-  plt: { name: 'Space', min: 0, max: 1, def: null, to: (x) => x * 0.9 },
-};
-const dialed = {}; // `${겹} ${손잡이}` → 0~1 자리. 곡이 바뀌면 비운다
-function panel() {
-  const box = row[sel].more, l = sel, g = G[l]; box.replaceChildren();
-  for (const [key, d] of Object.entries(DIAL)) {
-    const lab = document.createElement('label'), inp = document.createElement('input'), had = dialed[`${l} ${key}`], first = g.parts[0]; inp.type = 'range'; inp.min = d.min; inp.max = d.max; inp.step = 0.01; const def = d.def ?? clamp((e.now.parts[first]?.[key] ?? 0.2) / 0.9, 0, 1); inp.value = had ?? def; const paint = () => inp.style.setProperty('--v', `${((inp.value - d.min) / (d.max - d.min)) * 100}%`); paint();
-    inp.oninput = () => { paint(); const v = d.to(+inp.value); if (!e.song) return; for (const i of g.all) if (!e.muted(i)) e.nudge(i, key, v); }; inp.onchange = () => { if (!e.song) return; const x = +inp.value, back = Math.abs(x - def) < 0.02 && (key !== 'plt'); for (const i of g.all) back ? e.clear(i, key) : e.fix(i, key, d.to(x)); if (back) delete dialed[`${l} ${key}`]; else dialed[`${l} ${key}`] = x; };
-    inp.ondblclick = () => { inp.value = def; paint(); for (const i of g.all) e.clear(i, key); delete dialed[`${l} ${key}`]; }; lab.append(d.name, inp); box.append(lab);
-  }
-  if (l === 'chords' && song.chords.length) chordRow(box);
-  const pair = document.createElement('div'), solo = document.createElement('button'), mu = document.createElement('button'), re = document.createElement('button'); pair.className = 'pair'; solo.textContent = 'Solo'; solo.setAttribute('aria-pressed', e.soloed.length > 0); solo.onclick = () => { if (!e.song) return; e.solo(e.soloed.length ? null : g.all, -60); solo.setAttribute('aria-pressed', e.soloed.length > 0); };
-  mu.textContent = 'Mute'; mu.setAttribute('aria-pressed', g.all.every((i) => e.muted(i))); mu.onclick = () => mute(l); re.textContent = 'Rewrite'; re.onclick = () => roll(l); pair.append(solo, mu, ...(phone() ? [re] : [])); box.append(pair);
+for (const k of ['det', 'sub', 'glide', 'vib']) knob(k, $('k-synth'), true); for (const k of ['drive', 'crush', 'cho', 'pha', 'fla', 'del', 'plt', 'duck', 'pan', 'vol']) knob(k, $('k-fx')); $('k-fx').style.setProperty('--k', 'var(--beat)');
+const ready = () => { if (started && e.song) return true; say('Press play first'); return false; };
+const chipRow = (into, list, f) => list.map(([name, v]) => { const b = el('button', { textContent: name, onclick: () => ready() && f(v) }); b.dataset.v = v; into.append(b); return b; });
+const setAll = (o) => { for (const [k, v] of Object.entries(o)) nudge(k, v); settle(...Object.keys(o)); };
+chipRow($('waves'), [['Saw', 0], ['Pulse', 1], ['Tri', 2], ['Sine', 3], ['Sync', 4], ['FM', 5]], (v) => setAll({ wave: v }));
+chipRow($('shapes'), [['Pluck', 0], ['Keys', 1], ['Pad', 2]], (v) => setAll([{ a: 0.002, d: 0.16, s: 0, r: 0.12 }, { a: 0.004, d: 0.7, s: 0.35, r: 0.25 }, { a: 0.45, d: 0.6, s: 0.9, r: 1.1 }][v]));
+chipRow($('kinds'), [['Low', 0], ['Steep', 1], ['Band', 2], ['High', 3], ['Notch', 4], ['Comb', 5], ['Acid', 6]], (v) => { const o = { flt: v }; if (cur('cut') > 9000) o.cut = 1800; setAll(o); });
+const drag = (c, down, move, up) => { let on = false; const at = (ev) => { const r = c.getBoundingClientRect(); return [clamp((ev.clientX - r.left) / r.width, 0, 1), clamp((ev.clientY - r.top) / r.height, 0, 1)]; }; c.onpointerdown = (ev) => { if (!ready()) return; ev.preventDefault(); on = true; c.setPointerCapture(ev.pointerId); down(...at(ev)); }; c.onpointermove = (ev) => on && move(...at(ev)); c.onpointerup = c.onpointercancel = () => { if (on) { on = false; up(); } }; };
+// 엔벨로프: 네 점을 끈다. 가로는 제곱근 눈금이라 짧은 시간도 잡힌다.
+const TA = (s) => Math.sqrt(clamp(s, 0, 2) / 2) * 0.27, AT = (x) => 2 * (clamp(x, 0, 0.27) / 0.27) ** 2, shape = () => { const a = TA(cur('a')), d = a + TA(cur('d')), h = d + 0.14, r = h + TA(cur('r')), s = clamp(cur('s'), 0, 1); return { a, d, h, r, s }; }; let grab = null;
+drag($('adsr'), (x, y) => { const q = shape(), pts = { a: [q.a, 0.1], d: [q.d, 0.9 - q.s * 0.8], r: [q.r, 0.9] }; grab = Object.entries(pts).map(([k, p]) => [k, Math.hypot(p[0] - x, (p[1] - y) * 0.6)]).sort((m, n) => m[1] - n[1])[0][0]; }, (x, y) => { const q = shape(); if (grab === 'a') nudge('a', Math.max(0.001, AT(x))); else if (grab === 'd') { nudge('d', Math.max(0.01, AT(x - q.a))); nudge('s', clamp((0.9 - y) / 0.8, 0, 1)); } else nudge('r', Math.max(0.01, AT(x - q.h))); }, () => settle('a', 'd', 's', 'r')); $('adsr').ondblclick = () => reset('a', 'd', 's', 'r');
+// 필터: 타악은 파트 전체의 로우패스를, 신스는 목소리마다의 필터를 돌린다.
+const FK = () => (T[sel]?.drum ? ['lp', 'lpq'] : ['cut', 'res']), HZ = (x) => 60 * 2 ** (x * 8.2), XF = (f) => clamp(Math.log2(Math.max(60, f) / 60) / 8.2, 0, 1); drag($('curve'), (x, y) => { const [c, r] = FK(); nudge(c, HZ(x)); nudge(r, clamp((0.72 - y) / 0.65, 0, 0.95)); }, (x, y) => { const [c, r] = FK(); nudge(c, HZ(x)); nudge(r, clamp((0.72 - y) / 0.65, 0, 0.95)); }, () => settle(...FK())); $('curve').ondblclick = () => reset(...FK(), 'flt');
+function sized(c) { const d = Math.min(2, devicePixelRatio || 1), w = Math.max(1, Math.round(c.clientWidth * d)), h = Math.max(1, Math.round(c.clientHeight * d)); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const x = c.getContext('2d'); x.clearRect(0, 0, w, h); return [x, w, h, d]; }
+const trace = (x, w, h, d, a, n, g, c, thick = 2.4) => { let s = 0; for (let i = 1; i < a.length - n; i++) if (a[i - 1] <= 0 && a[i] > 0) { s = i; break; } x.beginPath(); for (let i = 0; i <= w; i += 2) { const v = a[s + Math.floor((i / w) * n)] ?? 0; x.lineTo(i, h / 2 - clamp(v * g, -1, 1) * h * 0.44); } x.strokeStyle = c; x.lineWidth = thick * d; x.lineJoin = 'round'; x.stroke(); };
+let zoom = 1; const css = (k) => pal[k];
+function instruments() {
+  if (!song) return; const t = T[sel], c = css(t?.layer ?? 'chords'), drum = !!t?.drum;
+  { const [x, w, h, d] = sized($('master')); if (started && w > 20) { if (spec) { const n = 40, bw = w / n; x.fillStyle = css('disc'); for (let i = 0; i < n; i++) { const a = Math.floor(3 * 2 ** (i * 0.205)), v = spec[Math.min(a, spec.length - 1)] / 255; x.fillRect(i * bw, h - v * h, bw - 1.5 * d, v * h); } } trace(x, w, h, d, wave, 900, 1.5, css('text'), 2); } }
+  if (!phone() || inView('synth')) { const [x, w, h, d] = sized($('scope')); x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = d; x.beginPath(); for (let i = 1; i < 8; i++) { x.moveTo((i * w) / 8, 0); x.lineTo((i * w) / 8, h); } for (let i = 1; i < 4; i++) { x.moveTo(0, (i * h) / 4); x.lineTo(w, (i * h) / 4); } x.stroke(); const s = e.scope?.of === sel ? e.scope.scope : null; if (s) { let m = 0; for (const v of s) m = Math.max(m, Math.abs(v)); const want = m > 0.0005 ? 0.85 / m : zoom; zoom += (Math.min(want, 60) - zoom) * (want < zoom ? 0.5 : 0.03); trace(x, w, h, d, s, 1100, zoom, c, 3); } else { x.fillStyle = c; x.fillRect(0, h / 2 - 1.5 * d, w, 3 * d); } }
+  if (!phone() || inView('env')) { const [x, w, h, d] = sized($('adsr')), q = shape(), Y = (v) => (0.9 - v * 0.8) * h; x.globalAlpha = drum ? 0.25 : 1; x.beginPath(); x.moveTo(0, Y(0)); x.lineTo(q.a * w, Y(1)); for (let i = 1; i <= 12; i++) { const u = i / 12; x.lineTo((q.a + (q.d - q.a) * u) * w, Y(q.s + (1 - q.s) * Math.exp(-3.5 * u) * (1 - u * 0.03))); } x.lineTo(q.d * w, Y(q.s)); x.lineTo(q.h * w, Y(q.s)); for (let i = 1; i <= 12; i++) { const u = i / 12; x.lineTo((q.h + (q.r - q.h) * u) * w, Y(q.s * Math.exp(-3.5 * u) * (1 - u))); } x.fillStyle = `${css('air')}55`; x.fill(); x.strokeStyle = css('air'); x.lineWidth = 3 * d; x.lineJoin = 'round'; x.stroke(); x.fillStyle = css('text'); for (const [a, b] of [[q.a, 1], [q.d, q.s], [q.r, 0]]) { x.beginPath(); x.arc(a * w, Y(b), 6 * d, 0, 7); x.fill(); } x.globalAlpha = 1; }
+  if (!phone() || inView('filter')) { const [x, w, h, d] = sized($('curve')), [fk, rk] = FK(), f = cur(fk) > 0 ? cur(fk) : 18000, res = clamp(cur(rk), 0, 1), kind = drum ? 1 : Math.round(cur('flt')); if (spec) { x.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 48; i++) { const hz = HZ(i / 48), v = spec[Math.min(spec.length - 1, Math.round(hz / 11.72))] / 255; x.fillRect((i / 48) * w, h - v * h * 0.8, w / 48 - d, v * h * 0.8); } }
+    const Q = 0.7 + res * res * 14, G = (hz) => { const r = hz / f, b = Math.sqrt((1 - r * r) ** 2 + (r / Q) ** 2); return kind === 0 ? 1 / b : kind === 1 || kind === 6 ? 1 / b / Math.sqrt(1 + r ** 4) : kind === 2 ? r / Q / b * (0.7 + res) : kind === 3 ? (r * r) / b : kind === 4 ? Math.abs(1 - r * r) / b : 0.35 / Math.sqrt(1 + (0.3 + res * 0.65) ** 2 - 2 * (0.3 + res * 0.65) * Math.cos(2 * Math.PI * r)); }; x.beginPath(); x.moveTo(0, h); for (let i = 0; i <= w; i += 2) x.lineTo(i, clamp(0.32 - Math.log10(G(HZ(i / w)) + 1e-4) * 0.42, 0.03, 1) * h); x.lineTo(w, h); x.fillStyle = `${css('chords')}44`; x.fill(); x.strokeStyle = css('chords'); x.lineWidth = 3 * d; x.stroke();
+    // 곡이 스스로 거는 파트의 로우패스.
+    const lp = drum ? 0 : cur('lp'); if (lp > 0 && lp < 16000) { const q2 = 0.7 + cur('lpq') ** 2 * 10; x.beginPath(); for (let i = 0; i <= w; i += 2) { const r = HZ(i / w) / lp; x.lineTo(i, clamp(0.32 - Math.log10(1 / Math.sqrt((1 - r * r) ** 2 + (r / q2) ** 2) + 1e-4) * 0.42, 0.03, 1) * h); } x.strokeStyle = css('beat'); x.setLineDash([7 * d, 5 * d]); x.stroke(); x.setLineDash([]); }
+    const px = XF(f) * w, py = (0.72 - res * 0.65) * h; x.fillStyle = css('text'); x.beginPath(); x.arc(px, py, 7 * d, 0, 7); x.fill(); const s = f >= 17500 ? 'open' : f >= 1000 ? `${(f / 1000).toFixed(1)} kHz` : `${Math.round(f)} Hz`; if ($('hz').textContent !== s) $('hz').textContent = s; }
+  { const plain = !drum && cur('wave') >= 0; if ($('waves').children[0].disabled === plain) { $('waves').style.opacity = plain ? 1 : 0.3; for (const b of $('waves').children) b.disabled = !plain; } }
+  for (const d of dials) d.draw(); for (const [id, key] of [['waves', 'wave'], ['kinds', 'flt']]) { const v = Math.round(cur(key)); for (const b of $(id).children) if ((b.getAttribute('aria-pressed') === 'true') !== (+b.dataset.v === v && !drum)) press(b, +b.dataset.v === v && !drum); }
+  if (!phone() || inView('jam')) { const [x, w, h, d] = sized($('xy')); x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = d; x.beginPath(); for (let i = 1; i < 6; i++) { x.moveTo((i * w) / 6, 0); x.lineTo((i * w) / 6, h); x.moveTo(0, (i * h) / 6); x.lineTo(w, (i * h) / 6); } x.stroke(); x.fillStyle = css('beat'); if (!xyOn) { const m = e.now.mix, a = m.lp > 0 && m.lp < 16500 ? 0.46 * clamp(Math.log2(m.lp / 180) / 6.5, 0, 1) : m.hp > 35 ? 0.54 + 0.46 * clamp(Math.log2(m.hp / 30) / 7, 0, 1) : 0.5; xy[0] += (a - xy[0]) * 0.3; xy[1] += ((a === 0.5 ? 0.5 : 1 - m.res / 0.8) - xy[1]) * 0.3; } const s = 11 * d * (1 + loud * 2.5); x.beginPath(); x.arc(xy[0] * w, xy[1] * h, s, 0, 7); x.fill(); if (!xyOn) { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = `${13 * d}px "Do Hyeon"`; x.textAlign = 'center'; x.fillText('Song filter', w / 2, h - 8 * d); } }
+  for (const r of rows) { const v = e.now.parts[r.i]?.loud ?? 0; r.lv.style.transform = `scaleX(${clamp(v * 3, 0, 1).toFixed(3)})`; }
 }
-let picked = -1;
-function chordRow(box) {
-  const wrap = document.createElement('div'), moods = document.createElement('div'); wrap.className = 'chords'; moods.className = 'moods'; const a = win * song.bar, b = a + span() * song.bar; let list = song.chords.map((c, i) => [c, i]).filter(([c]) => c[0] < b && c[0] + c[1] > a); if (!list.length) return;
-  for (const [c, i] of list) { const q = document.createElement('button'); q.textContent = c[2]; q.dataset.i = i; q.setAttribute('aria-pressed', picked === i); q.onclick = async () => { picked = i; for (const z of wrap.children) z.setAttribute('aria-pressed', z === q); const o = await e.offers(i); moods.replaceChildren(...o.slice(0, 6).map(([how, name]) => { const m = document.createElement('button'); m.innerHTML = `<span></span><i></i>`; m.firstChild.textContent = how; m.lastChild.textContent = name; m.onclick = async () => { e.mark(); await e.swap(i, name, true); say(`${c[2]} is now ${name}`); picked = -1; }; return m; })); }; wrap.append(q); }
-  box.append(wrap, moods);
-}
+const inView = (id) => { const r = $(id).getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; };
+// 연주: 코드 패드, 곡 전체의 필터, 끊기와 멈추기
+let xy = [0.5, 0.5], xyOn = false; const bend = (x, y) => { xy = [x, y]; e.nudge(-1, 'lp', x < 0.46 ? 180 * 2 ** ((x / 0.46) * 6.5) : null); e.nudge(-1, 'hp', x > 0.54 ? 30 * 2 ** (((x - 0.54) / 0.46) * 7) : null); e.nudge(-1, 'res', (1 - y) * 0.8); }; drag($('xy'), (x, y) => { xyOn = true; bend(x, y); }, bend, () => { xyOn = false; xy = [0.5, 0.5]; for (const k of ['lp', 'hp', 'res']) e.nudge(-1, k, null); });
+const holdB = (name, on, off) => { const b = el('button', { textContent: name }); b.onpointerdown = (ev) => { if (!ready()) return; b.setPointerCapture(ev.pointerId); b.classList.add('on'); on(); }; b.onpointerup = b.onpointercancel = () => { if (b.classList.contains('on')) { b.classList.remove('on'); off(); } }; $('hold').append(b); }; let brake = 0;
+holdB('Stutter', () => e.nudge(-1, 'rep', 2), () => e.nudge(-1, 'rep', null)); holdB('Roll', () => e.nudge(-1, 'rep', 0.5), () => e.nudge(-1, 'rep', null)); holdB('Tape stop', () => { let s = 0; clearInterval(brake); brake = setInterval(() => { s = Math.min(1, s + 0.05); e.nudge(-1, 'stop', s); }, 30); }, () => { clearInterval(brake); e.nudge(-1, 'stop', null); });
+let arpOn = false; const arpB = el('button', { textContent: 'Arpeggio', onclick() { if (!ready()) return; arpOn = !arpOn; press(arpB, arpOn); for (const t of T) if (!t.drum && t.under === null) e.arp(t.i, arpOn ? { order: 'updown', every: 240, octaves: 2 } : null); } }); press(arpB, false); $('hold').append(arpB);
+function chordPads() { $('pads').replaceChildren(...(song?.palette ?? []).slice(0, 8).map((c, k) => { const b = el('button', { textContent: c.name.replace(/^([A-G])b/, '$1♭') }); b.onpointerdown = (ev) => { b.setPointerCapture(ev.pointerId); strum(k, true); }; b.onpointerup = b.onpointercancel = () => strum(k, false); return b; })); }
+function strum(k, on) { const c = song?.palette[k], i = keyed(); if (!c || i < 0) return; if (on && !ready()) return; $('pads').children[k]?.classList.toggle('on', on); for (const p of c.notes) on ? down(`c${k}-${p}`, p, i) : up(`c${k}-${p}`); }
 
-// ── 펼치고 접기 ──
-async function regrow(f) { growTo = 0; await sleep(still ? 0 : 170); f(); growTo = 1; }
-function open(l) {
-  if (!e?.song) { say('Press play first'); return; } if (!G[l].parts.length) { say(`This song has no ${LABEL[l].toLowerCase()}`); return; } const was = sel; if (was) { row[was].more.hidden = true; if (e.soloed.length) e.solo(null); } sel = l; document.body.classList.add('open'); $('shift').hidden = false; $('stage').classList.add('edit');
-  regrow(() => { if (!flat) { flat = true; const b = Math.floor(tickNow() / song.bar); win = nearest(l, Math.floor(b / span()) * span()); } else win = nearest(l, win); shown(); });
-}
-/** 이 겹이 울리는 가장 가까운 자리. */
-function nearest(l, from) { const S = span(), has = (w) => { for (let b = w; b < w + S; b++) if (G[l].bars[b]?.length) return true; return false; }; from = clamp(from, 0, Math.max(0, song.bars - S)); for (let k = 0; k < song.bars; k += S) { if (from + k < song.bars && has(from + k)) return from + k; if (from - k >= 0 && has(from - k)) return from - k; } return from; }
-function shown() { if (!sel) return; for (const l of LAYERS) row[l].more.hidden = l !== sel; picked = -1; if (G[sel]) G[sel].list = null; $('where').textContent = span() > 1 ? `Bars ${win + 1} to ${win + span()}` : `Bar ${win + 1}`; const a = win * song.bar, b = a + span() * song.bar, t = tickNow(); e.cycle(a, b); if (t < a || t >= b) e.go(a, false); panel(); rows(); }
-function close() { if (!sel) return; row[sel].more.hidden = true; sel = null; if (e.soloed.length) e.solo(null); document.body.classList.remove('open'); $('shift').hidden = true; $('stage').classList.remove('edit'); regrow(() => { flat = false; if (looping) e.cycle(...looping); else e.cycle(0, 0); }); rows(); }
-$('prev').innerHTML = ICON.left; $('nextbars').innerHTML = ICON.right; $('done').onclick = close; const step = (d) => { win = clamp(win + d * span(), 0, song.bars - span()); shown(); }; $('prev').onclick = () => step(-1); $('nextbars').onclick = () => step(1);
-
-// ── 새로 짓기 ──
-async function work(list, f, text) {
-  if (busy || !e?.song) { if (!e?.song) say('Press play first'); return false; } busy = list; for (const l of list) { spin[l].on = !still; spin[l].hold = false; row[l].el.classList.add('busy'); }
-  try { const ok = await f(); if (ok === false) say('Nothing new to try there'); else if (text) say(text); return true; } catch (x) { console.error(x); say("That didn't work. Try again"); return false; }
-  finally { for (const l of list) { const s = spin[l]; s.on = false; s.land = Math.ceil(s.off / TAU + 0.25); if (still) s.off = s.land = 0; row[l].el.classList.remove('busy'); } busy = null; facts(); }
-}
-function roll(l) { if (l === 'chords') return work(['chords', 'bass'], rechord, TELL.chords); return work(SEED[l] === 'rhythm' ? ['beat', 'bass'] : [l], () => e.roll(SEED[l]), TELL[l]); }
-/** 조와 가락은 두고 그 밑의 코드 여섯 할을 갈아 끼운다. */
-async function rechord() {
-  if (!song.chords.length) return false; await sleep(500); e.mark(); const names = [...new Set(song.chords.map((c) => c[2]))], dice = names.map((n) => [Math.random(), n]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).slice(0, Math.max(1, Math.ceil(names.length * 0.6))); let n = 0;
-  for (const name of dice) { const k = e.song.chords.findIndex((c) => c[2] === name); if (k < 0) continue; const o = (await e.offers(k)).filter((x) => x[1] !== name); if (o.length) { await e.swap(k, o[Math.floor(Math.random() * o.length)][1], true); n++; } } return n > 0;
-}
-$('sounds').onclick = () => work(LAYERS, () => e.roll('sound'), 'Same notes, new sounds'); $('form').onclick = () => { if (sel) close(); return work(LAYERS, () => e.roll('form', 'direct'), 'Same tune, new arrangement'); };
-async function fresh(g = genre) {
-  if (busy) return; if (!e?.song) return begin(true); if (sel) close(); setLoop(false); $('new').disabled = true; $('new').textContent = e.stocked && g === genre ? 'New song' : 'Writing…';
-  const was = genre; await work(LAYERS, async () => { const s = await e.next(g, firstDrop); if (!s) return; genre = e.genre ?? g; if (!e.playing) { go(firstDrop(s)); await play(); } }, null); $('new').disabled = false; $('new').textContent = 'New song'; if (genre !== was) facts(); stock();
-}
-const stock = () => e.stock(genre).catch(() => {});
-$('new').onclick = () => fresh();
-
-// ── 재생 ──
-async function play() { await e.play(); icon(); }
-function icon() { const on = !!e?.playing; $('play').innerHTML = on ? ICON.pause : ICON.play; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); }
-async function begin() { if (starting) return starting; return (starting = (async () => { e.ctx.resume().catch(() => {}); while (!e.song) await sleep(20); e.go(cold); e.now.tick = cold; await play(); rows(); facts(); stock(); say(phone() ? 'Spin a ring to rewrite it. Tap it to edit' : 'Spin a ring to rewrite it. Click it to edit the notes', 6000); })()); }
-$('play').onclick = () => { if (!song) return; if (!e.song || !starting) return begin(); if (e.playing) { e.pause(); icon(); } else play(); };
-
-// ── 놀이 ──
-// 고리 넷이 레인이다. 맞히면 그 겹이 또렷이 울리고, 놓치면 다음에 맞힐 때까지 먹먹해진다.
-const REWARD = ['melody', 'chords', 'beat'], EVERY = 24; let given = 0, dull = {}, tickWas = 0;
-const msPer = () => 60000 / song.tempo / (song.bar / 4);
-function muffle(l, on) { if (!!dull[l] === on || !G[l]) return; dull[l] = on; for (const i of G[l].all) { if (e.muted(i)) continue; e.nudge(i, 'lp', on ? 420 : null); e.nudge(i, 'vol', on ? -9 : null); } }
-function burst(k, perfect) {
-  const r = (edge[k] + edge[k + 1]) / 2, c = perfect ? mix(col[LANES[k]], HIT, 0.5) : col[LANES[k]]; for (let i = 0; i < (perfect ? 11 : 6); i++) { const z = Math.random() * TAU, v = 1.2 + Math.random() * 2.4; chips.push({ x: r, z: 0, y: 0.3, vx: Math.cos(z) * v, vz: Math.sin(z) * v, vy: 3 + Math.random() * 4.5, c, s: 0.05 + Math.random() * 0.07, t: 0 }); } while (chips.length > 130) chips.shift();
-}
-function lanesDraw(t, per, dt) {
-  const { fine } = disc, ms = msPer(), text = col.text, cell = cellOf() * per;
-  if (t < tickWas - song.bar * 4 && !over) return finish(); tickWas = t;
-  if (e.playing && !over) for (const x of run.pass(t, ms, (k) => spin[LANES[k]].on)) { if (x.miss) { muffle(LANES[x.n.k], true); if (x.broke > 7) judge('Miss', 'bad'); tally(); } else { muffle(LANES[x.n.k], false); burst(x.n.k, true); tally(); } }
-  $('prog').style.transform = `scaleX(${t / (song.bars * song.bar)})`;
-  for (let k = 0; k < 4; k++) { // 바늘 위의 과녁
-    press[k] *= Math.exp(-dt * 11); const a = 0.5 * cell, r0 = edge[k] + 0.08, r1 = edge[k + 1] - 0.08, q = mix(col[LANES[k]], HIT, press[k] * 0.8), h = 0.05 + 0.05 * (1 - press[k]); fine.add(base - a, base - a + 0.02, r0, r1, 0, h, mix(text, q, 0.4)); fine.add(base + a - 0.02, base + a, r0, r1, 0, h, mix(text, q, 0.4)); if (press[k] > 0.04) fine.add(base - a, base + a, r0, r1, 0, 0.03 + press[k] * 0.05, q); }
-  for (const n of run.notes) {
-    const d = n.at - t; if (d > (0.52 * TAU) / per) break; if (d < (-0.12 * TAU) / per || n.done === 'hit') continue; const r0 = edge[n.k] + 0.1, r1 = edge[n.k + 1] - 0.1, a = base + d * per, near = clamp(1 - (d * per) / 2.6, 0, 1), miss = n.done === 'miss', c = miss ? mix(col[LANES[n.k]], col.disc, 0.75) : col[LANES[n.k]], h = miss ? 0.05 : 0.14 + 0.16 * near, w = cell * 0.36;
-    fine.add(a - w, a + w, r0, r1, 0, h, c); if (!miss) fine.add(a - w * 0.34, a + w * 0.34, r0 + 0.12, r1 - 0.12, h, h + 0.05, HIT);
-  }
-  for (let i = chips.length - 1; i >= 0; i--) { const p = chips[i]; p.t += dt; p.vy -= dt * 15; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; if (p.y < 0 || p.t > 1.2) { chips.splice(i, 1); continue; } const r = Math.hypot(p.x, p.z), a = base + Math.atan2(-p.z, p.x); disc.coarse.add(a - p.s / r, a + p.s / r, r - p.s, r + p.s, p.y, p.y + p.s * 1.6, p.c, 0.3); }
-}
-let fadeJ = 0; function judge(text, how) { const j = $('judge'); j.textContent = text; j.className = `up ${how}`; clearTimeout(fadeJ); fadeJ = setTimeout(() => (j.className = how), 380); }
-function tally() { $('score').textContent = run.score.toLocaleString('en'); $('combo').textContent = run.combo > 2 ? run.combo : ''; const next = Math.floor(run.combo / EVERY); if (next > given && !busy) { given = next; const l = REWARD[(next - 1) % 3]; if (G[l].parts.length) { judge(`${run.combo} in a row`, 'good'); roll(l); } } if (run.combo === 0) given = 0; }
-function tap(k) {
-  if (!run || over) return; press[k] = 1; const pad = $('pads').children[k]; pad.classList.add('down'); setTimeout(() => pad.classList.remove('down'), 90); if (!e.playing) return; const got = run.tap(k, tickNow(), msPer()); if (!got) return; muffle(LANES[k], false); burst(k, got.perfect); lit[k] = 1; judge(got.perfect ? 'Perfect' : 'Good', got.perfect ? 'good' : 'ok'); tally();
-}
-function rechart(near) { const t = tickNow(); run.load(chart(song, G, level, 0), t, near); }
-async function start(from) {
-  if (!song || busy) return; if (!e.song || !starting) await begin(); if (sel) close(); setLoop(false); if (e.soloed.length) e.solo(null); over = false; $('over').hidden = true; const bar = from ?? firstDrop(song); run = new Run(level); given = 0; dull = {}; chips.length = 0; go(bar); tickWas = bar * song.bar; seen.tick = e.now.tick = tickWas; seen.at = performance.now(); run.load(chart(song, G, level, 0), bar * song.bar, song.bar * 0.99);
-  document.body.classList.add('game'); $('pads').hidden = $('hud').hidden = false; $('say').classList.remove('up'); tally(); for (const [k, l] of LANES.entries()) $('pads').children[k].classList.toggle('none', !G[l].parts.length); if (!e.playing) await play(); judge('Ready', 'ok');
-}
-function leave() { if (!run) return; for (const l of LANES) muffle(l, false); run = null; over = false; document.body.classList.remove('game'); $('pads').hidden = $('hud').hidden = $('over').hidden = true; $('judge').className = ''; facts(); requestAnimationFrame(map); }
-function finish() { over = true; for (const l of LANES) muffle(l, false); $('done-title').textContent = song.title; $('done-rate').textContent = `${Math.round(run.rate * 100)}%`; $('done-more').textContent = `${run.score.toLocaleString('en')} points, ${run.best} in a row at best`; $('over').hidden = false; $('again').focus(); }
-$('along').onclick = () => start(); $('quit').onclick = leave; $('again').onclick = () => start(); $('edit').onclick = () => { leave(); open('melody'); };
-$('another').onclick = async () => { $('another').disabled = true; $('another').textContent = 'Writing…'; await fresh(); $('another').disabled = false; $('another').textContent = 'Next song'; start(); };
-LANES.forEach((l, k) => { const b = document.createElement('button'); b.style.setProperty('--c', `var(--${l})`); b.innerHTML = `<b>${PADS[k].toUpperCase()}</b><span>${LABEL[l]}</span>`; b.onpointerdown = (ev) => { ev.preventDefault(); tap(k); }; $('pads').append(b); });
-for (const l of Object.keys(LEVELS)) { const b = document.createElement('button'); b.textContent = l; b.setAttribute('aria-pressed', l === level); b.onclick = () => { level = l; for (const z of $('levels').children) z.setAttribute('aria-pressed', z === b); if (run && !over) { run.level = l; rechart(song.bar / 4); } b.blur(); }; $('levels').append(b); }
-
-// ── 손 ──
-{
-  const c = $('stage'); let g = null, preview = null;
-  const at = (ev) => { const s = disc.spot(ev.clientX, ev.clientY); if (!s) return null; const li = LAYERS.findIndex((_, i) => s.r >= edge[i] && s.r < edge[i + 1]); return { ...s, li, l: LAYERS[li] }; };
-  const cellAt = (s) => { const li = LAYERS.indexOf(sel), n = lanes(sel).n, k = Math.floor(((s.r - edge[li] - 0.05) / (edge[li + 1] - edge[li] - 0.1)) * n), a = (((Math.PI - s.a) % TAU) + TAU) % TAU; return { k: clamp(k, 0, n - 1), step: Math.floor((a / TAU) * span() * 16) }; };
-  c.onpointerdown = (ev) => {
-    const s = at(ev); if (!s || !song) return; if (run) { if (s.li >= 0 && s.li < 4) tap(s.li); return; } if (s.li < 0) { if (sel && s.r > RIM + 0.4) close(); return; } c.setPointerCapture(ev.pointerId);
-    if (sel && flat && s.l === sel) { g = pen(cellAt(s)); return; }
-    g = { spin: s.l, a: s.a, x: ev.clientX, y: ev.clientY, sum: 0, moved: false };
-  };
-  c.onpointermove = (ev) => {
-    const s = at(ev); if (!g) { hot = run ? -1 : (s?.li ?? -1); return; } if (g.pen) { if (s) g.pen(cellAt(s)); return; } if (!s || sel) return;
-    if (!g.moved && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < 9) return; g.moved = true; c.classList.add('spin'); let d = s.a - g.a; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; g.a = s.a; g.sum += d; if (!busy) for (const l of mates(g.spin)) { spin[l].hold = true; spin[l].off += d; }
-  };
-  c.onpointerup = c.onpointercancel = (ev) => {
-    const z = g; g = null; c.classList.remove('spin'); if (!z) return; if (z.pen) return z.end(ev.type === 'pointercancel'); for (const l of LAYERS) spin[l].hold = false; if (ev.type === 'pointercancel') return;
-    if (!z.moved) return open(z.spin); if (Math.abs(z.sum) > 0.3) { if (!G[z.spin].parts.length) say(`This song has no ${LABEL[z.spin].toLowerCase()}`); else roll(z.spin); }
-  };
-  c.onpointerleave = () => { if (!g) hot = -1; };
-  const mates = (l) => (SEED[l] === 'rhythm' ? ['beat', 'bass'] : [l]);
+// ── 건반을 친다 ──
+const keyed = () => (T[sel] && !T[sel].drum ? sel : hands); let rec = false;
+function down(id, pitch, part, vel = 0.82) { if (!started || !e.song || pressed.has(id)) return; e.press(part, pitch, vel); const t = tickNow(); pressed.set(id, [pitch, part, t]); const d = L.pad.get(part), k = L.by.get(pitch), x = T[part].drum ? d && (d.a + d.b) / 2 : k?.x; if (x !== undefined) spray(x, mix(col[T[part].layer], HOT, 0.4), 6); if (T[part].drum) setTimeout(() => up(id), 110); }
+function up(id) { const g = pressed.get(id); if (!g) return; pressed.delete(id); const [pitch, part, t] = g; if (!T[part]) return; if (!T[part].drum) e.release(part, pitch); if (!rec || !e.playing) return; const cell = song.bar / 16, total = song.bars * song.bar, at = (Math.round(t / cell) * cell) % total, end = tickNow(), long = T[part].drum ? cell : Math.max(cell, Math.round(((end - t + total) % total) / cell) * cell); e.note(part, at, Math.min(long, song.bar), pitch, 0.82); read(); }
+const DEG = 'asdfghjkl', HANDS = new Map(); const degree = (n) => { const s = SCALE[!!song.key.minor], tr = T[keyed()]; let mid = 60; if (tr) { const a = song.parts[tr.i].notes; if (a.length) mid = a.reduce((x, y) => x + y[2], 0) / a.length; } const base = Math.round((mid - 5 - song.key.tonic) / 12) * 12 + song.key.tonic; return base + 12 * Math.floor(n / 7) + s[n % 7]; };
+{ const c = $('stage'), at = (ev) => { const r = c.getBoundingClientRect(); return board.spot(ev.clientX - r.left, ev.clientY - r.top); }, touch = new Map();
+  const keyAt = (s) => { if (!s || s.z < 0 || s.z > KEYS + 1.5) return null; const d = L.drums.find((d) => s.x >= d.a - 0.1 && s.x <= d.b + 0.1); if (d) return [song.parts[d.t.i].notes[0]?.[2] ?? 60, d.t.i]; const k = (s.z < 3.9 && L.keys.find((k) => k.black && s.x >= k.a - 0.05 && s.x <= k.b + 0.05)) || L.keys.find((k) => !k.black && Math.abs(s.x - k.x) <= 0.5); return k && keyed() >= 0 ? [k.p, keyed()] : null; };
+  c.onpointerdown = (ev) => { if (!song) return; const s = at(ev); if (!s) return; c.setPointerCapture(ev.pointerId); const k = keyAt(s); if (k) { if (!ready()) return; if (T[k[1]].drum && sel !== k[1]) choose(k[1]); down(`p${ev.pointerId}`, ...k); touch.set(ev.pointerId, { key: k[0] }); return; } if (s.z >= 0) return; if (edit) { const p = pen(s); if (p) touch.set(ev.pointerId, p); return; } const hit = noteAt(s); if (hit >= 0) choose(hit); };
+  c.onpointermove = (ev) => { const g = touch.get(ev.pointerId); if (!g) return; const s = at(ev); if (!s) return; if (g.move) return g.move(s); const k = keyAt(s); if (k && k[0] !== g.key && !T[k[1]].drum) { up(`p${ev.pointerId}`); down(`p${ev.pointerId}`, ...k); g.key = k[0]; } }; c.onpointerup = c.onpointercancel = (ev) => { const g = touch.get(ev.pointerId); touch.delete(ev.pointerId); g?.end?.(); up(`p${ev.pointerId}`); };
+  /** 떨어지는 음을 누르면 그 트랙을 고른다. */
+  const noteAt = (s) => { const u = phone() ? 7 : 9, tick = tickNow() + (-s.z / u) * song.bar; let best = -1, near = 1.2; for (const t of T) { if (t.under !== null || silent(t.i)) continue; for (const n of song.parts[t.i].notes) { if (n[0] > tick + song.bar / 4 || n[0] + Math.max(n[1], song.bar / 12) < tick - song.bar / 16) continue; const x = t.drum ? (() => { const d = L.pad.get(t.i); return d ? (d.a + d.b) / 2 : 1e9; })() : (L.by.get(n[2])?.x ?? 1e9), d = Math.abs(x - s.x); if (d < near) { near = d; best = t.i; } } } return best; };
   /** 빈 칸에서 시작하면 그리고(끌면 길어진다), 음에서 시작하면 지운다. 똑같이 치는 마디는 함께 고친다. */
-  function pen(from) {
-    const l = sel, G0 = G[l], drum = l === 'beat' || l === 'air', part = drum ? G0.parts[from.k] : lead(l), cell = cellOf(), bar = win + Math.floor(from.step / 16), k = from.step % 16, pitch = drum ? (song.parts[part]?.notes[0]?.[2] ?? 60) : lanes(l).pitch(from.k), P = song.parts[part]; if (!P) return null;
-    const sig = (b) => P.notes.filter((n) => Math.floor(n[0] / song.bar) === b).map((n) => `${n[0] % song.bar},${n[2]},${n[1]}`).join('|'), me = sig(bar), twins = me ? Array.from({ length: song.bars }, (_, b) => b).filter((b) => sig(b) === me) : [bar], t = (b) => (b * 16 + k) * cell;
-    const hit = P.notes.filter((n) => Math.floor(n[0] / song.bar) === bar && (drum ? Math.floor(n[0] / cell) === bar * 16 + k : n[2] === pitch && n[0] < t(bar) + cell && n[0] + Math.max(n[1], cell * 0.5) > t(bar))); let long = 1; const more = () => (twins.length > 1 ? ` in ${twins.length} matching bars` : ''); e.mark();
-    if (hit.length) { for (const b of twins) for (const n of hit) e.note(part, n[0] + (b - bar) * song.bar, 0, n[2], 0); touch(); say(`Removed${more()}`, 1400); return { pen() {}, end() {} }; }
-    e.press(part, pitch, 0.8); preview = [part, pitch]; const v = 0.82; for (const b of twins) e.note(part, t(b), cell, pitch, v); touch();
-    return { pen(to) { if (drum) return; const n = clamp(to.step - from.step + 1, 1, 16 - k); if (n === long) return; long = n; for (const b of twins) e.note(part, t(b), cell * n, pitch, v); touch(); }, end() { if (preview) { e.release(...preview); preview = null; } say(`Added${more()}`, 1400); } };
-  }
-  function touch() { const keep = { main: G[sel].main, mainAt: G[sel].mainAt, list: G[sel].list }; read(); Object.assign(G[sel], keep); facts(); }
-}
-addEventListener('keydown', (ev) => {
-  if (!$('styles').hidden) { if (ev.key === 'Escape') $('styles').hidden = true; return; } if (ev.metaKey || ev.ctrlKey) { if (ev.key === 'z') { ev.preventDefault(); undo(); } return; } if (ev.altKey) return;
-  if (run) { const k = PADS.indexOf(ev.key.toLowerCase()); if (k >= 0) { if (!ev.repeat) tap(k); return; } if (ev.key === 'Escape') return leave(); if (ev.code === 'Space' && !over) { ev.preventDefault(); $('play').click(); } return; }
-  const n = '12345'.indexOf(ev.key), typing = /INPUT/.test(ev.target.tagName); if (ev.code === 'Space') { ev.preventDefault(); $('play').click(); } else if (typing) return; else if (ev.key === 'Escape') close(); else if (n >= 0) sel === LAYERS[n] ? close() : open(LAYERS[n]); else if (ev.key === 'n') fresh(); else if (ev.key === 'p') start(); else if (ev.key === 'l' && !sel) setLoop(!looping); else if (ev.key === 'm' && sel) mute(sel); else if (ev.key === 'r' && sel) roll(sel); else if (sel && ev.key === 'ArrowLeft') step(-1); else if (sel && ev.key === 'ArrowRight') step(1);
-});
-addEventListener('resize', () => { map(); if (sel) { win = clamp(Math.floor(win / span()) * span(), 0, song.bars - span()); shown(); } });
+  function pen(s) {
+    if (!ready() || sel < 0) return null; const u = editUnit(), cell = song.bar / 16, step = clamp(Math.floor((-s.z / u) * 16), 0, span() * 16 - 1), bar = win + Math.floor(step / 16), k = step % 16, tr = T[sel], P = song.parts[sel]; let pitch = P.notes[0]?.[2] ?? 60; if (tr.drum) { const d = L.drums.find((d) => s.x >= d.a - 0.1 && s.x <= d.b + 0.1); if (!d) return null; if (d.t.i !== sel) { choose(d.t.i); return null; } } else { let key = L.keys.filter((q) => !q.black).find((q) => Math.abs(q.x - s.x) <= 0.5); if (!key) return null; const bl = L.keys.find((q) => q.black && Math.abs(q.x - s.x) < 0.26); if (bl && (P.notes.some((n) => n[2] === bl.p) || SCALE[!!song.key.minor].includes((bl.p - song.key.tonic + 120) % 12))) key = bl; pitch = key.p; }
+    const sig = (b) => P.notes.filter((n) => Math.floor(n[0] / song.bar) === b).map((n) => `${n[0] % song.bar},${n[2]},${n[1]}`).join('|'), me = sig(bar), twins = me ? Array.from({ length: song.bars }, (_, b) => b).filter((b) => sig(b) === me) : [bar], at = (b) => (b * 16 + k) * cell, more = twins.length > 1 ? ` in ${twins.length} matching bars` : ''; e.mark();
+    const hit = P.notes.filter((n) => Math.floor(n[0] / song.bar) === bar && (tr.drum ? Math.floor(n[0] / cell) === bar * 16 + k : n[2] === pitch && n[0] < at(bar) + cell && n[0] + Math.max(n[1], cell / 2) > at(bar))); if (hit.length) { for (const b of twins) for (const n of hit) e.note(sel, n[0] + (b - bar) * song.bar, 0, n[2], 0); read(); say(`Removed${more}`); return null; }
+    const part = sel; let long = 1; const put = () => { for (const b of twins) e.note(part, at(b), cell * long, pitch, 0.82); read(); }; e.press(part, pitch, 0.8); put(); return { move(q) { if (tr.drum) return; const n = clamp(Math.floor((-q.z / u) * 16) - step + 1, 1, 16 - k); if (n !== long) { long = n; put(); } }, end() { e.release(part, pitch); say(`Added${more}`); } };
+  } }
+const editUnit = () => (Math.max(12, (2 * L.half * $('stage').clientHeight) / $('stage').clientWidth) - KEYS - 0.3) / span();
 
-// ── 되돌리기, 보내기, 데려가기 ──
-async function undo() { if (busy || !e?.takes) return; await work([], () => e.back(), 'Undone'); genre = e.genre ?? genre; facts(); }
-const give = (name, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }, clean = () => song.title.replace(/[^\p{L}\p{N} '-]/gu, '');
-const tool = (id, icon, text, f) => { const b = document.createElement('button'); b.className = 'tool'; b.id = id; b.innerHTML = `${icon}<span>${text}</span>`; b.setAttribute('aria-label', text); b.onclick = f; $('top').append(b); return b; };
-tool('undo', ICON.undo, 'Undo', undo).disabled = true;
-tool('share', ICON.link, 'Copy link', async () => { if (!e?.song) return say('Press play first'); const u = `${location.origin}${location.pathname}#${await e.share()}`; try { await navigator.clipboard.writeText(u); say('Link copied. It opens this exact song'); } catch { location.hash = u.split('#')[1]; say('The link is in the address bar'); } });
-tool('wav', ICON.save, 'WAV', async () => { if (!e?.song) return say('Press play first'); $('wav').disabled = true; say('Rendering the whole song…', 60000); try { give(`${clean()}.wav`, new Blob([await e.wav()], { type: 'audio/wav' })); say('WAV saved'); } catch (x) { console.error(x); say("Couldn't render the song. Try again"); } finally { $('wav').disabled = false; } });
-tool('midi', ICON.save, 'MIDI', async () => { if (!e?.song) return say('Press play first'); give(`${clean()}.mid`, new Blob([await e.midi()], { type: 'audio/midi' })); say('MIDI saved'); });
-$('style').onclick = () => { const s = $('styles'); s.hidden = false; s.replaceChildren(...GENRES.map((g) => { const b = document.createElement('button'); b.textContent = nice(g); b.style.setProperty('--c', 'var(--beat)'); if (g === genre) b.className = 'now'; b.onclick = () => { s.hidden = true; pick(g); }; return b; })); s.querySelector('.now')?.focus(); };
-async function pick(g) { if (g === genre && e?.song) return fresh(); if (!e?.song) { if (!song) return; genre = g; await e.open(await (await fetch(`../songs/${g}.jd`)).text(), false); return; } return fresh(g); }
+// ── 트랙 ──
+let rows = []; const label = (n) => (n === 'song' ? 'Melody' : n[0].toUpperCase() + n.slice(1)), SHOW = ['melody', 'chords', 'bass', 'beat', 'air'];
+function tracks() {
+  const list = shownParts().sort((a, b) => SHOW.indexOf(a.layer) - SHOW.indexOf(b.layer)); rows = list.map((t) => { const r = el('div', { className: 'track' }); r.style.setProperty('--c', `var(--${t.layer})`); r.innerHTML = '<button class="who"><i></i><span></span></button><button class="x">M</button><button class="x">S</button><div class="lv"></div>'; r.querySelector('span').textContent = label(t.name); const [w, m, s] = r.querySelectorAll('button'); w.onclick = () => choose(t.i); m.setAttribute('aria-label', `Mute ${t.name}`); s.setAttribute('aria-label', `Solo ${t.name}`); m.onclick = () => { if (!ready()) return; const on = !e.muted(t.i); for (const i of t.with) e.mute(i, on); marks(); }; s.onclick = () => { if (!ready()) return; const on = !e.soloed.includes(t.i), set = new Set(e.soloed); for (const i of t.with) on ? set.add(i) : set.delete(i); e.solo(set.size ? [...set] : null, -60); marks(); }; return { i: t.i, el: r, m, s, lv: r.querySelector('.lv') }; }); $('tracks').replaceChildren(...rows.map((r) => r.el)); marks();
+}
+function marks() { for (const r of rows) { r.el.classList.toggle('sel', r.i === sel); r.el.classList.toggle('off', silent(r.i)); press(r.m, e?.song && e.muted(r.i)); press(r.s, e?.soloed.includes(r.i)); } }
+function choose(i, quiet) {
+  if (!T[i]) return; sel = i; const t = T[i]; if (!t.drum) hands = i; for (const k in held) delete held[k]; if (e.song) e.watch(i); zoom = 1; const S = document.documentElement.style; S.setProperty('--sel', `var(--${t.layer})`); $('who').textContent = label(t.name); $('pick').textContent = t.sound; for (const d of dials) if (d.synthOnly) d.k.style.opacity = t.drum ? 0.3 : 1; for (const q of ['shapes', 'kinds']) { $(q).style.opacity = t.drum ? 0.3 : 1; for (const b of $(q).children) b.disabled = t.drum; }
+  marks(); if (phone()) lay(); if (!quiet) { rows.find((r) => r.i === i)?.el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); if (edit) { win = nearest(i, win); shown(); } }
+}
+/** 다른 곡이 되어도 같은 이름, 없으면 같은 겹의 트랙을 쥐고 있는다. */
+function again(name, layer) { const s = shownParts(), t = s.find((t) => t.name === name) ?? s.filter((t) => t.layer === (layer ?? 'melody')).sort((a, b) => song.parts[b.i].notes.length - song.parts[a.i].notes.length)[0] ?? s.find((t) => !t.drum) ?? s[0]; if (hands < 0 || !T[hands] || T[hands].drum) hands = s.find((t) => !t.drum)?.i ?? -1; if (t) choose(t.i, true); }
+
+// ── 음색 고르기 ──
+const FAMILY = [['Analog', ['saw', 'pulse', 'tri', 'sine', 'sync']], ['Electric and bells', ['fm', 'table']], ['Strings and piano', ['string', 'hammer', 'bow']], ['Voices', ['sing', 'singer', 'vocal']], ['Air', ['noise']]];
+async function sounds() { return (all ??= await e.sounds()); }
+$('pick').onclick = async () => { if (!ready()) return; const box = $('list'); if (!box.hidden) { box.hidden = true; return; } const s = await sounds(), t = T[sel], fam = t.drum ? [['Drums', ['drum']]] : FAMILY; box.replaceChildren(...fam.map(([name, kinds]) => { const g = el('section', {}, el('h2', { textContent: name })); for (const [n, k] of s) if (kinds.includes(k)) g.append(el('button', { textContent: n, className: n === t.sound ? 'now' : '', onclick() { swap(n); for (const b of box.querySelectorAll('.now')) b.className = ''; this.className = 'now'; } })); return g; })); box.style.columns = t.drum ? 'auto' : ''; box.hidden = false; };
+addEventListener('pointerdown', (ev) => { if (!$('list').hidden && !$('list').contains(ev.target) && !$('sound').contains(ev.target)) $('list').hidden = true; }, true);
+let next = null; async function swap(name) { next = name; $('pick').textContent = name; if (busy) return; busy = true; try { while (next && next !== T[sel].sound) { const n = next; next = null; await e.voice(sel, n); } } catch (x) { console.error(x); say("That sound doesn't fit this track"); $('pick').textContent = T[sel].sound; } finally { busy = false; next = null; } }
+const stepSound = async (d) => { if (!ready()) return; const s = (await sounds()).filter(([, k]) => (k === 'drum') === T[sel].drum && k !== 'noise').map((x) => x[0]), k = s.indexOf(next ?? $('pick').textContent); swap(s[(k + d + s.length) % s.length]); }; { const [a, , b] = $('sound').children; a.onclick = () => stepSound(-1); b.onclick = () => stepSound(1); }
+
+// ── 생성기 ──
+const SEED = [['harmony', 'Chords'], ['rhythm', 'Beat'], ['melody', 'Melody'], ['form', 'Structure'], ['sound', 'Sounds'], ['direct', 'Motion']], cells = {};
+for (const [key, name] of SEED) { const c = el('div', { className: 'seed' }), die = el('button', { className: 'die', title: `Rewrite only the ${name.toLowerCase()}` }, el('small', { textContent: name }), el('b', { textContent: '0' })), pin = el('button', { className: 'pin', innerHTML: ICON.pin, title: `Keep the ${name.toLowerCase()}` }); pin.setAttribute('aria-label', `Keep the ${name.toLowerCase()}`); press(pin, false); die.onclick = () => write([key], () => e.roll(key), `New ${name.toLowerCase()}`); pin.onclick = () => { pins.has(key) ? pins.delete(key) : pins.add(key); press(pin, pins.has(key)); }; c.append(die, pin); $('seeds').append(c); cells[key] = { c, n: die.lastChild }; }
+const chip = {}; for (const g of [...GENRES, 'any']) { const b = el('button', { textContent: g === 'any' ? 'Surprise me' : nice(g), onclick: () => generate(g === 'any' ? GENRES.filter((x) => x !== genre)[Math.floor(Math.random() * (GENRES.length - 1))] : g) }); chip[g] = b; $('genres').append(b); }
+let spinning = 0; function spin(keys, on) { clearInterval(spinning); for (const k in cells) cells[k].c.classList.toggle('run', on && keys.includes(k)); if (on) spinning = setInterval(() => { for (const k of keys) cells[k].n.textContent = 1 + Math.floor(Math.random() * 9999); }, 45); else seeds(); }
+function seeds() { const s = e?.seeds; for (const k in cells) cells[k].n.textContent = s ? s[k] : 'own'; for (const g in chip) chip[g].classList.toggle('now', g === genre); }
+async function write(keys, f, text) { if (!ready() || busy) return false; busy = true; spin(keys, true); $('make').textContent = 'Writing…'; try { const s = await f(); if (s && text) say(text); return !!s; } catch (x) { console.error(x); say("That didn't work. Try again"); return false; } finally { busy = false; $('make').textContent = 'Generate a song'; spin([], false); facts(); } }
+async function generate(g = genre) {
+  if (busy) return; if (!started) { await begin(); if (g === genre) return; } const free = SEED.map((s) => s[0]).filter((k) => !pins.has(k)); chip[g].classList.add('wait'); if (looping) setLoop(false);
+  if (g === genre && pins.size && e.seeds) { if (!free.length) say('Everything is locked. Unlock a part first'); else await write(free, () => e.roll(...free), 'New song around the parts you kept'); }
+  else { const ok = await write(SEED.map((s) => s[0]), () => e.next(g, firstDrop), null); if (ok) say(`${song.title}: a new ${nice(g).toLowerCase()} song`); if (ok && !e.playing) { e.go(firstDrop(song) * song.bar); await play(); } } for (const c in chip) chip[c].classList.remove('wait'); if (!pins.size) e.stock(genre).catch(() => {});
+}
+$('make').onclick = () => generate();
+
+// ── 곡의 띠 ──
+let paper = null;
+function strip() {
+  const c = $('strip'), d = Math.min(2, devicePixelRatio || 1), w = (c.width = Math.max(1, Math.round(c.clientWidth * d))), h = (c.height = Math.max(1, Math.round(c.clientHeight * d))); if (!song) return; paper = new OffscreenCanvas(w, h); const x = paper.getContext('2d'), total = song.bars * song.bar, P = palette(genre), order = ['melody', 'chords', 'bass', 'beat'], row = h / order.length;
+  order.forEach((l, k) => { const ts = T.filter((t) => t.under === null && t.layer === l && song.parts[t.i].notes.length); let lo = 200, hi = 0; if (l !== 'beat') for (const t of ts) for (const n of song.parts[t.i].notes) { lo = Math.min(lo, n[2]); hi = Math.max(hi, n[2]); } const n = l === 'beat' ? Math.max(1, ts.length) : Math.max(1, hi - lo + 1), one = (row - 3 * d) / n; x.fillStyle = P[l]; ts.forEach((t, j) => { for (const m of song.parts[t.i].notes) x.fillRect((m[0] / total) * w, row * (k + 1) - 1.5 * d - ((l === 'beat' ? j : m[2] - lo) + 1) * one, Math.max(d, (m[1] / total) * w - 0.5 * d), Math.max(1.5 * d, one)); }); });
+  const names = []; for (const s of song.sections) { const n = s.name.replace(/^\d+-/, '').replace(/[_\d].*/, ''), z = names.at(-1); if (z?.n === n) z.bars += s.bars; else names.push({ n, start: s.start, bars: s.bars }); } $('names').replaceChildren(...names.map((s) => { const b = el('button', { textContent: s.n, title: `${s.n}, ${s.bars} bars`, onclick: () => { if (looping) loopAt(s.start, s.start + s.bars); go(s.start); } }); b.style.left = `${(s.start / song.bars) * 100}%`; b.style.width = `${(s.bars / song.bars) * 100}%`; b.dataset.a = s.start; b.dataset.b = s.start + s.bars; return b; }));
+}
+let headWas = ''; function heads(t) {
+  const c = $('strip'), x = c.getContext('2d'), w = c.width, h = c.height, total = song.bars * song.bar; if (paper?.width !== w) return; x.clearRect(0, 0, w, h); const sh = (a, b) => { x.fillStyle = 'rgba(255,255,255,.17)'; x.fillRect((a / total) * w, 0, ((b - a) / total) * w, h); }; if (edit) sh(win * song.bar, (win + span()) * song.bar); else if (looping) sh(...looping); x.drawImage(paper, 0, 0); x.fillStyle = '#f6efe2'; x.fillRect((t / total) * w - 1.5, 0, 3, h); const bar = t / song.bar; for (const b of $('names').children) b.classList.toggle('now', bar >= +b.dataset.a && bar < +b.dataset.b);
+  const ch = song.chords.findLast((c) => c[0] <= t)?.[2] ?? '', key = `${Math.floor(bar) + 1}.${Math.floor((bar % 1) * 4) + 1}|${ch}`; if (key === headWas) return; headWas = key; const [p, q] = key.split('|'); $('pos').firstChild.textContent = p; $('chord').firstChild.textContent = q.replace(/^([A-G])b/, '$1♭');
+}
+function go(bar) { if (!song) return; cold = bar * song.bar; if (started && e.song) { e.go(cold, false); e.now.tick = cold; } if (edit) { win = clamp(Math.floor(bar / span()) * span(), 0, song.bars - span()); shown(); } }
+{ const c = $('strip'); let on = false; const to = (ev) => { const r = c.getBoundingClientRect(); go(Math.floor(clamp((ev.clientX - r.left) / r.width, 0, 0.999) * song.bars)); }; c.onpointerdown = (ev) => { if (!song) return; on = true; c.setPointerCapture(ev.pointerId); if (looping) setLoop(false); to(ev); }; c.onpointermove = (ev) => on && to(ev); c.onpointerup = c.onpointercancel = () => (on = false); }
+function loopAt(a, b) { looping = [a * song.bar, b * song.bar]; if (!edit) e.cycle(...looping); } function setLoop(on) { if (!song) return; if (on) { const b = tickNow() / song.bar, n = [...$('names').children].find((x) => b >= +x.dataset.a && b < +x.dataset.b); if (n) loopAt(+n.dataset.a, +n.dataset.b); } else { looping = null; if (!edit) e.cycle(0, 0); } press($('loop'), looping); } $('loop').onclick = () => ready() && setLoop(!looping);
+$('rec').onclick = () => { if (!ready()) return; rec = !rec; if (rec) e.mark(); press($('rec'), rec); say(rec ? 'Recording. What you play goes into the song, on the beat' : 'Recording off'); };
+
+// ── 음 고치기 ──
+function nearest(i, from) { const S = span(), t = T[i], has = (w) => { for (let b = w; b < w + S; b++) if (t.bars[b]?.length) return true; return false; }; from = clamp(from, 0, Math.max(0, song.bars - S)); for (let k = 0; k < song.bars; k += S) { if (from + k < song.bars && has(from + k)) return from + k; if (from - k >= 0 && has(from - k)) return from - k; } return from; }
+function shown() { const a = win * song.bar, b = a + span() * song.bar, t = tickNow(); e.cycle(a, b); if (t < a || t >= b) e.go(a, false); }
+function editing(on) { if (on && !ready()) return; edit = on; press($('edit'), on); $('edit').textContent = on ? 'Done' : 'Edit notes'; $('prev').hidden = $('next').hidden = !on; if (on) { win = nearest(sel, Math.floor(tickNow() / song.bar / span()) * span()); shown(); say('Click an empty spot to add a note, a note to remove it', 4500); } else if (looping) e.cycle(...looping); else e.cycle(0, 0); }
+$('edit').onclick = () => editing(!edit); const page = (d) => { win = clamp(win + d * span(), 0, song.bars - span()); shown(); }; $('prev').onclick = () => page(-1); $('next').onclick = () => page(1);
+
+// ── 위쪽 ──
+let hush = 0; function say(text, ms = 2600) { $('say').textContent = text; $('say').classList.add('up'); clearTimeout(hush); hush = setTimeout(() => $('say').classList.remove('up'), ms); }
+function facts() { $('title').textContent = song?.title ?? 'Jangdan Studio'; $('facts').textContent = song ? `${nice(genre)} in ${NOTE[((song.key.tonic % 12) + 12) % 12]} ${song.key.minor ? 'minor' : 'major'}` : ''; if (song) $('tempo').querySelector('b').textContent = Math.round(song.tempo); pal = palette(genre); goal = numbers(pal); for (const [k, v] of Object.entries(pal)) document.documentElement.style.setProperty(`--${k}`, v); $('undo').disabled = !e?.takes; document.title = song ? `${song.title}, Jangdan Studio` : 'Jangdan Studio'; if (!busy) seeds(); }
+{ const [a, , b] = $('tempo').children; let t = 0, want = 0; const f = (d) => { if (!ready()) return; want = clamp((want || Math.round(song.tempo)) + d, 60, 200); $('tempo').querySelector('b').textContent = want; clearTimeout(t); t = setTimeout(async () => { const w = want; want = 0; try { await e.tempo(w); } catch (x) { console.error(x); } }, 350); }; a.onclick = () => f(-2); b.onclick = () => f(2); }
+async function play() { await e.play(); icon(); } function icon() { const on = !!e?.playing; $('play').innerHTML = on ? ICON.pause : ICON.play; $('play').setAttribute('aria-label', on ? 'Pause' : 'Play'); }
+function begin() { return (started ??= (async () => { e.ctx.resume().catch(() => {}); while (!e.song) await sleep(20); e.go(cold); e.now.tick = cold; e.watch(sel); await play(); choose(sel, true); marks(); facts(); e.stock(genre).catch(() => {}); say(phone() ? 'Pick a genre to write a new song. Play the keys, swipe the modules' : 'Pick a genre to write a new song. Play along on the keys or with A to L', 6000); })()); }
+$('play').onclick = () => { if (!song) return; if (!started) return begin(); if (e.playing) { e.pause(); icon(); } else play(); };
+$('loop').innerHTML = ICON.loop; $('rec').innerHTML = ICON.rec; $('prev').innerHTML = ICON.left; $('next').innerHTML = ICON.right;
+const tool = (id, icon, text, f) => { const b = el('button', { className: 't', id, innerHTML: `${icon}<span>${text}</span>`, onclick: f }); b.setAttribute('aria-label', text); $('out').append(b); return b; }, give = (name, blob) => { const a = el('a', { href: URL.createObjectURL(blob), download: name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }, clean = () => song.title.replace(/[^\p{L}\p{N} '-]/gu, '');
+async function undo() { if (busy || !e?.takes) return; busy = true; try { await e.back(); say('Undone'); } catch (x) { console.error(x); } finally { busy = false; facts(); } } tool('undo', ICON.undo, 'Undo', undo).disabled = true;
+tool('share', ICON.link, 'Link', async () => { if (!ready()) return; const u = `${location.origin}${location.pathname}#${await e.share()}`; try { await navigator.clipboard.writeText(u); say('Link copied. It opens this exact song'); } catch { location.hash = u.split('#')[1]; say('The link is in the address bar'); } });
+tool('wav', ICON.save, 'WAV', async () => { if (!ready()) return; $('wav').disabled = true; say('Rendering the whole song…', 60000); try { give(`${clean()}.wav`, new Blob([await e.wav()], { type: 'audio/wav' })); say('WAV saved'); } catch (x) { console.error(x); say("Couldn't render the song. Try again"); } finally { $('wav').disabled = false; } });
+tool('midi', ICON.save, 'MIDI', async () => { if (!ready()) return; give(`${clean()}.mid`, new Blob([await e.midi()], { type: 'audio/midi' })); say('MIDI saved'); });
+addEventListener('keydown', (ev) => {
+  if (ev.metaKey || ev.ctrlKey) { if (ev.key === 'z') { ev.preventDefault(); undo(); } return; } if (ev.altKey) return; const k = ev.key.toLowerCase(), n = DEG.indexOf(k), c = '12345678'.indexOf(k);
+  if (ev.code === 'Space') { ev.preventDefault(); if (!ev.repeat) $('play').click(); } else if (ev.key === 'Escape') { if (!$('list').hidden) $('list').hidden = true; else if (edit) editing(false); } else if (ev.repeat && !k.startsWith('arrow')) return; else if (n >= 0 && song && started) { const dr = T[sel]?.drum, i = dr ? L.drums[n]?.t.i : keyed(); if (i === undefined || i < 0) return; const p = dr ? (song.parts[i].notes[0]?.[2] ?? 60) : degree(n); down(`k${k}`, p, i); } else if (c >= 0) strum(c, true);
+  else if (k === 'n') generate(); else if (k === 'e') editing(!edit); else if (k === 'r') $('rec').click(); else if (k === 'q') $('loop').click(); else if (edit && k === 'arrowleft') page(-1); else if (edit && k === 'arrowright') page(1); else if (k === 'arrowdown' || k === 'arrowup') { ev.preventDefault(); const j = rows.findIndex((r) => r.i === sel), r = rows[clamp(j + (k === 'arrowdown' ? 1 : -1), 0, rows.length - 1)]; if (r) choose(r.i); }
+}); addEventListener('keyup', (ev) => { const k = ev.key.toLowerCase(); up(`k${k}`); const c = '12345678'.indexOf(k); if (c >= 0) strum(c, false); }); addEventListener('blur', () => { for (const id of [...pressed.keys()]) up(id); });
+const fit = () => { const m = phone(); if (m && $('make').parentElement.id !== 'gen2') $('gen2').append($('make'), $('seeds')); if (!m && $('make').parentElement.id !== 'gen') $('gen').append($('make'), $('seeds')); lay(); strip(); }; addEventListener('resize', fit);
 
 // ── 시작 ──
-icon(); facts(); requestAnimationFrame(frame);
+icon(); facts(); if (phone()) $('gen2').append($('make'), $('seeds')); requestAnimationFrame(frame);
 try {
-  e = await Engine.start(); e.record(false); let first = true;
-  e.on('song', () => { for (const k of Object.keys(dialed)) if (!e.moves.length) delete dialed[k]; genre = e.genre ?? genre; read(); if (sel) { win = nearest(sel, win); shown(); } else if (looping) setLoop(false); rows(); facts(); if (run && !over) { dull = {}; rechart(song.bar / 8); } }).on('chords', () => { read(); if (sel) shown(); facts(); }).on('takes', facts);
-  const start = /^#[sf]\./.test(location.hash) ? e.receive(location.hash) : e.open(await (await fetch(`../songs/${genre}.jd`)).text(), false); start.catch((x) => { console.error(x); say("Couldn't open that link", 5000); e.open('', false).catch(() => {}); });
-  while (!(song = e.song ?? e.waiting)) await sleep(30); if (first) { first = false; read(); cold = firstDrop(song) * song.bar; rows(); facts(); }
+  e = await Engine.start(); e.record(false); const taken = () => { const was = T[sel]; genre = e.genre ?? genre; read(); tracks(); again(was?.name, was?.layer); chordPads(); if (edit) { win = nearest(sel, win); shown(); } facts(); };
+  e.on('song', () => { fired.clear(); boomAt = -1; taken(); if (arpOn) for (const t of T) if (!t.drum && t.under === null) e.arp(t.i, { order: 'updown', every: 240, octaves: 2 }); }).on('chords', () => { read(); chordPads(); facts(); }).on('takes', facts);
+  const start = /^#[sf]\./.test(location.hash) ? e.receive(location.hash) : e.open(await (await fetch(`../songs/${genre}.jd`)).text(), false); start.catch(async (x) => { console.error(x); say("Couldn't open that link. Here is another song", 5000); e.open(await (await fetch(`../songs/${genre}.jd`)).text(), false).catch(() => {}); });
+  while (!(song = e.song ?? e.waiting)) await sleep(30); if (!T.length) taken(); cold = firstDrop(song) * song.bar;
 } catch (x) { console.error(x); say(String(x.message || x), 60000); }
-window.studio = { get e() { return e; }, get song() { return song; }, get sel() { return sel; }, get run() { return run; }, tap, tickNow, start, disc, open, close, roll, fresh, spin };
+window.studio = { get e() { return e; }, get song() { return song; }, get T() { return T; }, get sel() { return sel; }, choose, generate, tickNow, board, get drops() { return drops.map((d) => d.name + '@' + d.start); } };

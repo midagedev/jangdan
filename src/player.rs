@@ -146,7 +146,14 @@ pub struct Player {
     moves: Vec<Move>,
     pub hands: [f32; MIX.len()],
     step: f64,
+    /// 오실로스코프가 보는 파트와, 그 파트가 방금 낸 소리(모노). `at`이 가장 오래된 자리다.
+    watch: Option<usize>,
+    scope: Vec<f32>,
+    at: usize,
 }
+
+/// 오실로스코프가 쥐고 있는 표본 수.
+pub const SCOPE: usize = 2048;
 
 /// 파트의 음량을 잴 때 듣는 네 마디 덩이의 수.
 const MANY: usize = 2;
@@ -294,6 +301,9 @@ impl Player {
             moves: score.moves.iter().filter(|m| m.part.is_none()).cloned().collect(),
             hands: std::array::from_fn(|k| MIX[k].1),
             step,
+            watch: None,
+            scope: Vec::new(),
+            at: 0,
         }
     }
 
@@ -315,6 +325,7 @@ impl Player {
             t.crusher.get_or_insert_with(Crusher::new);
             t.amp.get_or_insert_with(|| Box::new(Amp::new()));
             t.phaser.get_or_insert_with(Phaser::new);
+            t.flanger.get_or_insert_with(Flanger::new);
             t.rings = true;
             if t.patch.drum.is_some() {
                 t.ready = (0..t.events.len()).map(|k| t.pick(t.events[k].vel)).collect();
@@ -380,6 +391,20 @@ impl Player {
 
     pub fn loud(&self, part: usize) -> f32 {
         self.tracks[part].loud
+    }
+
+    /// 이 파트의 소리를 오실로스코프에 담는다.
+    pub fn watch(&mut self, part: Option<usize>) {
+        self.watch = part;
+        self.scope = vec![0.0; if part.is_some() { SCOPE } else { 0 }];
+        self.at = 0;
+    }
+
+    /// 담긴 소리를 오래된 것부터.
+    pub fn scope(&self, out: &mut Vec<f32>) {
+        out.clear();
+        out.extend_from_slice(&self.scope[self.at..]);
+        out.extend_from_slice(&self.scope[..self.at]);
     }
 
     pub fn frame(&self) -> i64 {
@@ -656,7 +681,7 @@ impl Player {
         let now = self.frame;
         let mut star = [0.0f32; BLOCK];
         let front = self.ear.level;
-        for t in self.tracks.iter_mut() {
+        for (index, t) in self.tracks.iter_mut().enumerate() {
             self.bus.fill(0.0);
             t.moved(now);
             t.held();
@@ -700,6 +725,12 @@ impl Player {
             if t.live {
                 let peak = if busy || t.rings || t.chorus.is_some() { self.bus.iter().fold(0.0f32, |a, x| a.max(x.abs())) } else { 0.0 };
                 t.loud = peak.max(t.loud * 0.97);
+            }
+            if self.watch == Some(index) {
+                for f in self.bus.chunks_exact(2) {
+                    self.scope[self.at] = (f[0] + f[1]) * 0.5;
+                    self.at = (self.at + 1) % SCOPE;
+                }
             }
             if let Some(m) = t.meter.as_mut() {
                 m.feed(&self.bus);
@@ -1059,7 +1090,7 @@ impl Track {
     }
 
     fn put(&mut self, key: &str, v: f32) {
-        self.patch.set(key, v);
+        self.patch.turn(key, v);
         match key {
             "hp" => self.thin = Coef::new(v.max(12.0), 0.0),
             "lp" | "lpq" => self.doors = pair(if self.patch.lp > 0.0 { self.patch.lp } else { 20000.0 }, self.patch.lpq),

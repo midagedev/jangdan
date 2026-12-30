@@ -3,7 +3,7 @@ const BAR = 3840;
 class Jangdan extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.x = null; this.beat = 0; this.next = null; this.old = null; this.on = false; this.bar = -1; this.due = null; this.was = 0; this.shut = null; this.seen = 0; this.rec = 1;
+    this.x = null; this.beat = 0; this.next = null; this.old = null; this.on = false; this.bar = -1; this.due = null; this.was = 0; this.shut = null; this.seen = 0; this.rec = 1; this.eye = -1;
     this.port.onmessage = ({ data }) => {
       const [what, ...a] = data;
       if (what === 'deck') {
@@ -13,8 +13,9 @@ class Jangdan extends AudioWorkletProcessor {
         if (need > 0) x.memory.grow(Math.ceil(need / 65536));
         new Uint8Array(x.memory.buffer).set(new Uint8Array(memory));
         this.on = !!on; this.next = { x, deck, id, at, table };
-        if (!this.x || !this.on || !table) this.change();
+        if (!this.x || !this.on || !table || table === 'here') this.change();
       } else if (what === 'record') { this.rec = a[0]; this.x?.record(this.deck, a[0]); }
+      else if (what === 'watch') { this.eye = a[0]; this.x?.watch(this.deck, a[0]); }
       else if (what === 'land') this.due = a[0] === null ? null : { at: a[0], list: a[1], id: a[2] };
       else if (what === 'landed') { if (this.shut?.id === a[0]) this.shut = null; }
       else if (what === 'grip' && this.shut?.keys.has(`${a[0]} ${a[1]}`)) return; // 놓기 전에 보낸 값이 늦게 왔다
@@ -28,9 +29,9 @@ class Jangdan extends AudioWorkletProcessor {
   change() {
     const n = this.next, was = this.x; this.next = null;
     let to = n.at ?? 0;
-    if (was && n.table) { const t = this.x.tick(this.deck), b = Math.floor(t / BAR); to = (n.table[Math.min(b, n.table.length - 1)] ?? 0) * BAR + (t % BAR); }
+    if (was && n.table === 'here') to = this.x.tick(this.deck); else if (was && n.table) { const t = this.x.tick(this.deck), b = Math.floor(t / BAR); to = (n.table[Math.min(b, n.table.length - 1)] ?? 0) * BAR + (t % BAR); }
     if (was) { if (this.on) { was.leave(this.deck); this.old = { x: was, deck: this.deck, left: 1100 }; } else this.old = null; }
-    this.x = n.x; this.deck = n.deck; this.x.go(this.deck, to, 0); this.x.play(this.deck, this.on ? 1 : 0); this.x.record(this.deck, this.rec); this.seen = 0; this.bar = -1;
+    this.x = n.x; this.deck = n.deck; this.x.go(this.deck, to, 0); this.x.play(this.deck, this.on ? 1 : 0); this.x.record(this.deck, this.rec); this.x.watch(this.deck, this.eye); this.seen = 0; this.bar = -1;
     this.port.postMessage({ on: n.id });
   }
   /** 정한 틱이 든 블록의 앞머리에서 손잡이를 한꺼번에 놓는다. 자리가 튀면(되풀이, 건너뛰기) 그때 놓는다. */
@@ -54,6 +55,7 @@ class Jangdan extends AudioWorkletProcessor {
     }
     // 적힌 움직임이 바뀌었으면 글로 알린다.
     if (this.beat % 48 === 0) { const m = this.x.moved(this.deck); if (m !== this.seen) { this.seen = m; const n = this.x.moves(this.deck); this.port.postMessage({ moves: new Uint8Array(this.x.memory.buffer, this.x.text(), n).slice() }); } }
+    if (this.eye >= 0 && this.beat % 12 === 3) { const s = this.x.scope(this.deck); this.port.postMessage({ scope: new Float32Array(this.x.memory.buffer, s, this.x.states()).slice(), of: this.eye }); }
     // 화면에는 1초에 예순 번쯤이면 된다.
     if (++this.beat % 6 === 0) {
       const s = this.x.state(this.deck);

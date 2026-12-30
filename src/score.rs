@@ -42,6 +42,7 @@
 //! play verse verse
 //! swap Dm7: G9sus4                  다 펼친 곡의 코드를 바꾸고 음을 데려간다. swap 5.1: E7은 그 자리 하나만. edit와 적힌 차례대로
 //! swap Dm7: Dm7b5 keep lead twin      그 파트들의 음은 그대로 두고 나머지가 맞춘다
+//! voice lead: violin gain=-5         다 펼친 곡에서 그 악기의 음색만 바꾼다. 음은 그대로, 겹친 소리(layer)는 꺼진다
 //! edit lead: 5.3=E4:2@0.8 5.7=-C4   다 펼친 곡에 음을 놓거나 치운다(마디.칸, 틱까지는 5.3+17). 타악은 5.3=x@0.8, 5.3=-
 //! fit 48 drop=10,24                  드롭 여럿. 마지막이 크고, 사이에 물러났다 돌아온다
 //! fit 30 drop=8 bed                 다 펼친 곡을 30초로 줄이거나 늘린다. 8초에 떨어지고, bed면 가락을 빼고 조용히(말소리 밑)
@@ -431,6 +432,7 @@ impl Score {
             let done = match text.split_once(' ') {
                 Some(("swap", rest)) => score.swap_line(rest),
                 Some(("move", rest)) => score.move_line(rest),
+                Some(("voice", rest)) => score.voice_line(rest),
                 Some(("mute", rest)) => rest.split_whitespace().try_for_each(|w| {
                     let p = score.part(w).ok_or_else(|| format!("unknown instrument {w:?}"))?;
                     score.mute.push(p);
@@ -444,6 +446,21 @@ impl Score {
             crate::fit::fit(&mut score, want).map_err(|e| format!("line {n}: {e}"))?;
         }
         Ok(score)
+    }
+
+    /// `lead: violin gain=-5`. 악기의 음색을 통째로 바꾼다. 음은 그대로고, 겹친 소리(`layer`)는 끈다.
+    fn voice_line(&mut self, text: &str) -> Result<(), String> {
+        let (name, def) = text.split_once(':').ok_or("expected: voice NAME: SOUND")?;
+        let k = self.part(name.trim()).ok_or_else(|| format!("unknown instrument {:?}", name.trim()))?;
+        let patch = Patch::parse(def)?;
+        if patch.drum.is_some() != self.parts[k].patch.drum.is_some() {
+            return Err("drums and pitched sounds cannot trade places".to_string());
+        }
+        self.parts[k].patch = patch;
+        for p in self.parts.iter_mut().filter(|p| p.layer_of == Some(k)) {
+            p.patch.gain = -120.0;
+        }
+        Ok(())
     }
 
     /// `lead: 5.3=E4:2@0.8 5.7=-C4`. 구간이 되풀이돼도 그 자리 한 번만 바뀐다.
@@ -532,7 +549,7 @@ impl Score {
             "title" => self.title = rest.to_string(),
             "edit" => self.edits.push((rest.to_string(), n)),
             "fit" => self.fit = Some((crate::fit::Fit::parse(rest)?, n)),
-            "swap" | "move" | "mute" => self.edits.push((format!("{word} {rest}"), n)),
+            "swap" | "move" | "mute" | "voice" => self.edits.push((format!("{word} {rest}"), n)),
             "tempo" => self.tempo = number(word, rest, 40.0, 300.0)?,
             "loudness" => self.loudness = number(word, rest, -40.0, -6.0)?,
             "swing" => self.swing = number(word, rest, 50.0, 75.0)?,

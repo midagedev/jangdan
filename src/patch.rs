@@ -22,6 +22,11 @@ pub enum Osc {
     Vocal,
 }
 
+impl Osc {
+    /// 서로 바꿔 끼울 수 있는 파형(`wave`). 줄, 활, 목소리는 소리 내는 법이 달라 끼지 않는다.
+    pub const PLAIN: [Osc; 6] = [Osc::Saw, Osc::Pulse, Osc::Tri, Osc::Sine, Osc::Sync, Osc::Fm];
+}
+
 /// 목소리마다 하나씩 있는 필터의 꼴. `cut`과 `res`가 움직인다.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Filter {
@@ -35,6 +40,11 @@ pub enum Filter {
     Comb,
     /// 다이오드 사다리. 공명을 올리면 우는 애시드 베이스의 필터.
     Diode,
+}
+
+impl Filter {
+    /// `flt`가 부르는 차례.
+    pub const ALL: [Filter; 7] = [Filter::Low, Filter::Steep, Filter::Band, Filter::High, Filter::Notch, Filter::Comb, Filter::Diode];
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -202,6 +212,8 @@ params! {
     shine = 0.0, "7.5 kHz 위의 이득(dB)";
     front = 0.0, "1이면 이 파트가 주인공이다. give를 적은 파트가 비켜 준다";
     give = 0.0, "주인공이 울리는 동안 2 kHz 언저리를 비켜 주는 정도 0~1(9 dB까지)";
+    flt = -1.0, "필터의 꼴: 0 low 1 steep 2 band 3 high 4 notch 5 comb 6 diode. 연주 중에 바꿀 때 쓴다";
+    wave = -1.0, "파형: 0 saw 1 pulse 2 tri 3 sine 4 sync 5 fm. 연주 중에 바꿀 때 쓴다";
     center = 64.0, "* 로 짚는 화음의 중심 음(MIDI)";
 }
 
@@ -356,7 +368,21 @@ impl Patch {
         for word in words {
             patch.word(word)?;
         }
+        patch.turn("flt", patch.flt);
+        patch.turn("wave", patch.wave);
+        patch.flt = Filter::ALL.iter().position(|f| *f == patch.filter).unwrap() as f32;
+        patch.wave = Osc::PLAIN.iter().position(|o| *o == patch.osc).map_or(-1.0, |k| k as f32);
         Ok(patch)
+    }
+
+    /// 값을 바꾸고, 꼴을 고르는 값이면 꼴도 바꾼다.
+    pub fn turn(&mut self, key: &str, v: f32) {
+        self.set(key, v);
+        match key {
+            "flt" if v >= 0.0 => self.filter = Filter::ALL[(v as usize).min(6)],
+            "wave" if v >= 0.0 && Osc::PLAIN.contains(&self.osc) => self.osc = Osc::PLAIN[(v as usize).min(5)],
+            _ => {}
+        }
     }
 
     fn word(&mut self, word: &str) -> Result<(), String> {
@@ -442,5 +468,13 @@ mod tests {
         assert_eq!(Patch::parse("lead cut=900").unwrap().cut, 900.0);
         assert!(Patch::parse("lead cot=900").is_err() && Patch::parse("nope").is_err());
         assert!(Patch::parse("lead cut=nan").is_err());
+        let mut p = Patch::parse("lead flt=2 wave=1").unwrap();
+        assert!(p.filter == Filter::Band && p.osc == Osc::Pulse);
+        p.turn("flt", 6.0);
+        assert!(p.filter == Filter::Diode && Patch::parse("acid").unwrap().flt >= 0.0);
+        // 활은 톱니가 되지 않는다.
+        let mut v = Patch::parse("violin").unwrap();
+        v.turn("wave", 0.0);
+        assert!(v.osc == Osc::Bow && Patch::parse("violin").unwrap().wave < 0.0);
     }
 }

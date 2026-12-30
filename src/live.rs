@@ -10,7 +10,7 @@ use crate::theory::{Chord, parse_chord, pitch_name};
 use crate::{BLOCK, RATE};
 
 /// 파트마다 밖에서 볼 수 있는 손잡이. 차례가 곧 번호다.
-pub const KNOBS: &[&str] = &["vol", "pan", "lp", "lpq", "hp", "drive", "cho", "del", "plt", "duck", "crush", "pha", "cut", "res"];
+pub const KNOBS: &[&str] = &["vol", "pan", "lp", "lpq", "hp", "drive", "cho", "del", "plt", "duck", "crush", "pha", "cut", "res", "env", "envd", "a", "d", "s", "r", "det", "sub", "glide", "vib", "fla", "flt", "wave"];
 
 pub struct Deck {
     score: Score,
@@ -55,6 +55,15 @@ impl Deck {
     /// 가장 센 데만 듣고 음량을 어림한다.
     pub fn guess(&mut self) {
         self.player.volume = Player::guess(&self.score);
+    }
+
+    /// 오실로스코프가 볼 파트. 없으면 끈다.
+    pub fn watch(&mut self, part: Option<usize>) {
+        self.player.watch(part.filter(|p| *p < self.score.parts.len()));
+    }
+
+    pub fn scope(&self, out: &mut Vec<f32>) {
+        self.player.scope(out);
     }
 
     pub fn volume(&self) -> f32 {
@@ -474,6 +483,35 @@ impl Deck {
 }
 
 /// 방 안의 어느 기계에 앉힐 파트인가.
+/// 악기 하나의 음색을 다른 견본으로 바꾼 글. 크기는 바꾸기 전과 같게 맞추고, 그 파트에 겹친 소리는 끈다.
+pub fn revoice(src: &str, part: &str, preset: &str) -> Result<String, String> {
+    let score = Score::parse(src)?;
+    let k = score.parts.iter().position(|p| p.name == part).ok_or("no such part")?;
+    let old = &score.parts[k].patch;
+    if old.drum.is_some() != Patch::parse(preset)?.drum.is_some() {
+        return Err("drums and pitched sounds cannot trade places".to_string());
+    }
+    let keep: String = [("front", old.front), ("give", old.give), ("duck", old.duck), ("pan", old.pan)].iter().filter(|x| x.1 != 0.0).map(|(n, v)| format!(" {n}={v}")).collect();
+    let head = format!("voice {part}:");
+    // 새 소리에는 옛 소리의 손잡이가 뜻이 없다. 음량과 자리만 남긴다.
+    let turned = |l: &str| l.strip_prefix("move ").and_then(|l| l.split_once(':')).and_then(|(w, _)| w.split_once('.')).is_some_and(|(who, key)| who == part && !matches!(key, "vol" | "pan"));
+    let rest: Vec<&str> = src.lines().filter(|l| !turned(l) && !l.starts_with(&head)).collect();
+    let with = |gain: f64| format!("{}\n{head} {preset}{keep} gain={gain:.1}\n", rest.join("\n").trim_end());
+    let which: Vec<bool> = (0..score.parts.len()).map(|i| i == k).collect();
+    let loud = |s: &Score| Player::balance(s, &which)[k];
+    let (was, now) = (loud(&score), loud(&Score::parse(&with(-10.0))?));
+    Ok(with(if was > -80.0 && now > -80.0 { (was - now - 10.0).clamp(-45.0, 14.0) } else { -10.0 }))
+}
+
+/// 고를 수 있는 음색(JSON): `[[이름, 파형이나 "drum"], …]`
+pub fn sounds() -> String {
+    let all: Vec<String> = crate::patch::PRESETS.iter().map(|p| {
+        let kind = Patch::parse(p.0).map(|q| if q.drum.is_some() { "drum".to_string() } else { format!("{:?}", q.osc).to_lowercase() }).unwrap_or_default();
+        format!("[{},{}]", text(p.0), text(&kind))
+    }).collect();
+    format!("[{}]", all.join(","))
+}
+
 fn role(name: &str, p: &Patch, notes: &[Note]) -> &'static str {
     if let Some(kind) = p.drum {
         let kind = format!("{kind:?}").to_lowercase();
@@ -520,6 +558,38 @@ mod tests {
     use super::*;
 
     const SRC: &str = "title a \"b\"\ninst a: supersaw rev=0\ninst k: smack live=0.6\n[x 1]\na: D4:8 A4:8\nk: x...x...x...x...\n[y 1]\na: F4:16\nk: x...x...x...x...\nplay x y";
+
+    #[test]
+    fn a_new_sound_keeps_its_loudness_and_shows_on_the_scope() {
+        let src = crate::make::song("house", 1, &[]).unwrap();
+        let new = revoice(&src, "bass", "acid").unwrap();
+        let s = Score::parse(&new).unwrap();
+        let k = s.parts.iter().position(|p| p.name == "bass").unwrap();
+        assert_eq!(s.parts[k].patch.preset, "acid");
+        let which: Vec<bool> = (0..s.parts.len()).map(|i| i == k).collect();
+        let loud = |t: &str| Player::balance(&Score::parse(t).unwrap(), &which)[k];
+        assert!((loud(&src) - loud(&new)).abs() < 1.0, "{} {}", loud(&src), loud(&new));
+        assert!(revoice(&src, "bass", "kick").is_err());
+        // 바꾼 소리와 템포는 가락을 다시 지어도, 링크로 줄였다 펴도 남는다.
+        let new = format!("{new}tempo 111\n");
+        let next = crate::make::again(&new, &[("melody".to_string(), 9)]).unwrap();
+        let t = Score::parse(&next).unwrap();
+        assert!(t.tempo == 111.0 && t.parts[k].patch.preset == "acid", "{}", t.tempo);
+        assert_eq!(crate::make::whole(&crate::make::brief(&next).unwrap()).unwrap().trim_end(), next.trim_end());
+        // 음색을 새로 지으라면 새 음색이다.
+        assert!(!crate::make::again(&new, &[("sound".to_string(), 9)]).unwrap().contains("\nvoice "));
+        let mut d = Deck::new(&new).unwrap();
+        d.watch(Some(k));
+        d.go(3840.0 * 8.0, false);
+        d.play(true);
+        let mut out = [0.0; 256];
+        for _ in 0..200 {
+            d.render(&mut out);
+        }
+        let mut seen = Vec::new();
+        d.scope(&mut seen);
+        assert!(seen.len() == crate::player::SCOPE && seen.iter().any(|x| x.abs() > 0.001));
+    }
 
     #[test]
     fn a_loop_comes_back_and_a_jump_waits_for_the_bar() {

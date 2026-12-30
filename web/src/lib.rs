@@ -220,6 +220,39 @@ pub extern "C" fn forget(d: *mut Deck, part: i32, knob: u32) {
     deck(d).forget(part, knob as usize);
 }
 
+/// 첫 줄이 "파트 음색", 나머지가 악보. 그 파트의 음색을 바꾼 글.
+#[unsafe(no_mangle)]
+pub extern "C" fn revoice(at: *mut u8, len: usize) -> i32 {
+    let all = read(at, len);
+    let (ask, src) = all.split_once('\n').unwrap_or(("", &all));
+    let (part, preset) = ask.split_once(' ').unwrap_or((ask, ""));
+    match jangdan_seq::live::revoice(src, part, preset) {
+        Ok(s) => say(s) as i32,
+        Err(e) => -(say(e) as i32),
+    }
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn sounds() -> usize {
+    say(jangdan_seq::live::sounds())
+}
+
+/// 오실로스코프가 볼 파트. 음수면 끈다.
+#[unsafe(no_mangle)]
+pub extern "C" fn watch(d: *mut Deck, part: i32) {
+    deck(d).watch((part >= 0).then_some(part as usize));
+}
+
+/// 보고 있는 파트가 방금 낸 표본들. 수는 `states`.
+#[unsafe(no_mangle)]
+pub extern "C" fn scope(d: *mut Deck) -> *const f32 {
+    unsafe {
+        let s = &mut *&raw mut STATE;
+        deck(d).scope(s);
+        s.as_ptr()
+    }
+}
+
 /// 곡 전체를 이 값으로 둔다.
 #[unsafe(no_mangle)]
 pub extern "C" fn fix(d: *mut Deck, part: u32, knob: u32, v: f32) {

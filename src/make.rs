@@ -1261,13 +1261,14 @@ pub fn again(old: &str, change: &[(String, u32)]) -> Result<String, String> {
     let knobs: String = knobs.iter().map(|(k, v)| format!(" {k}={v}")).collect();
     let mut text = format!("# jd make {genre} {seed}{knobs}\n{}", song.text());
     let same_shape = !turned("harmony") && !turned("form") && !turned("direct");
-    for l in old.lines() {
+    for l in old.lines().skip_while(|l| !l.starts_with('[')) {
         let keep = match l.split_once(' ') {
             Some(("swap", rest)) => same_shape || (!turned("harmony") && !rest.starts_with(|c: char| c.is_ascii_digit())),
             Some(("edit", rest)) => same_shape && rest.split_once(':').is_some_and(|(name, _)| !moved.contains(&name.trim())),
             // 곡 전체에 걸어 둔 손잡이와 끈 파트는 구성이 바뀌어도 남는다. 없는 파트면 아래에서 걸러진다.
             Some(("move", rest)) => same_shape || rest.split_once(':').is_some_and(|x| x.1.split_whitespace().count() == 1 && x.1.trim().starts_with("1.1=")),
-            Some(("mute" | "fit", _)) => true,
+            Some(("mute" | "fit" | "tempo", _)) => true,
+            Some(("voice", _)) => !turned("sound"),
             _ => false,
         };
         if keep {
@@ -1296,7 +1297,7 @@ pub fn brief(text: &str) -> Option<String> {
     let tone = tone.map_or(Some(Vec::new()), |t| t.split_whitespace().map(tenth).collect::<Option<Vec<_>>>())?;
     let row = |v: &[i32]| v.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(" ");
     let knobs: String = knobs.iter().map(|(k, v)| format!(" {k}={v}")).collect();
-    let mut tail: Vec<&str> = text.lines().rev().take_while(|l| ["swap ", "edit ", "move ", "mute ", "fit "].iter().any(|w| l.starts_with(w)) || l.trim().is_empty()).collect();
+    let mut tail: Vec<&str> = text.lines().rev().take_while(|l| ["swap ", "edit ", "move ", "mute ", "fit ", "voice ", "tempo "].iter().any(|w| l.starts_with(w)) || l.trim().is_empty()).collect();
     tail.reverse();
     tail.retain(|l| !l.trim().is_empty());
     let out = format!("{genre} {seed}{knobs}\n{}\n{}\n{}", row(&nums), row(&tone), tail.join("\n"));

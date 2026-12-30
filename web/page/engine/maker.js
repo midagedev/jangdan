@@ -16,6 +16,7 @@ const small = {
     if (of !== ver) { if (!/^[0-9a-f]{8}$/.test(of)) throw new Error('not a song link'); const r = await fetch(new URL(`./old/${of}.wasm`, import.meta.url)); if (!r.ok) throw new Error('this song was made with another version'); by = await WebAssembly.compile(await r.arrayBuffer()); }
     const x = new WebAssembly.Instance(by, {}).exports; return told(x, x.whole(...put(x, text)));
   },
+  sounds: (m) => { const x = m.x; return JSON.parse(say(x, x.sounds())); },
   midi: (m) => { const at = m.x.midi(m.deck); return new Uint8Array(m.x.memory.buffer, at, m.x.midis()).slice(); },
 };
 // 표본 사이까지 잰 꼭대기를 -1 dB 아래로 내린다. 영상에 얹혀 다시 압축될 때 거칠어지지 않게. 이미 낮으면 그대로 둔다.
@@ -33,7 +34,7 @@ const draw = (score, part, volume) => {
 };
 let line = Promise.resolve();
 onmessage = ({ data }) => { line = line.then(() => work(data)); };
-const work = async ({ id, ask, score, again, volume, small: what, args }) => {
+const work = async ({ id, ask, score, again, voice, volume, small: what, args }) => {
   try {
     await ready;
     if (what === 'wav') { const v = draw(...args); postMessage({ id, step: 'told', value: v }, [v.buffer]); return; }
@@ -42,6 +43,7 @@ const work = async ({ id, ask, score, again, volume, small: what, args }) => {
     let src = score;
     if (ask) src = told(x, x.make(...put(x, ask)));
     if (again) src = told(x, x.again(...put(x, `${again}\n${score}`)));
+    if (voice) src = told(x, x.revoice(...put(x, `${voice}\n${score}`)));
     postMessage({ id, step: 'mix' });
     const deck = x.open(...put(x, src), volume ? 0 : 2);
     if (!deck) throw new Error(say(x, x.said()));
