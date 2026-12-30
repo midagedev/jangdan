@@ -6,3 +6,4 @@ scratch/
 *.wav
 *.core
 .DS_Store
+__pycache__/
