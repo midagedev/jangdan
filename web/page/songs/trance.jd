@@ -11,21 +11,21 @@ clip 2
 multi 0.45
 mono 130
 wide 0.6
-tone 0.9 1.8 -0.4 0.5 -2.8
+tone 0.9 1.9 -0.3 -0.1 -2.5
 
 inst  kick:            bang drive=0.1 gain=-4.6
-inst  lead:            aurora front=1 cut=5980 det=16 drive=0.25 plt=0.34 del=0.26 duck=0.35 glide=0.03 vib=12 vibd=0.4 cut=3600 a=0.001 d=0.3 s=0.35 gain=-7.6
-layer octave of lead:  super oct=1 det=24 hp=1000 cut=12000 plt=0.4 gain=-19.9
-layer body of lead:    lead uni=4 det=9 spread=0.5 oct=-1 a=0.002 d=0.4 s=0.8 r=0.08 vib=0 rev=0 dly=0 cut=3000 hp=170 drive=0.35 duck=0.6 plt=0.15 mud=-2 gain=-10.6
-inst  song:            grand loose=0 plt=0.45 del=0.3 cut=5200 front=1 gain=0.6
-layer breath of song:  strings rev=0 plt=0.6 a=0.05 cut=3400 duck=0.3 gain=-17.6
+inst  lead:            aurora front=1 cut=5980 det=16 drive=0.25 plt=0.34 del=0.26 duck=0.35 glide=0.03 vib=12 vibd=0.4 cut=3600 a=0.001 d=0.3 s=0.35 gain=-7.8
+layer octave of lead:  super oct=1 det=24 hp=1000 cut=12000 plt=0.4 gain=-20.3
+layer body of lead:    lead uni=4 det=9 spread=0.5 oct=-1 a=0.002 d=0.4 s=0.8 r=0.08 vib=0 rev=0 dly=0 cut=3000 hp=170 drive=0.35 duck=0.6 plt=0.15 mud=-2 gain=-10.8
+inst  song:            grand loose=0 plt=0.45 del=0.3 cut=5200 front=1 gain=0.1
+layer breath of song:  strings rev=0 plt=0.6 a=0.05 cut=3400 duck=0.3 gain=-17.8
 inst  gem:             dusk uni=4 det=12 spread=1 a=0.001 d=0.2 s=0.06 r=0.14 cut=900 env=2.7 envd=0.13 res=0.2 plt=0.24 del=0.42 duck=0.4 gain=-7.4
 inst  pad:             aurora a=0.3 r=0.8 cut=2300 env=0.5 envd=1.4 cho=0.5 plt=0.55 del=0 duck=0.8 give=0.6 mud=-3 gain=-14.1
-inst  twin:            aurora uni=5 det=12 a=0.01 r=0.15 glide=0.04 vib=14 vibd=0.35 cut=3200 duck=0.4 plt=0.4 del=0.25 front=1 gain=-16.2
+inst  twin:            aurora uni=5 det=12 a=0.01 r=0.15 glide=0.04 vib=14 vibd=0.35 cut=3200 duck=0.4 plt=0.4 del=0.25 front=1 gain=-16.3
 inst  choir:           choir give=0.5 mud=-2 gain=-19.0
 inst  wall:            aurora det=17 cut=3800 plt=0.3 del=0 duck=0.9 give=0.7 mud=-3 gain=-10.6
 inst  gate:            super cut=900 plt=0.35 duck=0 gain=-15.7
-inst  bass:            roll drive=0.3 duck=1 gain=2.9
+inst  bass:            roll drive=0.3 duck=1 gain=2.8
 inst  clap:            clap live=0.5 rev=0 plt=0.25 gain=0.8
 inst  hat:             metal pan=0.2 gain=-8.6
 inst  ohat:            metalo gain=-4.4
@@ -94,7 +94,7 @@ shaker: oxooxooxoxooxoox | % | % | %
 
 [6-breakdown 4]
 chords: Gm | Gmadd9 | F | Fadd9
-song: F5:6! G5:4 C5:6! | % | % | F5:6! G5:8! -:2
+song: F5:6! G5:2? G5:6!~ A5:2? | F5:6! G5:2? G5:6! G5:2? | F5:6! G5:2? G5:6!~ A5:2? | F5:6! A5:4 A5:6!
 pad: [Bb3 D4 G4]:16 | % | [A3 C4 F4]:16 | [G3 A3 F4 C5]:16
 choir: [Bb3 D4 G4]:16 | % | [A3 C4 F4]:16 | [G3 A3 F4 C5]:16
 gem: D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? | % | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
@@ -103,7 +103,7 @@ fall: X............... | - | % | %
 
 [7-breakdown 4]
 chords: Eb | Ebmaj7 | F | %
-song: G5:6! A5:4 D5:6! | F5:6! G5:4 C5:6! | G5:6! A5:4 D5:6! | F5:6! F5:8! -:2
+song: G5:6! A5:2? A5:6!~ Bb5:2? | F5:6! G5:2? G5:6! G5:2? | F5:6! G5:2? G5:6!~ A5:2? | F5:6! F5:8! -:2
 pad: [Bb3 Eb4 G4]:16 | % | [A3 C4 F4]:16 | %
 choir: [Bb3 Eb4 G4]:16 | % | [A3 C4 F4]:16 | %
 gem: Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? | Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | -
@@ -123,7 +123,7 @@ gate.lpq: 0.77! | - | - | -
 chords: Eb | Ebmaj7 | F | %
 gate: [Eb4 G4 Bb4]:16 | [Bb3 Eb4 G4 D5]:16 | [C4 F4 A4]:16 | [C4 F4 A4]:12 -:4
 gem: Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? | Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | -
-song: G5:6! A5:4 D5:6! | F5:6! G5:4 C5:6! | G5:6! A5:4 D5:6! | -
+song: G5:6! A5:2? A5:6!~ Bb5:2? | F5:6! G5:2? G5:6! G5:2? | F5:6! G5:2? G5:6!~ A5:2? | -
 kick: X...X...X...X... | % | X.X.X.X.X.X.X.X. | -
 clap: ....x.......x... | % | ..x...x...x...x. | -
 hat: x.x.x.x.x.x.x.x. | % | % | -
@@ -138,7 +138,7 @@ chords: Gm | Gmadd9 | F | Fadd9
 kick: X...X...X...X... | % | % | %
 bass: -:2 G1:2 -:2 G1:2 -:2 G1:2 -:2 G1:2 | % | -:2 F2:2 -:2 F2:2 -:2 F2:2 -:2 F2:2 | %
 gem: D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? | % | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
-lead: F5:6! G5:4 C5:6! | % | % | F5:6! G5:8! -:2
+lead: F5:6! G5:2? G5:6!~ A5:2? | F5:6! G5:2? G5:6! G5:2? | F5:6! G5:2? G5:6!~ A5:2? | F5:6! A5:4 A5:6!
 wall: [Bb3 D4 G4]:16 | % | [C4 F4 A4]:16 | %
 clap: ....x.......x... | % | % | %
 hat: xoXoxoXoxoXoxoXo | % | % | %
@@ -153,7 +153,7 @@ chords: Eb | Ebmaj7 | F | %
 kick: X...X...X...X... | % | % | X...X...X.......
 bass: -:2 Eb2:2 -:2 Eb2:2 -:2 Eb2:2 -:2 Eb2:2 | % | -:2 F2:2 -:2 F2:2 -:2 F2:2 -:2 F2:2 | %
 gem: Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? | Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
-lead: G5:6! A5:4 D5:6! | F5:6! G5:4 C5:6! | G5:6! A5:4 D5:6! | F5:6! F5:8! -:2
+lead: G5:6! A5:2? A5:6!~ Bb5:2? | F5:6! G5:2? G5:6! G5:2? | F5:6! G5:2? G5:6!~ A5:2? | F5:6! F5:8! -:2
 wall: [Eb4 G4 Bb4]:16 | [Bb3 Eb4 G4 D5]:16 | [C4 F4 A4]:16 | %
 clap: ....x.......x... | % | % | %
 hat: xoXoxoXoxoXoxoXo | % | % | %
@@ -168,10 +168,10 @@ gem.lpq: 0.26! | - | - | -
 chords: Gm | Gmadd9 | F | Fadd9
 kick: X...X...X...X... | % | % | -
 bass: -:2 G1:2 -:2 G1:2 -:2 G1:2 -:2 G1:2 | % | -:2 F2:2 -:2 F2:2 -:2 F2:2 -:2 F2:2 | -
-lead: F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 C5:1 C5:1 C5:2 C5:1 | % | % | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 G5:1
+lead: F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 A5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 G5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 A5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 A5:1 A5:1 A5:2 A5:1 A5:1 A5:2 A5:1
 wall: [Bb3 D4 G4]:16 | % | [C4 F4 A4]:16 | %
-twin: D5:6! D5:4 G4:6 | D5:2! D5:2 Bb5:2 D5:4 G4:2 D5:2 G5:2 | C5:2! F5:2 A5:2 C5:4 A4:2 C5:2 F5:2 | C5:2! F5:2 A5:2 C5:4 A5:2 C6:2 -:2
-song: F5:6! G5:4 C5:6 | F5:2! A5:2 D6:2 G5:4 C5:2 G5:2 Bb5:2 | F5:2! A5:2 C6:2 G5:4 C5:2 F5:2 A5:2 | F5:2! A5:2 C6:2 G5:4 C6:2 F6:2 -:2
+twin: D5:6! D5:2 D5:6 D5:2 | D5:2! D5:2 Bb5:2 D5:2 D5:2 G5:2 Bb5:2 D5:2 | C5:2! F5:2 A5:2 C5:2 C5:2 A5:2 C6:2 F5:2 | C5:2! F5:2 A5:2 F5:4 F5:2 A5:2 C6:2
+song: F5:6! G5:2 G5:6~ A5:2 | F5:2! A5:2 D6:2 G5:2 G5:2 Bb5:2 D6:2 G5:2 | F5:2! A5:2 C6:2 G5:2 G5:2 C6:2 F6:2 A5:2 | F5:2! A5:2 C6:2 A5:4 A5:2 C6:2 F6:2
 gem: D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? | % | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
 clap: ....x.......x... | % | % | %
 hat: xoXoxoXoxoXoxoXo | % | % | %
@@ -186,10 +186,10 @@ tom: - | % | % | ....x..x..x..x..
 chords: Eb | Ebmaj7 | F | %
 kick: X...X...X...X... | % | % | %
 bass: -:2 Eb2:2 -:2 Eb2:2 -:2 Eb2:2 -:2 Eb2:2 | % | -:2 F2:2 -:2 F2:2 -:2 F2:2 -:2 F2:2 | %
-lead: G5:1! G5:2 G5:1 G5:1 G5:2 A5:1 A5:1 A5:2 D5:1 D5:1 D5:2 D5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 C5:1 C5:1 C5:2 C5:1 | G5:1! G5:2 G5:1 G5:1 G5:2 A5:1 A5:1 A5:2 D5:1 D5:1 D5:2 D5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1
+lead: G5:1! G5:2 G5:1 G5:1 G5:2 A5:1 A5:1 A5:2 A5:1 A5:1 A5:2 Bb5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 G5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 A5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1
 wall: [Eb4 G4 Bb4]:16 | [Bb3 Eb4 G4 D5]:16 | [C4 F4 A4]:16 | %
-twin: Eb5:6! Eb5:4 Bb4:6 | D5:2! G5:2 Bb5:2 D5:4 G4:2 -:2 D5:2 | C5:2! A5:2 C6:2 F5:4 A4:2 C5:2 F5:2 | C5:2! F5:2 A5:2 C5:4 F5:2 A5:2 -:2
-song: G5:6! A5:4 D5:6 | F5:2! Bb5:2 D6:2 G5:4 C5:2 -:2 G5:2 | G5:2! C6:2 F6:2 A5:4 D5:2 F5:2 A5:2 | F5:2! A5:2 C6:2 F5:4 A5:2 C6:2 -:2
+twin: Eb5:6! Eb5:2 Eb5:6 -:2 | D5:2! G5:2 Bb5:2 D5:2 D5:2 G5:2 Bb5:2 D5:2 | C5:2! F5:2 A5:2 C5:2 C5:2 A5:2 C6:2 F5:2 | C5:2! F5:2 A5:2 C5:4 F5:2 A5:2 -:2
+song: G5:6! A5:2 A5:6 -:2 | F5:2! Bb5:2 D6:2 G5:2 G5:2 Bb5:2 D6:2 G5:2 | F5:2! A5:2 C6:2 G5:2 G5:2 C6:2 F6:2 A5:2 | F5:2! A5:2 C6:2 F5:4 A5:2 C6:2 -:2
 gem: Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? | Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
 clap: ....x.......x... | % | % | %
 hat: xoXoxoXoxoXoxoXo | % | % | %
@@ -202,10 +202,10 @@ tom: - | % | % | ....x..x..x..x..
 chords: Gm | Gmadd9 | F | Fadd9
 kick: X...X...X...X... | % | % | %
 bass: -:2 G1:2 -:2 G1:2 -:2 G1:2 -:2 G1:2 | % | -:2 F2:2 -:2 F2:2 -:2 F2:2 -:2 F2:2 | %
-lead: F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 C5:1 C5:1 C5:2 C5:1 | % | % | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 G5:1
+lead: F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 A5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 G5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 A5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 A5:1 A5:1 A5:2 A5:1 A5:1 A5:2 A5:1
 wall: [Bb3 D4 G4]:16 | % | [C4 F4 A4]:16 | %
-twin: D5:6! D5:4 G4:6 | D5:2! D5:2 Bb5:2 D5:4 G4:2 D5:2 G5:2 | C5:2! F5:2 A5:2 C5:4 A4:2 C5:2 F5:2 | C5:2! F5:2 A5:2 C5:4 A5:2 C6:2 -:2
-song: F5:6! G5:4 C5:6 | F5:2! A5:2 D6:2 G5:4 C5:2 G5:2 Bb5:2 | F5:2! A5:2 C6:2 G5:4 C5:2 F5:2 A5:2 | F5:2! A5:2 C6:2 G5:4 C6:2 F6:2 -:2
+twin: D5:6! D5:2 D5:6 D5:2 | D5:2! D5:2 Bb5:2 D5:2 D5:2 G5:2 Bb5:2 D5:2 | C5:2! F5:2 A5:2 C5:2 C5:2 A5:2 C6:2 F5:2 | C5:2! F5:2 A5:2 F5:4 F5:2 A5:2 C6:2
+song: F5:6! G5:2 G5:6~ A5:2 | F5:2! A5:2 D6:2 G5:2 G5:2 Bb5:2 D6:2 G5:2 | F5:2! A5:2 C6:2 G5:2 G5:2 C6:2 F6:2 A5:2 | F5:2! A5:2 C6:2 A5:4 A5:2 C6:2 F6:2
 gem: D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? D4:1 Bb4:1? G4:1? D5:1? | % | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
 clap: ....x.......x... | % | % | %
 hat: xoXoxoXoxoXoxoXo | % | % | %
@@ -220,10 +220,10 @@ tom: - | % | % | ....x..x..x..x..
 chords: Eb | Ebmaj7 | F | %
 kick: X...X...X...X... | % | % | %
 bass: -:2 Eb2:2 -:2 Eb2:2 -:2 Eb2:2 -:2 Eb2:2 | % | -:2 F2:2 -:2 F2:2 -:2 F2:2 -:2 F2:2 | %
-lead: G5:1! G5:2 G5:1 G5:1 G5:2 A5:1 A5:1 A5:2 D5:1 D5:1 D5:2 D5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 C5:1 C5:1 C5:2 C5:1 | G5:1! G5:2 G5:1 G5:1 G5:2 A5:1 A5:1 A5:2 D5:1 D5:1 D5:2 D5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1
+lead: G5:1! G5:2 G5:1 G5:1 G5:2 A5:1 A5:1 A5:2 A5:1 A5:1 A5:2 Bb5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 G5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 G5:1 G5:1 G5:2 G5:1 G5:1 G5:2 A5:1 | F5:1! F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1 F5:1 F5:2 F5:1
 wall: [Eb4 G4 Bb4]:16 | [Bb3 Eb4 G4 D5]:16 | [C4 F4 A4]:16 | %
-twin: Eb5:6! Eb5:4 Bb4:6 | D5:2! G5:2 Bb5:2 D5:4 G4:2 -:2 D5:2 | C5:2! A5:2 C6:2 F5:4 A4:2 C5:2 F5:2 | C5:2! F5:2 A5:2 C5:4 F5:2 A5:2 -:2
-song: G5:6! A5:4 D5:6 | F5:2! Bb5:2 D6:2 G5:4 C5:2 -:2 G5:2 | G5:2! C6:2 F6:2 A5:4 D5:2 F5:2 A5:2 | F5:2! A5:2 C6:2 F5:4 A5:2 C6:2 -:2
+twin: Eb5:6! Eb5:2 Eb5:6 -:2 | D5:2! G5:2 Bb5:2 D5:2 D5:2 G5:2 Bb5:2 D5:2 | C5:2! F5:2 A5:2 C5:2 C5:2 A5:2 C6:2 F5:2 | C5:2! F5:2 A5:2 C5:4 F5:2 A5:2 -:2
+song: G5:6! A5:2 A5:6 -:2 | F5:2! Bb5:2 D6:2 G5:2 G5:2 Bb5:2 D6:2 G5:2 | F5:2! A5:2 C6:2 G5:2 G5:2 C6:2 F6:2 A5:2 | F5:2! A5:2 C6:2 F5:4 A5:2 C6:2 -:2
 gem: Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? Eb4:1 Bb4:1? G4:1? Eb5:1? | Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? Eb4:1 Bb4:1? G4:1? D5:1? | F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? F4:1 C5:1? A4:1? F5:1? | %
 clap: ....x.......x... | % | % | %
 hat: xoXoxoXoxoXoxoXo | % | % | %

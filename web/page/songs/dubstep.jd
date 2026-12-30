@@ -11,20 +11,20 @@ clip 2
 multi 0.6
 mono 130
 wide 0.6
-tone -1.5 -0.2 -0.7 3.4 -1.0
+tone -1.5 -0.1 -0.7 3.1 -0.9
 
 inst  lead:            anthem front=1 cut=4578 det=11 rev=0 plt=0.2 dly=0 del=0.30 spread=1 pres=-2 drive=0.15 duck=0.4 gain=-8.7
 layer core of lead:    core drive=0.2 duck=0.4 gain=-14.9
-layer sheen of lead:   sheen rev=0 plt=0.25 del=0.25 gain=-20.3
-inst  twin:            anthem rev=0 plt=0.25 dly=0 cut=3800 spread=1 det=16 give=0.5 gain=-13.9
+layer sheen of lead:   sheen rev=0 plt=0.25 del=0.25 gain=-20.2
+inst  twin:            anthem rev=0 plt=0.25 dly=0 cut=3800 spread=1 det=16 give=0.5 gain=-13.7
 inst  song:            diva plt=0.5 del=0.3 cut=6500 gain=-10.9
-layer shade of song:   choir a=0.05 r=0.25 cut=2400 plt=0.6 gain=-23.7
+layer shade of song:   choir a=0.05 r=0.25 cut=2400 plt=0.6 gain=-23.6
 inst  keys:            keyspace r=0.25 d=1.1 rev=0 plt=0.4 gain=-16.0
-inst  pick:            harp rev=0 plt=0.5 del=0.3 cut=5000 gain=-7.6
+inst  pick:            harp rev=0 plt=0.5 del=0.3 cut=5000 gain=-7.7
 inst  strings:         strings rev=0 plt=0.6 cut=2600 duck=0 give=0.6 gain=-24.0
-inst  wall:            wall r=0.03 d=0.3 s=0.5 give=0.8 mud=-3 shine=1 duck=0.75 gain=-9.2
+inst  wall:            wall r=0.03 d=0.3 s=0.5 give=0.8 mud=-3 shine=1 duck=0.75 gain=-8.9
 inst  grr:             folded r=0.02 wdep=3.5 ott=0.8 grit=0.6 cho=0.4 duck=0.7 gain=-1.4
-inst  talk:            gargle pres=1 shine=0.5 duck=0.7 gain=2.4
+inst  talk:            gargle pres=1 shine=0.5 duck=0.7 gain=2.3
 inst  zap:             zap pres=1.5 shine=1.5 spread=1 duck=0.7 gain=1.4
 inst  bite:            bite pres=1 shine=1 cho=0.3 duck=0.7 gain=0.9
 inst  sub:             sub r=0.03 drive=0.4 duck=0.75 gain=-3.9
@@ -37,7 +37,7 @@ inst  open:            metalo live=0.5 pan=-0.25 cho=0.3 gain=-8.2
 inst  crash:           crash rev=0 plt=0.25 cho=0.4 gain=-14.4
 inst  shout:           chops plt=0.2 del=0.2 pres=2 gain=-4.3
 inst  climb:           wall r=0.03 d=0.3 s=0.5 gain=-8.5
-layer haze of climb:   supersaw rev=0 dly=0 plt=0.3 r=0.05 hp=400 gain=-16.3
+layer haze of climb:   supersaw rev=0 dly=0 plt=0.3 r=0.05 hp=400 gain=-16.7
 inst  rise:            gust gain=-5.8
 inst  tap:             stomp hp=200 gain=-9.1
 inst  tom:             tom live=0.6 plt=0.15 gain=-8.3
@@ -88,7 +88,7 @@ pick.lpq: 0.85! | - | - | -
 chords: Fmadd9 | Eb | Cm7 | Dbmaj7
 climb: [Ab3 C4 F4]:2? -:2 [Ab3 C4 F4]:2? -:2 [Ab3 C4 F4]:2? -:2 [Ab3 C4 F4]:2? -:2 | [Bb3 Eb4 G4]:2? -:2 [Bb3 Eb4 G4]:2? -:2 [Bb3 Eb4 G4]:2? -:2 [Bb3 Eb4 G4]:2? -:2 | [Bb3 C4 Eb4 G4]:2 -:2 [Bb3 C4 Eb4 G4]:2 -:2 [Bb3 C4 Eb4 G4]:1 -:1 [Bb3 C4 Eb4 G4]:1 -:1 [Bb3 C4 Eb4 G4]:1 -:1 [Bb3 C4 Eb4 G4]:1 -:1 | [Ab3 C#4 F4 C5]:1! -:1 [Ab3 C#4 F4 C5]:1! -:1 [Ab3 C#4 F4 C5]:1! -:1 [Ab3 C#4 F4 C5]:1! -:1 -:8
 rise: F2:16~ | Eb3:16~ | C3:16~ | C#3:8 -:8
-lead: C5:4! Eb5:2 F5:2 G5:4 G5:4 | Bb5:8! C#5:4 -:4 | Bb4:4! C5:2 Eb5:2 F5:4 G5:4 | Eb5:8! -:8
+lead: F5:6! Bb4:2 F5:8 | G5:6! G5:2 F5:4 -:4 | C6:6! Bb5:2 G5:8 | Ab5:8! -:8
 tap: x...x...x...x... | % | x.x.x.x.x.x.x.x. | xxxxxxxx........
 riser: - | % | X............... | -
 tom: x.....x...x..... | % | x..x..x.x..x..x. | x..x..x.........
@@ -163,7 +163,7 @@ snare: ........X....... | % | % | %
 hat: ..o.x.o...o.x.oo | % | % | %
 crash: X............... | - | % | %
 fall: X............... | - | % | %
-lead: C5:4! Eb5:2 F5:2 G5:4 G5:4 | Bb5:8! C#5:4 -:4 | Bb4:4! C5:2 Eb5:2 F5:4 G5:4 | Eb5:8! C5:4 -:4
+lead: F5:6! Bb4:2 F5:8 | G5:6! G5:2 F5:4 -:4 | C6:6! Bb5:2 G5:8 | Ab5:8! F5:2 G5:2 -:4
 wall: [Ab3 C4 F4]:4! [Ab3 C4 F4]:4! [Ab3 C4 F4]:6! [Ab3 C4 F4]:2 | [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! | [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:6! [Bb3 C4 Eb4 G4]:2 | [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4!
 wall.lp: 11790 8536 | 6180 4474 | 3239 2345 | 1698 1229
 wall.lpq: 0.22! | - | - | -
@@ -176,7 +176,7 @@ snare: ........X....... | % | % | %
 hat: ..o.x.o...o.x.oo | % | % | ..o.x.o...o.....
 tom: - | % | % | ..........x..x..
 crash: X............... | - | % | %
-lead: Eb5:4! F5:2 G5:2 Ab5:4 C6:4 | Bb5:8! G5:4 -:4 | Eb5:4! F5:2 G5:2 G5:4 Bb5:4 | Ab5:12! -:4
+lead: F5:6! Bb4:2 F5:8 | F5:8! Eb5:2 Eb5:2 -:4 | C6:6! Bb5:2 G5:8 | F5:6! Eb5:2 F5:4 -:4
 wall: [Ab3 C4 Eb4 F4]:4! [Ab3 C4 Eb4 F4]:4! [Ab3 C4 Eb4 F4]:6! [Ab3 C4 Eb4 F4]:2 | [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! | [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:6! [Bb3 C4 Eb4 G4]:2 | [Eb3 C#4 F4 Ab4]:6! [Eb3 C#4 F4 Ab4]:2 [Eb3 C#4 F4 Ab4]:4! -:4
 lead+core+sheen.plt: 0.20! | - | - | 0.20! 0.20! 0.20! 0.9!
 wall.lp: 890 1229 | 1698 2345 | 3239 4474 | 6180 8536
@@ -194,7 +194,7 @@ keys.lpq: 0.81! | - | - | -
 [12-break 4]
 chords: Fm7 | Eb | Cm7 | Dbadd9
 keys: [Eb4 F4 Ab4 C5]:8 [Eb4 F4 Ab4 C5]:8? | [Eb4 G4 Bb4]:8 [Eb4 G4 Bb4]:8? | [Eb4 G4 Bb4 C5]:8 [Eb4 G4 Bb4 C5]:8? | [C#4 F4 Ab4 Eb5]:8 [C#4 F4 Ab4 Eb5]:8?
-song: Eb5:4! F5:2~ G5:2? Ab5:4 C6:4 | Bb5:8! G5:4 -:4 | Eb5:4! F5:2~ G5:2? G5:4 Bb5:4 | Ab5:12! -:4
+song: F5:6! Bb4:2? F5:8! | F5:8! Eb5:2 Eb5:2? -:4 | C6:6! Bb5:2? G5:8! | F5:6! Eb5:2? F5:4 -:4
 strings: [Ab3 C4 Eb4 F4]:16 | [Bb3 Eb4 G4]:16 | [Bb3 C4 Eb4 G4]:16 | [Eb3 C#4 F4 Ab4]:16
 keys.lp: 1602 1976 | 2461 3098 | 3939 5061 | 6568 8612
 keys.lpq: 0.81! | - | - | -
@@ -203,7 +203,7 @@ keys.lpq: 0.81! | - | - | -
 chords: Fmadd9 | Eb | Cm7 | Dbmaj7
 climb: [Ab3 C4 F4]:2? -:2 [Ab3 C4 F4]:2? -:2 [Ab3 C4 F4]:2? -:2 [Ab3 C4 F4]:2? -:2 | [Bb3 Eb4 G4]:2? -:2 [Bb3 Eb4 G4]:2? -:2 [Bb3 Eb4 G4]:2? -:2 [Bb3 Eb4 G4]:2? -:2 | [Bb3 C4 Eb4 G4]:2 -:2 [Bb3 C4 Eb4 G4]:2 -:2 [Bb3 C4 Eb4 G4]:1 -:1 [Bb3 C4 Eb4 G4]:1 -:1 [Bb3 C4 Eb4 G4]:1 -:1 [Bb3 C4 Eb4 G4]:1 -:1 | [Ab3 C#4 F4 C5]:1! -:1 [Ab3 C#4 F4 C5]:1! -:1 [Ab3 C#4 F4 C5]:1! -:1 [Ab3 C#4 F4 C5]:1! -:1 -:8
 rise: F2:16~ | Eb3:16~ | C3:16~ | C#3:8 -:8
-song: C5:4! Eb5:2 F5:2 G5:4 G5:4 | Bb5:8! C#5:4 -:4 | Bb4:4! C5:2 Eb5:2 F5:4 G5:4 | Eb5:8! -:8
+song: F5:6! Bb4:2 F5:8 | G5:6! G5:2 F5:4 -:4 | C6:6! Bb5:2 G5:8 | Ab5:8! -:8
 tap: x...x...x...x... | % | x.x.x.x.x.x.x.x. | xxxxxxxx........
 riser: - | % | X............... | -
 back: - | % | % | ........o.......
@@ -217,10 +217,10 @@ snare: ........X....... | % | % | %
 hat: o.ooxoo...ooxooo | % | % | %
 crash: X............... | - | % | %
 fall: X............... | - | % | %
-lead: C5:4! Eb5:2 F5:2 G5:4 G5:4 | Bb5:8! C#5:4 -:4 | Bb4:4! C5:2 Eb5:2 F5:4 G5:4 | Eb5:8! C5:4 -:4
+lead: F5:6! Bb4:2 F5:8 | G5:6! G5:2 F5:4 -:4 | C6:6! Bb5:2 G5:8 | Ab5:8! F5:2 G5:2 -:4
 wall: [Ab3 C4 F4]:4! [Ab3 C4 F4]:4! [Ab3 C4 F4]:6! [Ab3 C4 F4]:2 | [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! | [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:6! [Bb3 C4 Eb4 G4]:2 | [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4!
 pick: [Ab3 C4 F4]:16 | [Bb3 Eb4 G4]:16 | [Bb3 C4 Eb4 G4]:16 | [Ab3 C#4 F4 C5]:16
-twin: Ab4:4! C5:2 C5:2 C5:4 C5:4 | G5:8! Bb4:4 -:4 | G4:4! G4:2 C5:2 C5:4 Eb5:4 | C5:8! Ab4:4 -:4
+twin: C5:6! F4:2 C5:8 | Eb5:6! Eb5:2 Bb4:4 -:4 | G5:6! G5:2 Eb5:8 | F5:8! C5:2 C5:2 -:4
 twin.lp: 7136 5352 | 4014 3010 | 2258 1693 | 1270 953
 twin.lpq: 0.29! | - | - | -
 
@@ -233,10 +233,10 @@ hat: o.ooxoo...ooxooo | % | % | ..o.x.o...o.....
 open: ......x.......x. | % | % | -
 tom: - | % | % | ............x.x.
 crash: X............... | - | % | %
-lead: Eb5:4! F5:2 G5:2 Ab5:4 C6:4 | Bb5:8! G5:4 -:4 | Eb5:4! F5:2 G5:2 G5:4 Bb5:4 | Ab5:12! -:4
+lead: F5:6! Bb4:2 F5:8 | F5:8! Eb5:2 Eb5:2 -:4 | C6:6! Bb5:2 G5:8 | F5:6! Eb5:2 F5:4 -:4
 wall: [Ab3 C4 Eb4 F4]:4! [Ab3 C4 Eb4 F4]:4! [Ab3 C4 Eb4 F4]:6! [Ab3 C4 Eb4 F4]:2 | [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! | [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:6! [Bb3 C4 Eb4 G4]:2 | [Eb3 C#4 F4 Ab4]:6! [Eb3 C#4 F4 Ab4]:2 [Eb3 C#4 F4 Ab4]:4! -:4
 pick: [Ab3 C4 Eb4 F4]:16 | [Bb3 Eb4 G4]:16 | [Bb3 C4 Eb4 G4]:16 | [Eb3 C#4 F4 Ab4]:16
-twin: C5:4! C5:2 Eb5:2 F5:4 Ab5:4 | G5:8! Eb5:4 -:4 | C5:4! C5:2 Eb5:2 Eb5:4 G5:4 | F5:12! -:4
+twin: C5:6! F4:2 C5:8 | Bb4:8! Bb4:2 Bb4:2 -:4 | G5:6! G5:2 Eb5:8 | C#5:6! Ab4:2 C#5:4 -:4
 twin.lp: 714 953 | 1270 1693 | 2258 3010 | 4014 5352
 twin.lpq: 0.29! | - | - | -
 
@@ -251,10 +251,10 @@ open: ......x.......x. | % | % | %
 tom: - | % | % | ..........x..x..
 crash: X............... | - | % | %
 fall: X............... | - | % | %
-lead: C5:4! Eb5:2 F5:2 G5:4 G5:4 | Bb5:8! C#5:4 -:4 | Bb4:4! C5:2 Eb5:2 F5:4 G5:4 | Eb5:8! C5:4 -:4
+lead: F5:6! Bb4:2 F5:8 | G5:6! G5:2 F5:4 -:4 | C6:6! Bb5:2 G5:8 | Ab5:8! F5:2 G5:2 -:4
 wall: [Ab3 C4 F4]:4! [Ab3 C4 F4]:4! [Ab3 C4 F4]:6! [Ab3 C4 F4]:2 | [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! | [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:6! [Bb3 C4 Eb4 G4]:2 | [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4! [Ab3 C#4 F4 C5]:4!
 pick: [Ab3 C4 F4]:16 | [Bb3 Eb4 G4]:16 | [Bb3 C4 Eb4 G4]:16 | [Ab3 C#4 F4 C5]:16
-twin: Ab4:4! C5:2 C5:2 C5:4 C5:4 | G5:8! Bb4:4 -:4 | G4:4! G4:2 C5:2 C5:4 Eb5:4 | C5:8! Ab4:4 -:4
+twin: C5:6! F4:2 C5:8 | Eb5:6! Eb5:2 Bb4:4 -:4 | G5:6! G5:2 Eb5:8 | F5:8! C5:2 C5:2 -:4
 pick.lp: 7085 5432 | 4164 3193 | 2448 1877 | 1439 1103
 pick.lpq: 0.29! | - | - | -
 
@@ -267,10 +267,10 @@ hat: o.ooxoo...ooxooo | % | % | ..o.x.o...o.....
 open: ......x.......x. | % | % | -
 tom: - | % | % | ............x.x.
 crash: X............... | - | % | %
-lead: Eb5:4! F5:2 G5:2 Ab5:4 C6:4 | Bb5:8! G5:4 -:4 | Eb5:4! F5:2 G5:2 G5:4 Bb5:4 | Ab5:12! -:4
+lead: F5:6! Bb4:2 F5:8 | F5:8! Eb5:2 Eb5:2 -:4 | C6:6! Bb5:2 G5:8 | F5:6! Eb5:2 F5:4 -:4
 wall: [Ab3 C4 Eb4 F4]:4! [Ab3 C4 Eb4 F4]:4! [Ab3 C4 Eb4 F4]:6! [Ab3 C4 Eb4 F4]:2 | [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! [Bb3 Eb4 G4]:4! | [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:4! [Bb3 C4 Eb4 G4]:6! [Bb3 C4 Eb4 G4]:2 | [Eb3 C#4 F4 Ab4]:6! [Eb3 C#4 F4 Ab4]:2 [Eb3 C#4 F4 Ab4]:4! -:4
 pick: [Ab3 C4 Eb4 F4]:16 | [Bb3 Eb4 G4]:16 | [Bb3 C4 Eb4 G4]:16 | [Eb3 C#4 F4 Ab4]:16
-twin: C5:4! C5:2 Eb5:2 F5:4 Ab5:4 | G5:8! Eb5:4 -:4 | C5:4! C5:2 Eb5:2 Eb5:4 G5:4 | F5:12! -:4
+twin: C5:6! F4:2 C5:8 | Bb4:8! Bb4:2 Bb4:2 -:4 | G5:6! G5:2 Eb5:8 | C#5:6! Ab4:2 C#5:4 -:4
 pick.lp: 846 1103 | 1439 1877 | 2448 3193 | 4164 5432
 pick.lpq: 0.29! | - | - | -
 

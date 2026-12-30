@@ -20,7 +20,7 @@
 //   R.color(0~1 | null)       전체를 어둡게~밝게
 import { Engine } from '../engine/engine.js';
 /** 이 화면이 쓰는 엔진의 판. 스킬이 같은 판을 내려받아야 같은 곡이 나온다. */
-export const ENGINE = '0.5.0';
+export const ENGINE = '0.6.0';
 export const GENRES = ['house', 'electronica', 'twostep', 'lofi', 'synthwave', 'futurebass', 'dubstep', 'trance', 'vocaloid', 'chiptune', 'dnb', 'trap', 'techno', 'ambient', 'aria'];
 const KINDS = [['Beat', 'rhythm'], ['Chords', 'harmony'], ['Melody', 'melody'], ['Sound', 'sound'], ['Story', 'form', 'direct']];
 const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /violin|second|lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|pad|stab|piano|strings|cello|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;

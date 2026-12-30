@@ -151,6 +151,18 @@ impl Deck {
         self.moved += 1;
     }
 
+    /// 곡 처음부터 끝까지 이 값으로 둔다. 재생 중이어도 그 자리가 아니라 곡 전체에 적는다(믹서의 손잡이).
+    pub fn fix(&mut self, part: usize, knob: usize, v: f32) {
+        let Some(key) = KNOBS.get(knob).filter(|_| part < self.score.parts.len()) else { return };
+        self.takes.retain(|t| t.part != part as i32 || t.knob != knob);
+        self.rest.retain(|r| r.0 != part as i32 || r.1 != knob);
+        self.score.moves.retain(|m| m.part != Some(part) || m.key != *key);
+        self.score.moves.push(crate::moves::Move { part: Some(part), key: key.to_string(), points: vec![(0, Some(v))] });
+        self.turn(part as i32, knob, None);
+        self.player.moves(&self.score.moves);
+        self.moved += 1;
+    }
+
     fn keep(&mut self, t: Take, free: bool) {
         t.end(&mut self.score, free);
         self.player.moves(&self.score.moves);
@@ -707,6 +719,18 @@ mod tests {
         b.forget(0, lp);
         b.hush(0, Some(-60.0));
         assert!(!b.moves().contains("a.lp") && !b.moves().contains("vol"));
+        // 재생 중에 고정해도 곡 전체에 하나로 적히고, 다시 연 곡에서 그 값이다.
+        b.hush(0, None);
+        b.fix(0, 0, -9.0);
+        b.fix(0, 0, -6.0);
+        assert!(b.moves().contains("move a.vol: 1.1=-6\n") && b.moves().matches("a.vol").count() == 1, "{}", b.moves());
+        let mut c = Deck::new(&format!("{src}{}", b.moves())).unwrap();
+        c.play(true);
+        for _ in 0..4 {
+            b.render(&mut out);
+            c.render(&mut out);
+        }
+        assert_eq!((b.player.value(0, "vol"), c.player.value(0, "vol")), (-6.0, -6.0));
     }
 
     #[test]

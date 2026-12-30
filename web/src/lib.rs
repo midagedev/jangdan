@@ -220,6 +220,12 @@ pub extern "C" fn forget(d: *mut Deck, part: i32, knob: u32) {
     deck(d).forget(part, knob as usize);
 }
 
+/// 곡 전체를 이 값으로 둔다.
+#[unsafe(no_mangle)]
+pub extern "C" fn fix(d: *mut Deck, part: u32, knob: u32, v: f32) {
+    deck(d).fix(part as usize, knob as usize, v);
+}
+
 /// 적지 않고 돌린다. NaN이면 놓는다.
 #[unsafe(no_mangle)]
 pub extern "C" fn nudge(d: *mut Deck, part: i32, knob: u32, v: f32) {

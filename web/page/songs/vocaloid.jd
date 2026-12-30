@@ -11,26 +11,26 @@ clip 2.5
 multi 0.3
 mono 130
 wide 0.45
-tone 2.3 -0.1 -4.0 1.8 0.8
+tone 1.9 0.3 -4.0 2.2 2.1
 
-inst  voice:           idol front=1 cut=6500 throat=1.06 husk=0.75 vib=35 gain=3.0
-layer left of voice:   idol cut=5500 throat=1.09 husk=1 vib=22 pan=-0.75 late=11 plt=0.4 gain=-5.4
-layer right of voice:  idol cut=5500 throat=0.97 husk=0.9 vib=50 vibr=5.1 pan=0.75 late=17 plt=0.4 gain=-5.1
-inst  harmony:         idol cut=5500 throat=0.96 husk=0.6 plt=0.4 pan=-0.3 give=0.4 gain=2.2
-inst  riff:            grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2 gain=-3.0
-layer glow of riff:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.6
-inst  lead:            grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2 gain=-3.1
-layer halo of lead:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.1
-inst  piano:           grand give=0.7 mud=-3 plt=0.18 gain=-9.2
-inst  gtl:             crunchy pan=-0.7 give=0.7 mud=-3 shine=2 gain=-6.7
-layer gtr of gtl:      crunchy pan=0.7 det=13 cut=4200 late=9 give=0.7 mud=-3 shine=2 gain=-1.9
+inst  voice:           heroine front=1 throat=1.04 husk=0.75 vib=35 gain=0.4
+layer left of voice:   heroine cut=9000 throat=1.06 husk=1 vib=22 pan=-0.75 late=11 plt=0.4 gain=-8.3
+layer right of voice:  heroine cut=9000 throat=0.98 husk=0.9 vib=50 vibr=5.1 pan=0.75 late=17 plt=0.4 gain=-7.8
+inst  harmony:         heroine cut=9000 throat=0.97 husk=0.6 plt=0.4 pan=-0.3 give=0.4 gain=-3.0
+inst  riff:            piano plt=0.25 del=0.2 gain=-6.2
+layer glow of riff:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.7
+inst  lead:            piano plt=0.25 del=0.2 gain=-6.8
+layer halo of lead:    super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0 gain=-15.4
+inst  piano:           piano give=0.5 gain=-13.0
+inst  gtl:             guitar pan=-0.8 give=0.4 gain=-19.7
+layer gtr of gtl:      guitar pan=0.8 det=4 damp=0.22 amp=0.65 late=11 give=0.4 gain=-20.2
 inst  stab:            super det=14 cut=6000 a=0.001 d=0.14 s=0.25 r=0.06 plt=0.2 del=0 duck=0.3 give=1 mud=-2 pres=-2 gain=-10.0
 inst  bed:             aurora hp=220 cut=4200 plt=0.3 del=0 duck=0.3 give=1 mud=-2 gain=-15.2
-inst  climb:           climb gain=-12.7
+inst  climb:           climb gain=-12.6
 inst  swell:           swell gain=-10.2
-inst  strings:         strings rev=0 plt=0.35 a=0.05 cut=5200 duck=0.1 give=0.6 mud=-2 gain=-20.7
-inst  line:            strings uni=5 rev=0 plt=0.45 a=0.04 cut=7000 hp=400 duck=0 give=0.5 pan=0.3 gain=-20.5
-inst  bells:           bell rev=0 plt=0.3 dly=0 del=0.3 pan=0.35 give=0.4 gain=-10.7
+inst  strings:         violins a=0.08 rev=0 plt=0.35 duck=0.1 give=0.6 mud=-2 gain=-17.9
+inst  line:            violins uni=4 rev=0 plt=0.45 duck=0 give=0.5 pan=0.3 gain=-13.7
+inst  bells:           bell rev=0 plt=0.3 dly=0 del=0.3 pan=0.35 give=0.4 gain=-10.2
 inst  arp:             chiparp rev=0 plt=0.12 dly=0 gain=-18.3
 inst  bass:            slap gain=-8.1
 inst  kick:            bang live=0.5 tune=2 gain=-10.5
@@ -45,7 +45,7 @@ lfo   climb: cut 350 7500 up 64
 
 [1-flash 4]
 chords: F:8 G:8 | Em7:8 Am7:8 | F:8 G:8 | C
-voice: A4:4!=na G4:6=na G4:2?=na A4:2=na -:2 | B4:4!=na D5:2~=na E5:6! -:4 | C5:4!=na A4:6=na A4:2?=na B4:2=na -:2 | C5:2!=na D5:2?=na E5:2=na C5:2?=na G4:4=na -:4
+voice: A5:3!=na D5:3=na E5:4=na F5:2?=na E5:2~=na D5:2?=- | B4:2!=na D5:2?=na E5:8!=na -:4 | F5:4!=na F5:2=na D5:2?=na E5:2=na E5:2?=na D5:4=na | -:2 G5:2?=na G5:2=na G5:6!=na -:4
 piano: [F4 A4 C5]:8! [D4 G4 B4]:8 | [D4 E4 G4 B4]:8! [E4 G4 A4 C5]:8 | [F4 A4 C5]:8! [D4 G4 B4]:8 | [E4 G4 C5]:8! [E4 G4 C5]:8
 strings: - | % | [A3 C4 F4]:8 [B3 D4 G4]:8 | [C4 E4 G4]:8 [C4 E4 G4]:8
 tom: - | % | % | ........x.x.xxx.
@@ -53,7 +53,7 @@ swell: - | % | % | X...............
 
 [2-flash 4]
 chords: F:8 G:8 | Em7:8 Am7:8 | F:8 G:8 | C
-voice: A4:4!=na G4:6=na G4:2?=na A4:2=na -:2 | B4:4!=na D5:2~=na E5:6! -:4 | C5:4!=na A4:6=na A4:2?=na B4:2=na -:2 | C5:2!=na D5:2?=na E5:2=na C5:2?=na G4:4=na -:4
+voice: A5:3!=na D5:3=na E5:4=na F5:2?=na E5:2~=na D5:2?=- | B4:2!=na D5:2?=na E5:8!=na -:4 | F5:4!=na F5:2=na D5:2?=na E5:2=na E5:2?=na D5:4=na | -:2 G5:2?=na G5:2=na G5:6!=na -:4
 piano: [F4 A4 C5]:8! [D4 G4 B4]:8 | [D4 E4 G4 B4]:8! [E4 G4 A4 C5]:8 | [F4 A4 C5]:8! [D4 G4 B4]:8 | [E4 G4 C5]:8! [E4 G4 C5]:8
 strings: - | % | [A3 C4 F4]:8 [B3 D4 G4]:8 | [C4 E4 G4]:8 [C4 E4 G4]:8
 tom: - | % | % | ........x.x.xxx.
@@ -61,7 +61,7 @@ swell: - | % | % | X...............
 
 [3-a 4]
 chords: C | G | Am7 | Em7
-voice: G4:2!=mm C4:2?=mm E4:4=mm -:2 E4:2?=mm G4:4=mm | G4:1!=mm G4:1?=mm G4:2?=mm F4:2~=mm E4:2?=- D4:4=mm -:4 | G4:2!=mm C4:2?=mm D4:4=mm -:2 E4:2?=mm G4:4=mm | -:2 A4:2?=mm G4:2=mm E4:2?=mm E4:4=mm -:4
+voice: -:2 A4:2?=mm A4:2=mm A4:1?=mm D4:1?=mm A4:2~=mm G4:2?=- E4:4=mm | D4:2!=mm E4:2?=mm G4:4=mm B4:4=mm -:2 A4:2?=mm | -:2 G4:2?=mm A4:2~=mm G4:4 A4:2?=mm G4:2=mm -:2 | -:2 A4:2?=mm A4:2=mm A4:2?=mm G4:4=mm -:4
 piano: [E4 G4 C5]:4 -:2 [E4 G4 C5]:4? -:2 [E4 G4 C5]:4 | [D4 G4 B4]:4 -:2 [D4 G4 B4]:4? -:2 [D4 G4 B4]:4 | [E4 G4 A4 C5]:4 -:2 [E4 G4 A4 C5]:4? -:2 [E4 G4 A4 C5]:4 | [D4 E4 G4 B4]:4 -:2 [D4 E4 G4 B4]:4? -:2 [D4 E4 G4 B4]:4
 bass: C2:4 -:2 C2:2 C2:4 G2:2 C2:2 | G1:4 -:2 G1:2 G1:4 D2:2 G1:2 | A1:4 -:2 A1:2 A1:4 E2:2 A1:2 | E2:4 -:2 E2:2 E2:4 B2:2 E2:2
 kick: X.....x.X....... | % | % | %
@@ -71,7 +71,7 @@ crash: X............... | - | % | %
 
 [4-a 4]
 chords: F | Cadd9 | Dm7 | G
-voice: A4:2!=mm D4:2?=mm F4:4=mm -:2 G4:2?=mm C5:4=mm | B4:1!=mm B4:1?=mm B4:2?=mm A4:2~=mm G4:2?=- E4:4=mm -:4 | F4:2!=mm C4:2?=mm D4:4=mm -:2 F4:2?=mm A4:4=mm | B4:2!=mm G4:2?=mm F4:2=mm F4:2?=mm G4:6!=mm -:2
+voice: -:2 A4:2?=mm A4:2=mm A4:1?=mm D4:1?=mm A4:2~=mm G4:2?=- D4:4=mm | -:2 G4:2?=mm G4:2=mm G4:2?=mm G4:4=mm -:2 C5:2?=mm | -:2 D5:2?=mm D5:2~=mm C5:4 C5:2?=mm A4:2=mm -:2 | A4:2!=mm G4:2?=mm F4:4~=mm G4:4 -:4
 piano: [F4 A4 C5]:4 -:2 [F4 A4 C5]:4? -:2 [F4 A4 C5]:4 | [C4 E4 G4 D5]:4 -:2 [C4 E4 G4 D5]:4? -:2 [C4 E4 G4 D5]:4 | [C4 F4 A4 D5]:4 -:2 [C4 F4 A4 D5]:4? -:2 [C4 F4 A4 D5]:4 | [D4 G4 B4]:4 -:2 [D4 G4 B4]:4? -:2 [D4 G4 B4]:4
 bed: [A3 C4 F4]:16? | [G3 C4 E4 D5]:16? | [A3 C4 D4 F4]:16? | [B3 D4 G4]:16?
 bass: F1:4 -:2 F1:2 F1:4 C2:2 F1:2 | C2:4 -:2 C2:2 C2:4 G2:2 C2:2 | D2:4 -:2 D2:2 D2:4 A2:2 D2:2 | -
@@ -83,7 +83,7 @@ piano.lpq: 0.24! | - | - | -
 
 [5-b 4]
 chords: Fmaj7 | G | Em7 | Am7
-voice: F4:4!=a A4:4~=a B4:4~ C5:4 | D5:4!=a B4:2=u B4:6!=a -:4 | E4:4!=a G4:4~=a A4:4~ B4:4 | G4:4!=a A4:2=u C5:6!=a -:4
+voice: A4:6!=a C5:2?=u D5:4~=a C5:4 | D5:4!=a E5:2~=u D5:6! -:4 | G4:6!=a B4:2?=u B4:4=a B4:4=a | C5:8!=a D5:4=a -:4
 piano: [C4 F4 A4 E5]:4 [C4 F4 A4 E5]:4? [C4 F4 A4 E5]:4 [C4 F4 A4 E5]:4? | [D4 G4 B4]:4 [D4 G4 B4]:4? [D4 G4 B4]:4 [D4 G4 B4]:4? | [D4 E4 G4 B4]:4 [D4 E4 G4 B4]:4? [D4 E4 G4 B4]:4 [D4 E4 G4 B4]:4? | [E4 G4 A4 C5]:4 [E4 G4 A4 C5]:4? [E4 G4 A4 C5]:4 [E4 G4 A4 C5]:4?
 bass: F1:12 F1:4 | G1:12 G1:4 | E2:12 E2:4 | A1:12 A1:4
 kick: X.........x..... | % | % | %
@@ -95,7 +95,7 @@ piano.lpq: 0.24! | - | - | -
 
 [6-b 4]
 chords: Dm7 | Em7 | Fmaj7 | G
-voice: A4:6!=a A4:2?=u C5:4~=a D5:4 | E5:4!=a B4:2~=u A4:6! -:4 | F4:4!=a A4:4~=a B4:4~ C5:4 | G4:8!=a -:8
+voice: D5:6!=a E5:2?=u D5:4~=a C5:4 | E5:6!=a E5:2?=u E5:4~=a D5:4 | A4:6!=a C5:2?=u D5:4~=a C5:4 | G4:8!=a -:8
 piano: [D4 F4 A4 C5]:4 [D4 F4 A4 C5]:4? [D4 F4 A4 C5]:4 [D4 F4 A4 C5]:4? | [D4 E4 G4 B4]:4 [D4 E4 G4 B4]:4? [D4 E4 G4 B4]:4 [D4 E4 G4 B4]:4? | [C4 F4 A4 E5]:4 [C4 F4 A4 E5]:4? [C4 F4 A4 E5]:4 [C4 F4 A4 E5]:4? | [D4 G4 B4]:8 -:8
 strings: [A3 C4 D4 F4]:16 | [B3 D4 E4 G4]:16 | [A3 C4 F4]:16 | [B3 D4 G4]:8 -:8
 bass: D2:8 D2:8 | E2:8 E2:8 | F1:4 F1:4 F1:4 F1:4 | G1:8 -:8
@@ -109,8 +109,8 @@ strings.lpq: 0.14! | - | - | -
 
 [7-sabi 4]
 chords: F:8 G:8 | Em7:8 Am7:8 | F:8 G:8 | C
-voice: A4:4!=na G4:6=na G4:2?=na A4:2=na -:2 | B4:4!=na D5:2~=na E5:6! -:4 | C5:4!=na A4:6=na A4:2?=na B4:2=na -:2 | C5:2!=na D5:2?=na E5:2=na C5:2?=na G4:4=na -:4
-harmony: F4:4?=na -:6 D4:2?=na D4:2?=na -:2 | G4:4?=na B4:2?=na G4:6?=- -:4 | A4:4?=na -:6 D4:2?=na G4:2?=na -:2 | G4:2?=na G4:2?=na C5:2?=na G4:2?=na E4:4?=na -:4
+voice: A5:3!=na D5:3=na E5:4=na F5:2?=na E5:2~=na D5:2?=- | B4:2!=na D5:2?=na E5:8!=na -:4 | F5:4!=na F5:2=na D5:2?=na E5:2=na E5:2?=na D5:4=na | -:2 G5:2?=na G5:2=na G5:6!=na -:4
+harmony: F5:3?=na A4:3?=na -:4 D5:2?=na B4:2?=na B4:2?=- | G4:2?=na B4:2?=na G4:8?=na -:4 | C5:4?=na C5:2?=na A4:2?=na B4:2?=na B4:2?=na B4:4?=na | -:2 E5:2?=na E5:2?=na E5:6?=na -:4
 gtl: [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [E2 B2]:4! [E2 B2]:2 [E2 B2]:2! -:2 [A2 E3]:2! [A2 E3]:2 [A2 E3]:2 | [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [C3 G3]:4! [C3 G3]:2 [C3 G3]:2! -:2 [C3 G3]:2! [C3 G3]:2 [C3 G3]:2
 piano: [F4 A4 C5]:2! [F4 A4 C5]:1? [F4 A4 C5]:1 [F4 A4 C5]:2 [F4 A4 C5]:1? [F4 A4 C5]:1 [D4 G4 B4]:2! [D4 G4 B4]:1? [D4 G4 B4]:1 [D4 G4 B4]:2 [D4 G4 B4]:2 | [D4 E4 G4 B4]:2! [D4 E4 G4 B4]:1? [D4 E4 G4 B4]:1 [D4 E4 G4 B4]:2 [D4 E4 G4 B4]:1? [D4 E4 G4 B4]:1 [E4 G4 A4 C5]:2! [E4 G4 A4 C5]:1? [E4 G4 A4 C5]:1 [E4 G4 A4 C5]:2 [E4 G4 A4 C5]:2 | [F4 A4 C5]:2! [F4 A4 C5]:1? [F4 A4 C5]:1 [F4 A4 C5]:2 [F4 A4 C5]:1? [F4 A4 C5]:1 [D4 G4 B4]:2! [D4 G4 B4]:1? [D4 G4 B4]:1 [D4 G4 B4]:2 [D4 G4 B4]:2 | [E4 G4 C5]:2! [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2 [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2! [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2 [E4 G4 C5]:2
 strings: [A3 C4 F4]:8 [B3 D4 G4]:8 | [B3 D4 E4 G4]:8 [A3 C4 E4 G4]:8 | [A3 C4 F4]:8 [B3 D4 G4]:8 | [C4 E4 G4]:8 [C4 E4 G4]:8
@@ -125,8 +125,8 @@ strings.lpq: 0.14! | - | - | -
 
 [8-sabi 4]
 chords: F:8 G:8 | E7:8 Am7:8 | Dm7:8 G:8 | C
-voice: D5:3!=na F5:3=na E5:2?=na D5:2=na D5:1?=na B4:1?=na A4:2~=na B4:2?=- | E5:2!=na D5:1?=na E5:1?=na G5:2=na G5:6!=na -:4 | C5:4!=na A4:6=na A4:2?=na B4:2=na -:2 | C5:6!=na E5:6!=na -:4
-harmony: A4:3?=na C5:3?=na C5:2?=na B4:2?=na -:2 D4:2?=na G4:2?=- | B4:2?=na -:2 E5:2?=na E5:6?=na -:4 | A4:4?=na D4:6?=na D4:2?=na G4:2?=na -:2 | G4:6?=na C5:6?=na -:4
+voice: A5:3!=na D5:3=na E5:4=na F5:2?=na E5:2~=na D5:2?=- | B4:2!=na D5:2?=na E5:8!=na -:2 E5:2?=na | D5:4!=na E5:2~=na F5:2?=- D5:2~=na E5:2?=- G5:4=na | G5:4!=na G5:4=na C5:6!=na -:2
+harmony: F5:3?=na A4:3?=na -:4 D5:2?=na B4:2?=na B4:2?=- | Ab4:2?=na B4:2?=na -:10 C5:2?=na | A4:4?=na C5:2?=na D5:2?=- B4:2?=na B4:2?=- D5:4?=na | E5:4?=na E5:4?=na G4:6?=na -:2
 gtl: [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [E2 B2]:4! [E2 B2]:2 [E2 B2]:2! -:2 [A2 E3]:2! [A2 E3]:2 [A2 E3]:2 | [D3 A3]:4! [D3 A3]:2 [D3 A3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [C3 G3]:3! [C3 G3]:3! [C3 G3]:2! [C3 G3]:8!
 piano: [F4 A4 C5]:2! [F4 A4 C5]:1? [F4 A4 C5]:1 [F4 A4 C5]:2 [F4 A4 C5]:1? [F4 A4 C5]:1 [D4 G4 B4]:2! [D4 G4 B4]:1? [D4 G4 B4]:1 [D4 G4 B4]:2 [D4 G4 B4]:2 | [D4 E4 Ab4 B4]:2! [D4 E4 Ab4 B4]:1? [D4 E4 Ab4 B4]:1 [D4 E4 Ab4 B4]:2 [D4 E4 Ab4 B4]:1? [D4 E4 Ab4 B4]:1 [E4 G4 A4 C5]:2! [E4 G4 A4 C5]:1? [E4 G4 A4 C5]:1 [E4 G4 A4 C5]:2 [E4 G4 A4 C5]:2 | [D4 F4 A4 C5]:2! [D4 F4 A4 C5]:1? [D4 F4 A4 C5]:1 [D4 F4 A4 C5]:2 [D4 F4 A4 C5]:1? [D4 F4 A4 C5]:1 [D4 G4 B4]:2! [D4 G4 B4]:1? [D4 G4 B4]:1 [D4 G4 B4]:2 [D4 G4 B4]:2 | [E4 G4 C5]:2! [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2 [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2! [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2 [E4 G4 C5]:2
 strings: [C4 F4 A4]:8 [B3 D4 G4]:8 | [B3 D4 E4 Ab4]:8 [A3 C4 E4 G4]:8 | [A3 C4 D4 F4]:8 [B3 D4 G4]:8 | [C4 E4 G4]:8 [C4 E4 G4]:8
@@ -142,7 +142,7 @@ crash: X............... | - | % | %
 
 [9-inter 4]
 chords: F:8 G:8 | Em7:8 Am7:8 | F:8 G:8 | C
-riff: D5:2! C5:1 D5:1 C5:2 D5:2 B4:3 G5:3 B4:2 | B4:1! D5:1 G5:2 E5:2 E5:6 -:4 | C5:2! C5:1 D5:1 C5:2 D5:2 B4:3 G5:3 B4:2 | E5:1! D5:1 C5:2 C5:2 G5:6 -:4
+riff: A5:3! D5:3 E5:4 F5:2 E5:2 D5:2 | B4:2! D5:2 E5:8 -:4 | F5:4! F5:2 D5:2 E5:2 E5:2 D5:4 | -:2 G5:2 G5:2 G5:6 -:4
 gtl: [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [E2 B2]:4! [E2 B2]:2 [E2 B2]:2! -:2 [A2 E3]:2! [A2 E3]:2 [A2 E3]:2 | [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [C3 G3]:3! [C3 G3]:3! [C3 G3]:2! [C3 G3]:8!
 piano: [F4 A4 C5]:2! [F4 A4 C5]:1? [F4 A4 C5]:1 [F4 A4 C5]:2 [F4 A4 C5]:1? [F4 A4 C5]:1 [D4 G4 B4]:2! [D4 G4 B4]:1? [D4 G4 B4]:1 [D4 G4 B4]:2 [D4 G4 B4]:2 | [D4 E4 G4 B4]:2! [D4 E4 G4 B4]:1? [D4 E4 G4 B4]:1 [D4 E4 G4 B4]:2 [D4 E4 G4 B4]:1? [D4 E4 G4 B4]:1 [E4 G4 A4 C5]:2! [E4 G4 A4 C5]:1? [E4 G4 A4 C5]:1 [E4 G4 A4 C5]:2 [E4 G4 A4 C5]:2 | [F4 A4 C5]:2! [F4 A4 C5]:1? [F4 A4 C5]:1 [F4 A4 C5]:2 [F4 A4 C5]:1? [F4 A4 C5]:1 [D4 G4 B4]:2! [D4 G4 B4]:1? [D4 G4 B4]:1 [D4 G4 B4]:2 [D4 G4 B4]:2 | [E4 G4 C5]:2! [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2 [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2! [E4 G4 C5]:1? [E4 G4 C5]:1 [E4 G4 C5]:2 [E4 G4 C5]:2
 bass: F1:2 F1:2 F2:2 F1:2 G1:2 G1:2 G2:2 D2:2 | E1:2 E1:2 E2:2 E1:2 A1:2 A1:2 A2:2 E2:2 | F1:2 F1:2 F2:2 F1:2 G1:2 G1:2 G2:2 D2:2 | C2:3! C2:3! C2:2! C2:4! G2:2 C3:2
@@ -156,9 +156,9 @@ gtl+gtr.lpq: 0.22! | - | - | -
 
 [10-a2 4]
 chords: C | G | Am7 | Em7
-voice: G4:2!=u C4:2?=u E4:4=a -:2 E4:2?=u G4:2=u C5:2?=u | G4:1!=u G4:1?=u G4:2?=u F4:2~=u E4:2?=- D4:4=a -:4 | G4:2!=u C4:2?=u D4:2=u G4:2?=u -:2 E4:2?=u G4:2=u C5:2?=u | -:2 A4:2?=u G4:2=u E4:2?=u E4:2=u G4:2?=u -:4
+voice: -:2 A4:2?=u A4:2=u A4:1?=u D4:1?=u A4:2~=u G4:2?=- E4:4=a | D4:2!=u E4:2?=u G4:4=a B4:2=u D5:2?=u -:2 A4:2?=u | -:2 G4:2?=u A4:2~=u G4:4 A4:2?=u G4:2=u -:2 | -:2 A4:2?=u A4:2=u A4:2?=u G4:4=a -:4
 piano: [E4 G4 C5]:4 -:2 [E4 G4 C5]:4? -:2 [E4 G4 C5]:4 | [D4 G4 B4]:4 -:2 [D4 G4 B4]:4? -:2 [D4 G4 B4]:4 | [E4 G4 A4 C5]:4 -:2 [E4 G4 A4 C5]:4? -:2 [E4 G4 A4 C5]:4 | [D4 E4 G4 B4]:4 -:2 [D4 E4 G4 B4]:4? -:2 [D4 E4 G4 B4]:4
-bells: - | -:12 G6:2? D6:2? | - | -:12 D6:2? E6:2?
+bells: - | % | % | -:12 G6:2? E6:2?
 bass: C2:4 -:2 C2:2 C2:4 G2:2 C2:2 | G1:4 -:2 G1:2 G1:4 D2:2 G1:2 | A1:4 -:2 A1:2 A1:4 E2:2 A1:2 | E2:4 -:2 E2:2 E2:4 B2:2 E2:2
 kick: X.x...x.X.x...x. | % | % | %
 snare: ....X.......X... | % | % | ....X..o.o..X..o
@@ -167,9 +167,9 @@ crash: X............... | - | % | %
 
 [11-a2 4]
 chords: F | Cadd9 | Dm7 | G
-voice: A4:2!=u D4:2?=u F4:2=u A4:2?=u -:2 G4:2?=u C5:2=u A4:2?=u | B4:1!=u B4:1?=u B4:2?=u A4:2~=u G4:2?=- E4:4=a -:4 | F4:2!=u C4:2?=u D4:2~=u C4:2?=- -:2 F4:2?=u A4:2=u C5:2?=u | B4:2!=u G4:2?=u F4:2=u F4:2?=u G4:6!=a -:2
+voice: -:2 A4:2?=u A4:2=u A4:1?=u D4:1?=u A4:2~=u G4:2?=- D4:2=u F4:2?=u | -:2 G4:2?=u G4:2=u G4:2?=u G4:2=u E4:2?=u -:2 C5:2?=u | -:2 D5:2?=u D5:2~=u C5:4 C5:2?=u A4:2=u -:2 | A4:2!=u G4:2?=u F4:2=u D4:2?=u G4:4=a -:4
 piano: [F4 A4 C5]:4 -:2 [F4 A4 C5]:4? -:2 [F4 A4 C5]:4 | [C4 E4 G4 D5]:4 -:2 [C4 E4 G4 D5]:4? -:2 [C4 E4 G4 D5]:4 | [C4 F4 A4 D5]:4 -:2 [C4 F4 A4 D5]:4? -:2 [C4 F4 A4 D5]:4 | [D4 G4 B4]:4 -:2 [D4 G4 B4]:4? -:2 [D4 G4 B4]:4
-bells: - | -:12 D6:2? C6:2? | - | %
+bells: - | % | % | -:12 B5:2? D6:2?
 gtl: [F2 C3]:1? [F2 C3]:1? [F2 C3]:2? [F2 C3]:1? [F2 C3]:1? [F2 C3]:2? [F2 C3]:1? [F2 C3]:1? [F2 C3]:2? [F2 C3]:1? [F2 C3]:1? [F2 C3]:2? | [C3 G3]:1? [C3 G3]:1? [C3 G3]:2? [C3 G3]:1? [C3 G3]:1? [C3 G3]:2? [C3 G3]:1? [C3 G3]:1? [C3 G3]:2? [C3 G3]:1? [C3 G3]:1? [C3 G3]:2? | [D3 A3]:1? [D3 A3]:1? [D3 A3]:2? [D3 A3]:1? [D3 A3]:1? [D3 A3]:2? [D3 A3]:1? [D3 A3]:1? [D3 A3]:2? [D3 A3]:1? [D3 A3]:1? [D3 A3]:2? | [G2 D3]:1? [G2 D3]:1? [G2 D3]:2? [G2 D3]:1? [G2 D3]:1? [G2 D3]:2? [G2 D3]:1? [G2 D3]:1? [G2 D3]:2? [G2 D3]:1? [G2 D3]:1? [G2 D3]:2?
 bass: F1:4 -:2 F1:2 F1:4 C2:2 F1:2 | C2:4 -:2 C2:2 C2:4 G2:2 C2:2 | D2:4 -:2 D2:2 D2:4 A2:2 D2:2 | G1:4 -:2 G1:2 G1:4 D2:2 G1:2
 kick: X.x...x.X.x...x. | % | % | %
@@ -178,7 +178,7 @@ hat: ..X...X...X...X. | % | % | %
 
 [12-fall 4]
 chords: F:8 G:8 | Em7:8 Am7:8 | F:8 G:8 | C
-voice: A4:4!=a G4:6=a G4:2?=u A4:2=u -:2 | B4:4!=a D5:2~=u E5:6! -:4 | C5:4!=a A4:6=a A4:2?=u B4:2=u -:2 | C5:2!=u D5:2?=u E5:2=u C5:2?=u G4:4=a -:4
+voice: A5:3!=u D5:3=u E5:4=a F5:2?=u E5:2~=u D5:2?=- | B4:2!=u D5:2?=u E5:8!=a -:4 | F5:4!=a F5:2=u D5:2?=u E5:2=u E5:2?=u D5:4=a | -:2 G5:2?=u G5:2=u G5:6!=a -:4
 piano: [F4 A4 C5]:4! [F4 A4 C5]:4? [D4 G4 B4]:4 [D4 G4 B4]:4? | [D4 E4 G4 B4]:4! [D4 E4 G4 B4]:4? [E4 G4 A4 C5]:4 [E4 G4 A4 C5]:4? | [F4 A4 C5]:4! [F4 A4 C5]:4? [D4 G4 B4]:4 [D4 G4 B4]:4? | [E4 G4 C5]:4! [E4 G4 C5]:4? [E4 G4 C5]:4 [E4 G4 C5]:4?
 kick: X............... | - | % | %
 hat: ..X...X...X...X. | % | % | %
@@ -189,7 +189,7 @@ piano.lpq: 0.34! | - | - | -
 
 [13-fall 4]
 chords: F:8 G:8 | E7:8 Am7:8 | Dm7:8 G:8 | C
-voice: D5:3!=u F5:3=u E5:2?=u D5:2=u D5:1?=u B4:1?=u A4:2~=u B4:2?=- | E5:2!=u D5:1?=u E5:1?=u G5:2=u G5:6!=a -:4 | C5:4!=a A4:6=a A4:2?=u B4:2=u -:2 | C5:6!=a E5:2?=u -:8
+voice: A5:3!=u D5:3=u E5:4=a F5:2?=u E5:2~=u D5:2?=- | B4:2!=u D5:2?=u E5:8!=a -:2 E5:2?=u | D5:4!=a E5:2~=u F5:2?=- D5:2~=u E5:2?=- G5:4=a | G5:4!=a G5:4=a -:8
 piano: [F4 A4 C5]:4! [F4 A4 C5]:4? [D4 G4 B4]:4 [D4 G4 B4]:4? | [D4 E4 Ab4 B4]:4! [D4 E4 Ab4 B4]:4? [E4 G4 A4 C5]:4 [E4 G4 A4 C5]:4? | [D4 F4 A4 C5]:4! [D4 F4 A4 C5]:4? [D4 G4 B4]:4 [D4 G4 B4]:4? | [E4 G4 C5]:4! -:12
 line: F5:8! G5:8 | Ab5:8! G5:8 | F5:8! G5:8 | -
 strings: [C4 F4 A4]:8 [B3 D4 G4]:8 | [B3 D4 E4 Ab4]:8 [A3 C4 E4 G4]:8 | [A3 C4 D4 F4]:8 [B3 D4 G4]:8 | -
@@ -200,7 +200,7 @@ tom: - | % | % | ........x.x.xxx.
 
 [14-solo 4]
 chords: F:8 G:8 | Em7:8 Am7:8 | F:8 G:8 | C
-lead: F5:1! D5:1 D5:2 E5:2 F5:2 G5:3 G5:3 F5:2 | D5:3! D5:3 E5:4 G5:2 A5:2 -:2 | F5:1! D5:1 D5:2 E5:2 F5:2 G5:3 G5:3 F5:2 | G5:3! C5:3 D5:4 E5:2 G5:2 -:2
+lead: A5:2! G5:1 A5:1 B5:2 C6:2 G5:3 B5:3 A5:2 | G5:1! A5:1 A5:2 G5:2 G5:6 -:4 | A5:2! G5:1 A5:1 B5:2 C6:2 G5:3 B5:3 A5:2 | G5:2! D6:2 C6:3 G5:5 -:4
 bed: [A3 C4 F4]:8 [B3 D4 G4]:8 | [B3 D4 E4 G4]:8 [A3 C4 E4 G4]:8 | [A3 C4 F4]:8 [B3 D4 G4]:8 | [C4 E4 G4]:8 [C4 E4 G4]:8
 bass: F1:2 F1:2 F2:2 F1:2 G1:2 G1:2 G2:2 D2:2 | E1:2 E1:2 E2:2 E1:2 A1:2 A1:2 A2:2 E2:2 | F1:2 F1:2 F2:2 F1:2 G1:2 G1:2 G2:2 D2:2 | C2:2 C2:2 C3:2 C2:2 C2:2 C2:2 C3:2 G2:2
 kick: X.x...x.X.x...x. | % | % | %
@@ -212,7 +212,7 @@ bed.lpq: 0.29! | - | - | -
 
 [15-solo 4]
 chords: F:8 G:8 | E7:8 Am7:8 | Dm7:8 G:8 | C
-lead: A4:1! F5:1 C5:1 A5:1 F5:1 C6:1 A5:1 F6:1 C6:1 F6:1 A5:1 C6:1 F5:1 A5:1 C5:1 F5:1 | B5:1! Ab5:1 E5:1 B5:1 Ab5:1 E5:1 B5:1 Ab5:1 E5:1 D5:1 B4:1 E5:1 D5:1 B4:1 D5:1 E5:1 | A4:1! D5:1 C5:1 F5:1 D5:1 A5:1 F5:1 C6:1 A5:1 C6:1 F5:1 A5:1 D5:1 F5:1 C5:1 D5:1 | C6:6! -:2 A3:1 B3:1 C4:1 D4:1 E4:1 F4:1 G4:1 A4:1
+lead: A4:1! F5:1 C5:1 A5:1 F5:1 C6:1 A5:1 F6:1 C6:1 F6:1 A5:1 C6:1 F5:1 A5:1 C5:1 F5:1 | Ab5:1! D5:1 E5:1 B4:1 D5:1 Ab4:1 B4:1 D5:1 Ab5:1 D5:1 E5:1 B4:1 B5:1 E5:1 Ab5:1 D5:1 | A4:1! D5:1 C5:1 F5:1 D5:1 A5:1 F5:1 C6:1 A5:1 C6:1 F5:1 A5:1 D5:1 F5:1 C5:1 D5:1 | C6:6! -:2 A4:1 B4:1 C5:1 D5:1 E5:1 F5:1 G5:1 A5:1
 gtl: [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [E2 B2]:4! [E2 B2]:2 [E2 B2]:2! -:2 [A2 E3]:2! [A2 E3]:2 [A2 E3]:2 | [D3 A3]:4! [D3 A3]:2 [D3 A3]:2! -:2 [G2 D3]:2! [G2 D3]:2 [G2 D3]:2 | [C3 G3]:3! [C3 G3]:3! [C3 G3]:2! [C3 G3]:8!
 bed: [C4 F4 A4]:8 [B3 D4 G4]:8 | [B3 D4 E4 Ab4]:8 [A3 C4 E4 G4]:8 | [A3 C4 D4 F4]:8 [B3 D4 G4]:8 | [C4 E4 G4]:8 [C4 E4 G4]:8
 bass: F1:2 F1:2 F2:2 F1:2 G1:2 G1:2 G2:2 D2:2 | E1:2 E1:2 E2:2 E1:2 A1:2 A1:2 A2:2 E2:2 | D2:2 D2:2 D3:2 D2:2 G1:2 G1:2 G2:2 D2:2 | C2:3! C2:3! C2:2! C2:4! G2:2 C3:2
@@ -226,7 +226,7 @@ bed.lpq: 0.29! | - | - | -
 
 [16-high 4]
 chords: F#:8 Ab:8 | Fm7:8 Bbm7:8 | F#:8 Ab:8 | Db
-voice: Bb4:4!=na Ab4:6=na Ab4:2?=na Bb4:2=na -:2 | C5:4!=na Eb5:2~=na F5:6! -:4 | C#5:4!=na Bb4:6=na Bb4:2?=na C5:2=na -:2 | C#5:2!=na Eb5:2?=na F5:2=na C#5:2?=na Ab4:4=na -:4
+voice: Bb5:3!=na Eb5:3=na F5:4=na F#5:2?=na F5:2~=na Eb5:2?=- | C5:2!=na Eb5:2?=na F5:8!=na -:4 | F#5:4!=na F#5:2=na Eb5:2?=na F5:2=na F5:2?=na Eb5:4=na | -:2 Ab5:2?=na Ab5:2=na Ab5:6!=na -:4
 gtl: [F#2 C#3]:4! [F#2 C#3]:2 [F#2 C#3]:2! -:2 [Ab2 Eb3]:2! [Ab2 Eb3]:2 [Ab2 Eb3]:2 | [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [Bb2 F3]:2! [Bb2 F3]:2 [Bb2 F3]:2 | [F#2 C#3]:4! [F#2 C#3]:2 [F#2 C#3]:2! -:2 [Ab2 Eb3]:2! [Ab2 Eb3]:2 [Ab2 Eb3]:2 | [C#3 Ab3]:4! [C#3 Ab3]:2 [C#3 Ab3]:2! -:2 [C#3 Ab3]:2! [C#3 Ab3]:2 [C#3 Ab3]:2
 strings: [Bb3 C#4 F#4]:8 [C4 Eb4 Ab4]:8 | [C4 Eb4 F4 Ab4]:8 [Bb3 C#4 F4 Ab4]:8 | [Bb3 C#4 F#4]:8 [C4 Eb4 Ab4]:8 | [C#4 F4 Ab4]:8 [C#4 F4 Ab4]:8
 bed: [Bb3 C#4 F#4]:8 [C4 Eb4 Ab4]:8 | [C4 Eb4 F4 Ab4]:8 [Bb3 C#4 F4 Ab4]:8 | [Bb3 C#4 F#4]:8 [C4 Eb4 Ab4]:8 | [C#4 F4 Ab4]:8 [C#4 F4 Ab4]:8
@@ -244,8 +244,8 @@ strings.lpq: 0.29! | - | - | -
 
 [17-high 4]
 chords: F#:8 Ab:8 | F7:8 Bbm7:8 | Ebm7:8 Ab:8 | Db
-voice: Eb5:3!=na F#5:3=na F5:2?=na Eb5:2=na Eb5:1?=na C5:1?=na Bb4:2~=na C5:2?=- | F5:2!=na Eb5:1?=na F5:1?=na Ab5:2=na Ab5:6!=na -:4 | C#5:4!=na Bb4:6=na Bb4:2?=na C5:2=na -:2 | C#5:6!=na F5:6!=na -:4
-harmony: Bb4:3?=na C#5:3?=na C#5:2?=na C5:2?=na -:2 Eb4:2?=na Ab4:2?=- | C5:2?=na -:2 F5:2?=na F5:6?=na -:4 | Bb4:4?=na Eb4:6?=na Eb4:2?=na Ab4:2?=na -:2 | Ab4:6?=na C#5:6?=na -:4
+voice: Bb5:3!=na Eb5:3=na F5:4=na F#5:2?=na F5:2~=na Eb5:2?=- | C5:2!=na Eb5:2?=na F5:8!=na -:2 F5:2?=na | Eb5:4!=na F5:2~=na F#5:2?=- Eb5:2~=na F5:2?=- Ab5:4=na | Ab5:4!=na Ab5:4=na C#5:6!=na -:2
+harmony: F#5:3?=na Bb4:3?=na -:4 Eb5:2?=na C5:2?=na C5:2?=- | A4:2?=na C5:2?=na -:10 C#5:2?=na | Bb4:4?=na C#5:2?=na Eb5:2?=- C5:2?=na C5:2?=- Eb5:4?=na | F5:4?=na F5:4?=na Ab4:6?=na -:2
 gtl: [F#2 C#3]:4! [F#2 C#3]:2 [F#2 C#3]:2! -:2 [Ab2 Eb3]:2! [Ab2 Eb3]:2 [Ab2 Eb3]:2 | [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [Bb2 F3]:2! [Bb2 F3]:2 [Bb2 F3]:2 | [Eb3 Bb3]:4! [Eb3 Bb3]:2 [Eb3 Bb3]:2! -:2 [Ab2 Eb3]:2! [Ab2 Eb3]:2 [Ab2 Eb3]:2 | [C#3 Ab3]:3! [C#3 Ab3]:3! [C#3 Ab3]:2! [C#3 Ab3]:8!
 piano: [F#4 Bb4 C#5]:2! [F#4 Bb4 C#5]:1? [F#4 Bb4 C#5]:1 [F#4 Bb4 C#5]:2 [F#4 Bb4 C#5]:1? [F#4 Bb4 C#5]:1 [Eb4 Ab4 C5]:2! [Eb4 Ab4 C5]:1? [Eb4 Ab4 C5]:1 [Eb4 Ab4 C5]:2 [Eb4 Ab4 C5]:2 | [Eb4 F4 A4 C5]:2! [Eb4 F4 A4 C5]:1? [Eb4 F4 A4 C5]:1 [Eb4 F4 A4 C5]:2 [Eb4 F4 A4 C5]:1? [Eb4 F4 A4 C5]:1 [C#4 F4 Ab4 Bb4]:2! [C#4 F4 Ab4 Bb4]:1? [C#4 F4 Ab4 Bb4]:1 [C#4 F4 Ab4 Bb4]:2 [C#4 F4 Ab4 Bb4]:2 | [C#4 Eb4 F#4 Bb4]:2! [C#4 Eb4 F#4 Bb4]:1? [C#4 Eb4 F#4 Bb4]:1 [C#4 Eb4 F#4 Bb4]:2 [C#4 Eb4 F#4 Bb4]:1? [C#4 Eb4 F#4 Bb4]:1 [Eb4 Ab4 C5]:2! [Eb4 Ab4 C5]:1? [Eb4 Ab4 C5]:1 [Eb4 Ab4 C5]:2 [Eb4 Ab4 C5]:2 | [F4 Ab4 C#5]:2! [F4 Ab4 C#5]:1? [F4 Ab4 C#5]:1 [F4 Ab4 C#5]:2 [F4 Ab4 C#5]:1? [F4 Ab4 C#5]:1 [F4 Ab4 C#5]:2! [F4 Ab4 C#5]:1? [F4 Ab4 C#5]:1 [F4 Ab4 C#5]:2 [F4 Ab4 C#5]:2
 strings: [Bb3 C#4 F#4]:8 [C4 Eb4 Ab4]:8 | [A3 C4 Eb4 F4]:8 [Bb3 C#4 F4 Ab4]:8 | [Bb3 C#4 Eb4 F#4]:8 [C4 Eb4 Ab4]:8 | [C#4 F4 Ab4]:8 [C#4 F4 Ab4]:8
@@ -265,7 +265,7 @@ strings.lpq: 0.29! | - | - | -
 
 [18-out 4]
 chords: F#:8 Ab:8 | Fm7:8 Bbm7:8 | Db | %
-voice: Bb4:4!=na Ab4:6=na Ab4:2?=na Bb4:2=na -:2 | C5:4!=na Eb5:2~=na F5:6! -:4 | -:12 C#5:4!~=na | C#5:12=- -:4
+voice: Bb5:3!=na Eb5:3=na F5:4=na F#5:2?=na F5:2~=na Eb5:2?=- | C5:2!=na Eb5:2?=na F5:8!=na -:4 | -:12 C#5:4!~=na | C#5:12=- -:4
 riff: - | % | C#5:3! -:3 C#5:2 -:4 C#5:4! | C#5:8! -:8
 gtl: [F#2 C#3]:4! [F#2 C#3]:2 [F#2 C#3]:2! -:2 [Ab2 Eb3]:2! [Ab2 Eb3]:2 [Ab2 Eb3]:2 | [F2 C3]:4! [F2 C3]:2 [F2 C3]:2! -:2 [Bb2 F3]:2! [Bb2 F3]:2 [Bb2 F3]:2 | [C#3 Ab3]:3! -:3 [C#3 Ab3]:2 -:4 [C#3 Ab3]:4! | [C#3 Ab3]:12! -:4
 piano: [F#4 Bb4 C#5]:2! [F#4 Bb4 C#5]:1? [F#4 Bb4 C#5]:1 [F#4 Bb4 C#5]:2 [F#4 Bb4 C#5]:1? [F#4 Bb4 C#5]:1 [Eb4 Ab4 C5]:2! [Eb4 Ab4 C5]:1? [Eb4 Ab4 C5]:1 [Eb4 Ab4 C5]:2 [Eb4 Ab4 C5]:2 | [Eb4 F4 Ab4 C5]:2! [Eb4 F4 Ab4 C5]:1? [Eb4 F4 Ab4 C5]:1 [Eb4 F4 Ab4 C5]:2 [Eb4 F4 Ab4 C5]:1? [Eb4 F4 Ab4 C5]:1 [C#4 F4 Ab4 Bb4]:2! [C#4 F4 Ab4 Bb4]:1? [C#4 F4 Ab4 Bb4]:1 [C#4 F4 Ab4 Bb4]:2 [C#4 F4 Ab4 Bb4]:2 | [F4 Ab4 C#5]:3! -:3 [F4 Ab4 C#5]:2 -:4 [F4 Ab4 C#5]:4! | [F4 Ab4 C#5]:12! -:4

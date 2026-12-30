@@ -29,6 +29,7 @@
 //   await e.roll('melody', 'rhythm')                      적은 갈래만 새 씨앗을 뽑아 다시 짓는다. 적지 않으면 같은 장르의 새 곡
 //   e.stock(장르?)                                        다음 곡을 뒤에서 미리 지어 둔다(지금 장르가 기본). e.stocked = 다 됐는가. 'stock'이 울린다
 //   await e.next(장르?)                                   다음 곡으로. 재생 중이면 다음 마디에 새 곡의 꼭대기부터 터진다. 지어 둔 것이 없으면 짓고 넘어간다
+//   e.fix(파트, key, 값)                                   재생 중이어도 곡 전체를 그 값으로 적는다(믹서). e.clear로 지운다. 끄는 동안은 nudge를 쓰고 손을 떼며 부른다
 //   e.mark()                                             지금 판을 되돌리기에 적어 둔다. swap 앞에 부르면 back()으로 돌아온다
 //   e.nudge(파트, key, 값 또는 null)                       turn과 같지만 곡에 적지 않는다. 리롤 손잡이를 당기는 동안의 긴장에 쓴다
 //   await e.back()                                       바로 앞 판으로(열두 판까지). e.takes = 돌아갈 수 있는 수. 둘 다 자리와 솔로를 지킨다
@@ -200,6 +201,7 @@ export class Engine {
     if (song && was) { this.#past = [...past, was].slice(-12); this.#tell('takes', this.#past.length); } return song;
   }
   nudge(part, key, v = null) { const k = this.#knob(part, key); if (k >= 0) this.node.port.postMessage(['nudge', part, k, v ?? NaN]); }
+  fix(part, key, v) { const k = this.#knob(part, key); if (part < 0 || k < 0) return; this.#grips.delete(`${part} ${key}`); this.node.port.postMessage(['fix', part, k, v]); if (key === 'vol') this.#hush(); }
   get takes() { return this.#past.length; }
   /** 지금 판을 되돌리기에 적어 둔다. swap처럼 스스로 적지 않는 것을 하기 앞에 부른다. */
   mark() { if (!this.song) return; this.#past = [...this.#past, { score: this.src, volume: this.#volume }].slice(-12); this.#tell('takes', this.#past.length); }

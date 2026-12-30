@@ -12,20 +12,20 @@ clip 1.5
 tape 0.25
 mono 120
 wide 0.6
-tone 1.0 1.8 -3.2 2.7 -2.3
+tone 0.9 1.5 -2.5 2.5 -2.4
 
 inst  kick:            knock live=0.4 cut=6000 gain=-2.9
 inst  snare:           snap live=0.9 plt=0.16 rev=0 cut=7500 gain=-6.7
 inst  ghost:           rim live=0.9 late=0 pan=0.2 plt=0.1 gain=1.5
 inst  bass:            sub duck=0.5 sub=0.2 drive=0.35 a=0.006 r=0.07 gain=-6.0
-inst  stab:            dusk cut=520 env=1.8 duck=0.35 plt=0.35 del=0.45 give=0.5 gain=-9.2
-inst  song:            breath cut=1900 plt=0.4 del=0.3 front=1 gain=-13.4
-inst  pluck:           gem cut=480 env=2.4 d=0.24 r=0.2 res=0.15 plt=0.45 del=0.55 delf=0.55 pan=0.2 give=0.5 gain=2.5
+inst  stab:            dusk cut=520 env=1.8 duck=0.35 plt=0.35 del=0.45 give=0.5 gain=-9.0
+inst  song:            breath cut=1900 plt=0.4 del=0.3 front=1 gain=-13.1
+inst  pluck:           gem cut=480 env=2.4 d=0.24 r=0.2 res=0.15 plt=0.45 del=0.55 delf=0.55 pan=0.2 give=0.5 gain=2.9
 inst  pad:             drone cut=620 pha=0.25 duck=0.35 plt=0.5 mud=-4 give=0.5 gain=-13.1
 inst  hat:             metal live=1 loose=4 pan=0.2 cut=11000 gain=0.5
 inst  shaker:          shaker live=1 loose=7 pan=-0.35 gain=-7.5
 inst  ride:            ride cut=8000 gain=-12.4
-inst  dust:            fog a=1 hp=900 cut=2600 duck=0.2 gain=-26.5
+inst  dust:            fog a=1 hp=900 cut=2600 duck=0.2 gain=-26.4
 inst  fall:            boom rev=0 plt=0.45 cut=1200 gain=-16.9
 inst  riser:           riser cut=6000 gain=-25.5
 inst  swell:           swell cut=6000 plt=0.35 gain=-5.3
@@ -84,7 +84,7 @@ hat: ..x.o.x...x.o.xo | % | % | %
 shaker: ..x...x...x...x. | % | % | %
 bass: -:3 F2:5 -:2 F2:6 | -:3 F2:5 -:2 F2:3 C3:3 | -:3 Bb1:5 -:2 Bb1:6 | -:3 C2:5 -:2 C2:3 G2:3
 stab: -:3 [Ab3 Eb4 G4 C5]:2 -:4 [Ab3 Eb4 G4 C5]:1? -:6 | -:6 [Ab3 Eb4 F4 C5]:3 -:7 | -:3 [Ab3 C#4 F4 Bb4]:2 -:4 [Ab3 C#4 F4 Bb4]:1? -:6 | -:6 [G3 C4 Eb4 Bb4]:3 -:7
-song: -:2 G4:3 C5:3 -:2 C5:2 -:4 | -:3 Bb4:3 Ab4:4 -:6 | -:2 F4:3 Ab4:3 -:2 Bb4:2 -:4 | -:2 G4:6 -:8
+song: -:2 G4:3 F4:3 -:2 Bb4:2 -:4 | -:2 Ab4:6 -:8 | Ab4:2! -:4 Eb5:3 C#5:3 -:4 | -:3 C5:3 Bb4:4 -:6
 pad: [Ab3 C4 Eb4 G4]:16 | [Ab3 C4 Eb4 F4]:16 | [Ab3 Bb3 C#4 F4]:16 | [G3 Bb3 C4 Eb4]:16
 dust: Ab3:16 | % | % | G3:16
 
@@ -97,7 +97,7 @@ hat: ..x.o.x...x.o.xo | % | % | %
 shaker: ..x...x...x...x. | % | % | %
 bass: -:3 F2:5 -:2 F2:6 | -:3 F2:5 -:2 F2:3 C3:3 | -:3 Bb1:5 -:2 Bb1:6 | -:3 C2:5 -:2 C2:3 G2:3
 stab: -:3 [Ab3 C4 Eb4 G4]:2 -:4 [Ab3 C4 Eb4 G4]:1? -:6 | -:6 [C4 Eb4 F4 Ab4]:3 -:7 | -:3 [Bb3 C#4 F4 Ab4]:2 -:4 [Bb3 C#4 F4 Ab4]:1? -:6 | -:6 [Bb3 C4 Eb4 G4]:3 -:7
-song: -:2 C5:3 C5:3 -:2 Eb5:2 -:4 | -:3 C5:3 Bb4:4 -:6 | -:2 Ab4:3 Bb4:3 -:2 C#5:2 -:4 | -:2 C5:8 -:6
+song: -:2 G4:3 F4:3 -:2 Bb4:2 -:4 | -:2 Ab4:6 -:8 | Ab4:2! -:4 Eb5:3 C#5:3 -:4 | -:2 C5:8 -:6
 pad: [Ab3 C4 Eb4 G4]:16 | [Ab3 C4 Eb4 F4]:16 | [Ab3 Bb3 C#4 F4]:16 | [G3 Bb3 C4 Eb4]:16
 dust: Ab3:16 | % | % | G3:16
 song.plt: 0.40! | - | - | 0.40! 0.40! 0.40! 0.9!
@@ -134,7 +134,7 @@ hat: ..x.o.x...x.o.xo | % | % | %
 shaker: ..x...x...x...x. | % | % | %
 bass: -:3 F2:5 -:2 F2:6 | -:3 F2:5 -:2 F2:3 C3:3 | -:3 Bb1:5 -:2 Bb1:6 | -:3 C2:5 -:2 C2:3 G2:3
 stab: -:3 [Ab3 Eb4 G4 C5]:2 -:4 [Ab3 Eb4 G4 C5]:1? -:6 | -:6 [Ab3 Eb4 F4 C5]:3 -:7 | -:3 [Ab3 C#4 F4 Bb4]:2 -:4 [Ab3 C#4 F4 Bb4]:1? -:6 | -:6 [G3 C4 Eb4 Bb4]:3 -:7
-song: -:2 G4:3 C5:3 -:2 C5:2 -:4 | -:3 Bb4:3 Ab4:4 -:6 | -:2 F4:3 Ab4:3 -:2 Bb4:2 -:4 | -:2 G4:6 -:8
+song: -:2 G4:3 F4:3 -:2 Bb4:2 -:4 | -:2 Ab4:6 -:8 | Ab4:2! -:4 Eb5:3 C#5:3 -:4 | -:3 C5:3 Bb4:4 -:6
 pluck: Eb5:6 C5:10? | F4:7? Ab4:9? | C#5:6 Bb4:10? | G4:7? Bb4:9?
 pad: [Ab3 C4 Eb4 G4]:16 | [Ab3 C4 Eb4 F4]:16 | [Ab3 Bb3 C#4 F4]:16 | [G3 Bb3 C4 Eb4]:16
 dust: Ab3:16 | % | % | G3:16
@@ -149,7 +149,7 @@ hat: ..x.o.x...x.o.xo | % | % | %
 shaker: ..x...x...x...x. | % | % | %
 bass: -:3 F2:5 -:2 F2:6 | -:3 F2:5 -:2 F2:3 C3:3 | -:3 Bb1:5 -:2 Bb1:6 | -:3 C2:5 -:2 C2:3 G2:3
 stab: -:3 [Ab3 C4 Eb4 G4]:2 -:4 [Ab3 C4 Eb4 G4]:1? -:6 | -:6 [C4 Eb4 F4 Ab4]:3 -:7 | -:3 [Bb3 C#4 F4 Ab4]:2 -:4 [Bb3 C#4 F4 Ab4]:1? -:6 | -:6 [Bb3 C4 Eb4 G4]:3 -:7
-song: -:2 C5:3 C5:3 -:2 Eb5:2 -:4 | -:3 C5:3 Bb4:4 -:6 | -:2 Ab4:3 Bb4:3 -:2 C#5:2 -:4 | -:2 C5:8 -:6
+song: -:2 G4:3 F4:3 -:2 Bb4:2 -:4 | -:2 Ab4:6 -:8 | Ab4:2! -:4 Eb5:3 C#5:3 -:4 | -:2 C5:8 -:6
 pluck: Eb5:6 C5:10? | F4:7? Ab4:9? | C#5:6 Bb4:10? | G4:7? Bb4:9?
 pad: [Ab3 C4 Eb4 G4]:16 | [Ab3 C4 Eb4 F4]:16 | [Ab3 Bb3 C#4 F4]:16 | [G3 Bb3 C4 Eb4]:16
 dust: Ab3:16 | % | % | G3:16
@@ -164,7 +164,7 @@ shaker: ..x...x...x...x. | % | % | %
 ride: x...x...x...x... | % | % | %
 bass: -:3 F2:5 -:2 F2:6 | -:3 F2:5 -:2 F2:3 C3:3 | -:3 Bb1:5 -:2 Bb1:6 | -:3 C2:5 -:2 C2:3 G2:3
 stab: -:3 [Ab3 Eb4 G4 C5]:2 -:4 [Ab3 Eb4 G4 C5]:1? -:6 | -:6 [Ab3 Eb4 F4 C5]:3 -:7 | -:3 [Ab3 C#4 F4 Bb4]:2 -:4 [Ab3 C#4 F4 Bb4]:1? -:6 | -:6 [G3 C4 Eb4 Bb4]:3 -:7
-song: -:2 G4:3 C5:3 -:2 C5:2 -:4 | -:3 Bb4:3 Ab4:4 -:6 | -:2 F4:3 Ab4:3 -:2 Bb4:2 -:4 | -:2 G4:6 -:8
+song: -:2 G4:3 F4:3 -:2 Bb4:2 -:4 | -:2 Ab4:6 -:8 | Ab4:2! -:4 Eb5:3 C#5:3 -:4 | -:3 C5:3 Bb4:4 -:6
 pluck: Eb5:6 C5:10? | F4:7? Ab4:9? | C#5:6 Bb4:10? | G4:7? Bb4:9?
 pad: [Ab3 C4 Eb4 G4]:16 | [Ab3 C4 Eb4 F4]:16 | [Ab3 Bb3 C#4 F4]:16 | [G3 Bb3 C4 Eb4]:16
 dust: Ab3:16 | % | % | G3:16
@@ -179,7 +179,7 @@ shaker: ..x...x...x...x. | % | % | %
 ride: x...x...x...x... | % | % | %
 bass: -:3 F2:5 -:2 F2:6 | -:3 F2:5 -:2 F2:3 C3:3 | -:3 Bb1:5 -:2 Bb1:6 | -:3 C2:5 -:2 C2:3 G2:3
 stab: -:3 [Ab3 C4 Eb4 G4]:2 -:4 [Ab3 C4 Eb4 G4]:1? -:6 | -:6 [C4 Eb4 F4 Ab4]:3 -:7 | -:3 [Bb3 C#4 F4 Ab4]:2 -:4 [Bb3 C#4 F4 Ab4]:1? -:6 | -:6 [Bb3 C4 Eb4 G4]:3 -:7
-song: -:2 C5:3 C5:3 -:2 Eb5:2 -:4 | -:3 C5:3 Bb4:4 -:6 | -:2 Ab4:3 Bb4:3 -:2 C#5:2 -:4 | -:2 C5:8 -:6
+song: -:2 G4:3 F4:3 -:2 Bb4:2 -:4 | -:2 Ab4:6 -:8 | Ab4:2! -:4 Eb5:3 C#5:3 -:4 | -:2 C5:8 -:6
 pluck: Eb5:6 C5:10? | F4:7? Ab4:9? | C#5:6 Bb4:10? | G4:7? Bb4:9?
 pad: [Ab3 C4 Eb4 G4]:16 | [Ab3 C4 Eb4 F4]:16 | [Ab3 Bb3 C#4 F4]:16 | [G3 Bb3 C4 Eb4]:16
 dust: Ab3:16 | % | % | G3:16
