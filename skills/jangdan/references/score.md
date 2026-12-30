@@ -39,6 +39,8 @@ A file has three parts in this order: the header, the sections, and lines that w
 
 After a length: `!` loud, `?` soft, `~` tie (same note) or slide (other note).
 The bowed sounds `violin violins cello` change bow on every note; with `~` the next note stays in the same bow. `piano` is a struck string and rings on; `hush` is the same with felt on the hammers.
+
+`soprano` sings without words and `sopranos` are a choir of them. `ah=` opens the mouth from *oo* (0) through *oh* (0.5) to *ah* (1), and `C5:4=u`, `=o` or `=a` does it for one note. `heroine` sings syllables like `idol`, but as clearly as a voice actor (`act=1`). `guitar` is a distorted electric (play roots and fifths; `amp=` sets the distortion), `jangle` a clean one, and `picked` a bass played with a pick.
 `F1:8@6` opens and closes the filter six times in 8 steps (a wobble; depth is the sound's `wdep`). `F1:4x8` splits 4 steps into 8 hits.
 `C5:4=ra` sings "ra" with the voice sound `idol`; `=음` hums.
 Fractions such as `4/3` work as lengths. A bar with only `-` rests. A line that starts with `|` continues the line before. `# ` starts a comment.

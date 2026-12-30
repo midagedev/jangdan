@@ -14,6 +14,7 @@ const STYLE = {
   electronica:{ mix: [2, 4, 0, 2, 3, 4, 0, 1, 0, 1, 0], open: 0.30, big: 0.32, tree: 1.1, sign: 0, stack: 0, h: 0.80, lamp: 0.55 },
   twostep:    { mix: [4, 2, 1, 2, 0, 0, 5, 0, 0, 0, 0], open: 0.05, big: 0.46, tree: 0.12, sign: 0.02, stack: 0.03, h: 0.85, rail: 0.6 },
   aria:       { mix: [2, 3, 0, 2, 2, 6, 0, 1, 2, 2, 3], open: 0.32, big: 0.34, tree: 0.9, sign: 0, stack: 0, h: 0.80, lamp: 0.3 },
+  vesper:     { mix: [2, 3, 0, 2, 2, 6, 0, 1, 2, 2, 3], open: 0.32, big: 0.34, tree: 0.9, sign: 0, stack: 0, h: 0.90, lamp: 0.3 },
   lofi:       { mix: [1, 9, 1, 2, 1, 2, 0, 0, 1, 1, 0], open: 0.22, big: 0.24, tree: 1.0, sign: 0.03, stack: 0.03, h: 0.72 },
   synthwave:  { mix: [9, 0, 0, 1, 0, 1, 3, 1, 0, 1, 1], open: 0.12, big: 0.40, tree: 0.9, sign: 0.14, stack: 0, h: 1.15, palm: 1 },
   dubstep:    { mix: [4, 0, 3, 2, 1, 0, 5, 1, 0, 0, 0], open: 0.10, big: 0.52, tree: 0.2, sign: 0.05, stack: 0.4, h: 1.15 },
@@ -93,7 +94,7 @@ export function* plan(key, genre, spots, tall, slots, w) {
       }
     } if (work) yield; }
   // 가운데 켜: 강 건너 두 도심에 물러난 왕관의 탑들. 낮은 동네와 마천루 사이를 잇는다
-  const lots = genre === 'lofi' || genre === 'ambient' || genre === 'electronica' || genre === 'aria' ? 9 : genre === 'twostep' ? 12 : genre === 'techno' ? 14 : 26; for (let i = 0, k = 0; i < lots * 4 && k < lots; i++) { const c = i % 3 ? hub : hub2, a = r() * 6.283, q = Math.sqrt(r()), X = c[0] + Math.sin(a) * q * (tall ? 60 : 120), Z = c[1] + Math.cos(a) * q * 70, x = Math.round((cs * X + sn * Z) / PX - 0.5) * PX + PX / 2, z = Math.round((-sn * X + cs * Z) / PZ - 0.5) * PZ + PZ / 2, s = 11 + 4 * r(); own = [15, 0.5, 0.5, r()]; const taken = (out.mid ??= []).some((p) => Math.hypot(p[0] - x, p[1] - z) < 14); if (taken || Z > w.river[0] - w.river[3] - 30) continue; if (put('mid' + Math.floor(r() * 6), x, z, s, s * 0.9, (38 + 46 * (1 - q) + 16 * r()) * (0.75 + 0.25 * S.h), { kind: 5 })) { out.mid.push([x, z]); k++; } }
+  const lots = genre === 'lofi' || genre === 'ambient' || genre === 'electronica' || genre === 'aria' || genre === 'vesper' ? 9 : genre === 'twostep' ? 12 : genre === 'techno' ? 14 : 26; for (let i = 0, k = 0; i < lots * 4 && k < lots; i++) { const c = i % 3 ? hub : hub2, a = r() * 6.283, q = Math.sqrt(r()), X = c[0] + Math.sin(a) * q * (tall ? 60 : 120), Z = c[1] + Math.cos(a) * q * 70, x = Math.round((cs * X + sn * Z) / PX - 0.5) * PX + PX / 2, z = Math.round((-sn * X + cs * Z) / PZ - 0.5) * PZ + PZ / 2, s = 11 + 4 * r(); own = [15, 0.5, 0.5, r()]; const taken = (out.mid ??= []).some((p) => Math.hypot(p[0] - x, p[1] - z) < 14); if (taken || Z > w.river[0] - w.river[3] - 30) continue; if (put('mid' + Math.floor(r() * 6), x, z, s, s * 0.9, (38 + 46 * (1 - q) + 16 * r()) * (0.75 + 0.25 * S.h), { kind: 5 })) { out.mid.push([x, z]); k++; } }
   delete out.mid; yield;
   // 탑의 발밑: 낮은 받침 건물, 광장의 나무, 길가의 가로수. 그리고 탑으로 가는 가로수 길
   LOTS.forEach((b, t) => { own = [15, 0.5, 0.5, r()]; const R = spots[t].w / 2, W0 = Math.min(2.36 * R + (tall ? 5 : 9), 2 * (b.hx - RING) - 5), D0 = Math.min(2.36 * R + (tall ? 3 : 7), 2 * (b.hz - RING) - 5), h = tall ? 4.5 : 7, f = { free: true, seed: r() }; put('box', b.x, b.z, W0, D0, h, { ...f, kind: 2 }); put('box', b.x, b.z, W0 + 1.2, D0 + 1.2, 0.9, { ...f, y0: h, kind: 4 }); put('glass', b.x, b.z + D0 / 2 + 1.6, W0 * 0.34, 4, 3.4, { ...f, kind: 0 });

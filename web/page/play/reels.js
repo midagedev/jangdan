@@ -21,9 +21,9 @@
 import { Engine } from '../engine/engine.js';
 /** 이 화면이 쓰는 엔진의 판. 스킬이 같은 판을 내려받아야 같은 곡이 나온다. */
 export const ENGINE = '0.6.0';
-export const GENRES = ['house', 'electronica', 'twostep', 'lofi', 'synthwave', 'futurebass', 'dubstep', 'trance', 'vocaloid', 'chiptune', 'dnb', 'trap', 'techno', 'ambient', 'aria'];
+export const GENRES = ['house', 'electronica', 'twostep', 'lofi', 'synthwave', 'futurebass', 'dubstep', 'trance', 'vocaloid', 'chiptune', 'dnb', 'trap', 'techno', 'ambient', 'aria', 'vesper'];
 const KINDS = [['Beat', 'rhythm'], ['Chords', 'harmony'], ['Melody', 'melody'], ['Sound', 'sound'], ['Story', 'form', 'direct']];
-const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /violin|second|lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|pad|stab|piano|strings|cello|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;
+const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /violin|second|lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|harp|star|pad|stab|piano|strings|bows|gallop|cello|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const GOOD = ['house', 'trap', 'lofi', 'dubstep']; // 사용자가 고른 넷. 시작과 처음 두 번에 자주 나온다
 const LINK = /^#[sf]\..{6,}/;

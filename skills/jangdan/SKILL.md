@@ -1,6 +1,6 @@
 ---
 name: jangdan
-description: Make and edit synth music with the Jangdan engine. Use when the user wants a song, a beat or background music for a product video, a demo or a presentation (warm electronica, two-step, house, lofi, synthwave, future bass, dubstep, trance, vocaloid-style, chiptune, drum & bass, trap, techno, ambient, violin over running house), pastes a song line from the Jangdan city page, or asks to change the melody, chords, drums, sounds, arrangement or mix of a .jd file.
+description: Make and edit synth music with the Jangdan engine. Use when the user wants a song, a beat or background music for a product video, a demo or a presentation (warm electronica, two-step, house, lofi, synthwave, future bass, dubstep, trance, vocaloid-style, chiptune, drum & bass, trap, techno, ambient, violin over running house, wordless soprano and choir over strings), pastes a song line from the Jangdan city page, or asks to change the melody, chords, drums, sounds, arrangement or mix of a .jd file.
 ---
 
 # Jangdan
@@ -16,13 +16,13 @@ One file, nothing else to install. The script picks the build for this computer 
 
 ```sh
 sh <this skill's folder>/scripts/get.sh            # the newest version
-sh <this skill's folder>/scripts/get.sh 0.5.0      # the version that a song line names
+sh <this skill's folder>/scripts/get.sh 0.6.0      # the version that a song line names
 ```
 
 Without a local copy of this skill:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh -s -- 0.5.0
+curl -fsSL https://raw.githubusercontent.com/midagedev/jangdan/main/skills/jangdan/scripts/get.sh | sh -s -- 0.6.0
 ```
 
 Below, `jd` means the printed path; it is not on the PATH, so write it out in every command. No build for this computer? With `git` and `cargo`: clone https://github.com/midagedev/jangdan and run `cargo build --release`.
@@ -55,7 +55,7 @@ Run `jd show song.jd` before the first edit. It lists the sections with their ba
 | `jd levels song.jd` | Loudness of each part before the master |
 | `jd patches` | List all sounds and settings |
 
-Genres: `electronica twostep house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient aria`.
+Genres: `electronica twostep house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient aria vesper`.
 
 Reports and error messages are partly in Korean. Read them yourself and tell the user the result in their language.
 
@@ -111,7 +111,7 @@ edit kick: 5.3=x@0.8 5.7=-       the same for drums
 ## Music for a video or a presentation
 
 1. Ask, or work out from the edit: how long it is, at which second the big moment comes (the product appears, the title lands), and whether somebody talks over it.
-2. Pick the genre by the picture. `electronica`: warm and confident, for product films and launches. `twostep`: dark, slow and restrained, for a serious or late-night mood. `lofi`: a calm bed for tutorials. `ambient`: slides with a lot of talk. `aria`: a violin sings over a running beat and leaps an octave up at the climax, for games, travel and stories. `house`, `futurebass`: fast and bright.
+2. Pick the genre by the picture. `electronica`: warm and confident, for product films and launches. `twostep`: dark, slow and restrained, for a serious or late-night mood. `lofi`: a calm bed for tutorials. `ambient`: slides with a lot of talk. `aria`: a violin sings over a running beat and leaps an octave up at the climax, for games, travel and stories. `vesper`: a wordless soprano with choir, harp and strings under a night sky, no house beat, for fantasy, endings and wonder. `house`, `futurebass`: fast and bright.
 3. Make three candidates with different seeds, fit each one, and let the user choose:
 
 ```sh

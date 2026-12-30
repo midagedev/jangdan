@@ -6,7 +6,7 @@ export function dice(text) { let h = 2166136261; for (let i = 0; i < text.length
 const SKY = {
   house: [['rain', 5], ['drizzle', 2], ['clear', 3]], lofi: [['rain', 8], ['mist', 2]], synthwave: [['clear', 7], ['mist', 3]], futurebass: [['clear', 6], ['drizzle', 4]], dubstep: [['rain', 5], ['mist', 5]], trance: [['aurora', 7], ['clear', 3]],
   vocaloid: [['clear', 7], ['drizzle', 3]], chiptune: [['clear', 10]], dnb: [['rain', 9], ['mist', 1]], trap: [['drizzle', 4], ['clear', 4], ['mist', 2]], techno: [['mist', 6], ['rain', 4]], ambient: [['clear', 8], ['mist', 2]],
-  electronica: [['dawn', 1]], twostep: [['mist', 8], ['drizzle', 2]], aria: [['clear', 7], ['drizzle', 3]],
+  electronica: [['dawn', 1]], twostep: [['mist', 8], ['drizzle', 2]], aria: [['clear', 7], ['drizzle', 3]], vesper: [['milky', 6], ['clear', 4]],
 };
 const AIR = { rain: { rain: 1 }, drizzle: { rain: 0.38 }, mist: { mist: 1, rain: 0.1 }, clear: { star: 1 }, dawn: { star: 0.18, mist: 0.3 }, aurora: { star: 0.7, aurora: 1 }, snow: { snow: 1, rain: 0.8 }, milky: { star: 1, milky: 1 } };
 // 다섯 채의 높낮이가 그리는 선

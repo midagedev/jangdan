@@ -27,7 +27,7 @@ jobs:
       # 어느 기계에서 지어도 같은 씨앗은 같은 악보여야 한다
       - run: |
           jd=target/${{ matrix.target }}/release/jd${{ matrix.ext }}
-          for g in electronica twostep house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient aria; do "$jd" make $g 7 $g.jd > /dev/null; tr -d '\r' < $g.jd; done > all.txt
+          for g in electronica twostep house techno synthwave futurebass dubstep trance vocaloid chiptune dnb trap lofi ambient aria vesper; do "$jd" make $g 7 $g.jd > /dev/null; tr -d '\r' < $g.jd; done > all.txt
           mkdir -p dist && cp "$jd" dist/jd-${{ matrix.target }}${{ matrix.ext }}
           (shasum -a 256 all.txt || sha256sum all.txt) | cut -d' ' -f1 > dist/songs-${{ matrix.target }}.sum
       - uses: actions/upload-artifact@v4

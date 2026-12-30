@@ -7,7 +7,7 @@ const P = {
   midnight: { sky: '#141d38', disc: '#35498a', ink: '#090d1b', text: '#f3f0e2', beat: '#ef6d69', bass: '#5a97d8', chords: '#9aa8e0', melody: '#f8d770', air: '#76d2bd' },
   slate:    { sky: '#202326', disc: '#565e65', ink: '#101214', text: '#f1efe6', beat: '#f25d30', bass: '#d8d7cc', chords: '#95a1a9', melody: '#ffd040', air: '#5fb4ab' },
 };
-const OF = { house: 'brick', eurobeat: 'brick', vocaloid: 'signal', aria: 'harbor', trance: 'harbor', twostep: 'harbor', lofi: 'moss', ambient: 'moss', electronica: 'signal', futurebass: 'signal', chiptune: 'signal', synthwave: 'midnight', trap: 'midnight', dnb: 'midnight', techno: 'slate', dubstep: 'slate', hardcore: 'slate' };
+const OF = { house: 'brick', eurobeat: 'brick', vocaloid: 'signal', aria: 'harbor', vesper: 'midnight', trance: 'harbor', twostep: 'harbor', lofi: 'moss', ambient: 'moss', electronica: 'signal', futurebass: 'signal', chiptune: 'signal', synthwave: 'midnight', trap: 'midnight', dnb: 'midnight', techno: 'slate', dubstep: 'slate', hardcore: 'slate' };
 export const LAYERS = ['beat', 'bass', 'chords', 'melody', 'air'];
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 export const palette = (genre) => P[OF[genre] ?? 'brick'];

@@ -10,7 +10,7 @@ const ICON = { play: svg('<path class="f" d="M7 4.500v15l13-7.500z"/>'), pause: 
 const ARC = (a, b) => { const p = (x) => { const q = (-225 + x * 270) * (Math.PI / 180); return [23 + 19 * Math.cos(q), 23 + 19 * Math.sin(q)]; }, [x0, y0] = p(a), [x1, y1] = p(b); return `M${x0.toFixed(1)} ${y0.toFixed(1)}A19 19 0 ${b - a > 0.667 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; };
 const NOTE = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], BLACK = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0], SCALE = { true: [0, 2, 3, 5, 7, 8, 10], false: [0, 2, 4, 5, 7, 9, 11] };
 const GENRE = { dnb: 'Drum & bass', futurebass: 'Future bass', twostep: 'Two-step', electronica: 'Electronica' }, nice = (g) => GENRE[g] ?? g[0].toUpperCase() + g.slice(1);
-const AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom|breeze|^air|fog|fill/, LOW = /bass|^sub|808|^low|^deep|cello|reese|growl|grr|talk|bite|zap|under/, TUNE = /violin|second|lead|song|twin|voice|harmony|line|reply|melody|crown|gem|arp|riff|acid|bell|^top|flip|stream|hum/;
+const AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom|breeze|^air|fog|fill/, LOW = /bass|^sub|808|^low|^deep|cello|reese|growl|grr|talk|bite|zap|under/, TUNE = /violin|second|^bows|lead|song|twin|voice|harmony|line|reply|melody|crown|gem|arp|riff|acid|bell|^top|flip|stream|hum/;
 const layerOf = (p) => (AIR.test(p.name) ? 'air' : p.drum ? 'beat' : LOW.test(p.name) ? 'bass' : TUNE.test(p.name) ? 'melody' : p.role === 'bass' ? 'bass' : 'chords'), KIND = ['kick', 'snare', 'perc', 'hat', 'fx'];
 
 let e = null, song = null, T = [], genre = 'house', pal = palette(genre), goal = numbers(pal), col = goal, started = null, busy = false, looping = null, cold = 0, all = null;
