@@ -4,6 +4,7 @@
 //! 그래서 앞 음절의 모음과 다음 자음이 저절로 이어진다.
 
 use crate::RATE;
+use crate::act::{Act, Mouth, PLACE};
 use crate::math::{Rng, cos1, decay, exp2, soft};
 use crate::voice::{CONTROL, Coef, Svf};
 
@@ -173,6 +174,8 @@ pub struct Singer {
     last: f32,
     warm: f32,
     talk: bool,
+    /// 성우처럼 부르는 입.
+    act: Option<Box<Act>>,
 }
 
 impl Singer {
@@ -201,12 +204,20 @@ impl Singer {
             last: 0.0,
             warm: 0.0,
             talk: false,
+            act: None,
         };
         s.rng.next_u32();
         s.say(syl.filter(|s| *s != HOLD).or(Some(18 * 8)), vel);
         // 첫 음절은 그 자음의 입 모양에서 시작한다.
         s.now = s.shape();
         s
+    }
+
+    /// 성우처럼 부르게 한다.
+    pub fn acting(mut self) -> Singer {
+        self.act = Some(Box::new(Act::new(self.vowel)));
+        self.now = self.shape();
+        self
     }
 
     /// 다음 음절. 없거나 `HOLD`면 모음을 끈다.
@@ -221,7 +232,7 @@ impl Singer {
 
     /// 지금 향하는 입 모양.
     fn shape(&self) -> [f32; 5] {
-        let (w, mut to) = (&WAYS[self.way], VOWELS[self.vowel]);
+        let (w, mut to) = (&WAYS[self.way], if self.act.is_some() { PLACE[self.vowel] } else { VOWELS[self.vowel] });
         if self.since < w.len && w.place[0] > 0.0 {
             // 자음의 자리는 뒤따르는 모음 쪽으로 조금 끌린다.
             for k in 0..3 {
@@ -286,6 +297,18 @@ impl Singer {
         let step = 1.0 / CONTROL as f32;
         let alive = 1.0 + 1.2 * self.drift - 0.22 * decay((self.since - w.len).max(0.0), 0.07);
         let (h0, p0, w0) = (self.hum, self.puff, self.wind);
+        if let Some(act) = self.act.as_mut() {
+            let closed = consonant && w.hum > 0.0 && (w.shut > 0.2 && self.since < w.len * w.shut);
+            let mouth = Mouth { inc, now: &self.now, vowel: self.vowel, shut: closed, open: tau, throat, vel: self.vel * alive.clamp(0.6, 1.3), hum: [h0, hum], puff: [p0, puff], husk };
+            act.play(&mouth, &mut self.rng, out);
+            for (i, o) in out.iter_mut().enumerate() {
+                let x = (i + 1) as f32 * step;
+                *o += self.blow.run(&band, self.rng.bipolar()).1 * (w0 + (wind - w0) * x) * 0.75 * (0.5 + 0.5 * self.vel);
+            }
+            (self.hum, self.puff, self.wind) = (hum, puff, wind);
+            self.since += DT;
+            return;
+        }
         let even = self.even;
         let mut power = 0.0;
         for (i, o) in out.iter_mut().enumerate() {
@@ -374,6 +397,35 @@ mod tests {
         let (a, i) = (power("a", 300.0), power("i", 300.0));
         // 이는 첫 공명이 낮고 둘째가 높다. 아는 가운데가 찬다.
         assert!(a(1200.0) / a(2850.0) > 4.0 * i(1200.0) / i(2850.0));
+    }
+
+    #[test]
+    fn the_actor_is_clear_and_calm() {
+        let ring = |word: &str, hz: f32, lo: f32, hi: f32| {
+            let mut s = Singer::new(syllable(word), 0.8, 7).acting();
+            let (a, b) = (Coef::new(lo, 0.9), Coef::new(hi, 0.9));
+            let (mut va, mut vb, mut sum) = ([Svf::default(); 2], [Svf::default(); 2], [0.0f32; 2]);
+            let mut buf = [0.0; CONTROL];
+            for i in 0..1500 {
+                s.sing(hz / RATE, 0.5, 1.0, &mut buf);
+                for x in buf {
+                    assert!(x.is_finite() && x.abs() < 3.0, "{word} {hz}: {x}");
+                    let y = [va.iter_mut().fold(x, |x, v| v.run(&a, x).1), vb.iter_mut().fold(x, |x, v| v.run(&b, x).1)];
+                    if i > 500 {
+                        sum[0] += y[0] * y[0];
+                        sum[1] += y[1] * y[1];
+                    }
+                }
+            }
+            sum[0] / sum[1]
+        };
+        // 이의 둘째 공명은 3 kHz에, 오의 둘째 공명은 1.1 kHz에 있다.
+        assert!(ring("i", 300.0, 1100.0, 3000.0) < ring("o", 300.0, 1100.0, 3000.0) * 0.05);
+        for w in ["ka", "sa", "shi", "ta", "chi", "tsu", "na", "ha", "fu", "ma", "ya", "ra", "wa", "ga", "za", "n", "mm"] {
+            for hz in [180.0, 440.0, 1050.0] {
+                ring(w, hz, 1000.0, 3000.0);
+            }
+        }
     }
 
     #[test]

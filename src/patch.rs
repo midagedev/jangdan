@@ -194,6 +194,7 @@ params! {
     bite = 1.0, "hammer: 나무통을 두드리는 소리 0~3";
     body = 1.0, "bow: 울림통. 1 바이올린, 0.8 비올라, 0.45 첼로";
     warm = 0.0, "hammer: 낮은 배음을 북돋는 정도(dB)";
+    act = 0.0, "singer: 1이면 성우처럼 또렷하게 부른다";
     ah = 1.0, "vocal: 입을 벌린 정도 0(우)~0.5(오)~1(아). 음 뒤에 =a =o =u를 붙이면 그 음만 바꾼다";
     throat = 1.0, "singer, vocal: 목의 크기. 1보다 크면 어린 목소리, 작으면 굵은 목소리";
     mud = 0.0, "330 Hz 언저리의 이득(dB). 뭉치면 내린다";
@@ -285,6 +286,7 @@ pub const PRESETS: &[(&str, &str, &str)] = &[
     ("ptri", "tri coarse=16 a=0.001 d=0.1 s=1 r=0.01 gate=0.92 center=43 gain=-8", "게임기 삼각파 베이스"),
     ("diva", "sing uni=2 det=6 spread=0.35 a=0.008 d=0.25 s=0.88 r=0.06 glide=0.045 vib=26 vibd=0.3 vibr=5.7 hp=190 drive=0.12 ott=0.45 duck=0.12 plt=0.22 del=0.16 gain=-10", "모음과 자음을 부르는 전자 목소리(~로 잇는다)"),
     ("idol", "singer a=0.004 d=0.2 s=1 r=0.05 glide=0.05 vib=38 vibd=0.28 vibr=5.6 loose=0 hp=170 plt=0.26 del=0.14 gain=-10", "가사를 부르는 목소리. 음 뒤에 =ra처럼 음절을 붙인다"),
+    ("heroine", "singer act=1 a=0.004 d=0.2 s=1 r=0.06 glide=0.045 vib=30 vibd=0.32 vibr=5.8 husk=0.6 loose=0 hp=170 plt=0.2 del=0.12 gain=-15.7", "성우처럼 또렷하게 가사를 부르는 목소리"),
     ("chops", "sing uni=3 det=11 spread=0.8 a=0.004 d=0.16 s=0.6 r=0.07 glide=0.03 penv=-2 pdec=0.05 hp=260 ott=0.5 duck=0.35 plt=0.35 del=0.3 gain=-11", "잘라 붙인 목소리 조각"),
     ("violin", "bow a=0.03 r=0.2 vib=30 vibr=5.7 vibd=0.2 glide=0.075 husk=0.3 loose=4 hp=150 mud=1.5 pres=-3.5 rev=0.38 plt=0.3 gain=-6", "홀로 노래하는 바이올린. ~로 이으면 활을 떼지 않는다"),
     ("violins", "bow uni=6 det=9 spread=0.9 a=0.06 r=0.28 vib=20 vibr=5.6 vibd=0.15 glide=0.06 husk=0.22 loose=8 hp=150 rev=0.3 plt=0.25 gain=-8", "여럿이 함께 켜는 바이올린"),
@@ -292,7 +294,7 @@ pub const PRESETS: &[(&str, &str, &str)] = &[
     ("choir", "sing uni=6 det=16 spread=1 a=0.12 d=0.6 s=0.9 r=0.35 hp=200 vib=9 duck=0.35 plt=0.6 gain=-15", "멀리서 받치는 합창"),
     ("phonk", "fm ratio=1.48 index=1.5 idxd=0.12 idxs=0.55 ratio2=2.96 index2=0.7 a=0.001 d=0.3 s=0.12 r=0.09 cut=5200 hp=330 drive=0.55 plt=0.14 del=0.2 gain=-11", "음을 가진 카우벨 가락"),
     ("crunchy", "saw uni=2 det=9 spread=0.9 a=0.002 d=0.5 s=0.8 r=0.04 cut=3600 hp=130 grit=0.9 drive=0.35 gate=0.86 gain=-14", "근음과 5음을 긁는 전기 기타 자리"),
-    ("soprano", "vocal a=0.05 r=0.3 vib=75 vibr=5.6 vibd=0.18 glide=0.13 husk=0.25 loose=4 hp=140 rev=0.45 plt=0.3 gain=-6", "가사 없이 노래하는 소프라노"),
+    ("soprano", "vocal a=0.05 r=0.3 vib=75 vibr=5.6 vibd=0.18 glide=0.13 husk=0.3 loose=4 hp=140 rev=0.2 plt=0.16 gain=-6", "가사 없이 노래하는 소프라노"),
     ("sopranos", "vocal uni=6 det=10 spread=0.9 ah=0.8 a=0.11 r=0.45 vib=45 vibr=5.4 vibd=0.25 glide=0.12 husk=0.4 loose=8 hp=160 rev=0.45 plt=0.4 gain=-9", "여럿이 함께 부르는 소프라노"),
     ("guitar", "string damp=0.18 det=1.5 spread=0 a=0.001 d=2.2 s=1 r=0.05 amp=0.75 loose=5 gain=-20", "앰프에 꽂아 일그러뜨린 전기 기타. 근음과 5음으로 친다"),
     ("jangle", "string damp=0.12 det=2.5 spread=0.3 a=0.001 d=2 s=1 r=0.12 amp=0.16 cho=0.2 loose=6 rev=0.1 plt=0.1 gain=-9", "맑게 튕기는 전기 기타"),

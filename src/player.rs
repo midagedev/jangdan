@@ -410,7 +410,7 @@ impl Player {
         }
         self.seed = self.seed.wrapping_add(1);
         let v = Voice::new(&t.patch, pitch, vel, i64::MAX / 2, 0.0, self.seed).alive(self.life, self.seed);
-        let v = if t.patch.osc == Osc::Singer { v.singing(None, self.seed) } else { v };
+        let v = if t.patch.osc == Osc::Singer { v.singing(None, t.patch.act > 0.5, self.seed) } else { v };
         t.fingers.push((pitch, v));
         if t.fingers.len() > 12 {
             t.fingers.remove(0);
@@ -1140,7 +1140,7 @@ impl Track {
             }
             *seed = seed.wrapping_add(1);
             let v = Voice::new(&self.patch, e.pitch, e.vel, e.hold, e.wob, *seed).alive(life, *seed);
-            self.voices.push(if self.patch.osc == Osc::Singer { v.singing(e.syl, *seed) } else { v.vowel(e.syl) });
+            self.voices.push(if self.patch.osc == Osc::Singer { v.singing(e.syl, self.patch.act > 0.5, *seed) } else { v.vowel(e.syl) });
         }
         self.most = self.most.max(self.voices.len());
         let busy = !self.voices.is_empty() || !self.hits.is_empty() || !self.fingers.is_empty();

@@ -217,7 +217,8 @@ impl Vocal {
     /// `CONTROL` 표본을 좌우 번갈아 쓴다.
     pub fn play(&mut self, t: &Breath, out: &mut [f32; 2 * CONTROL]) {
         const DT: f32 = CONTROL as f32 / RATE;
-        let bands = [Coef::new(1100.0, 0.55), Coef::new(3200.0, 0.6), Coef::new(7000.0, 0.35)];
+        // 숨은 목의 두 언덕과, 이 사이로 새는 높은 바람이다.
+        let bands = [Coef::new(1100.0, 0.55), Coef::new(3400.0, 0.5), Coef::new(8500.0, 0.0)];
         for p in self.singers.iter_mut() {
             p.since += DT;
             p.air += DT;
@@ -225,7 +226,7 @@ impl Vocal {
                 // 들이쉬는 숨: 부풀다가 노래 바로 앞에서 그친다.
                 let x = 1.0 + p.air / p.gasp.max(0.01);
                 if p.gasp > 0.0 && x > 0.0 {
-                    let loud = t.husk * (0.03 + 0.05 * p.want) * sin1(0.5 * x.min(1.0) * x.min(1.0));
+                    let loud = t.husk * (0.09 + 0.12 * p.want) * sin1(0.5 * x.min(1.0) * x.min(1.0));
                     for frame in out.chunks_exact_mut(2) {
                         let n = p.rng.bipolar() * loud;
                         let y: f32 = p.band.iter_mut().zip(bands.iter().zip([0.7, 1.0, 1.1])).map(|(b, (c, g))| b.run(c, n).1 * g).sum();
@@ -319,7 +320,8 @@ impl Vocal {
                 move_by[k] = (to[k] * level - p.amp[k]) * step;
             }
             // 숨은 소리가 서기 전에 먼저 샌다.
-            let leak = t.husk * (0.012 * force * start + 0.03 * p.want * (1.0 - start) * (1.0 - decay(p.air, 0.012))) * if t.held { 1.0 } else { decay(p.dying, 0.05) };
+            // 첫소리는 "하" 하고 숨부터 뱉고, 부르는 내내 숨이 함께 나온다. 여릴수록 숨이 많다.
+            let leak = t.husk * ((0.035 + 0.06 * force) * start + 0.22 * (0.4 + p.want) * decay(p.air, 0.07) * (1.0 - decay(p.air, 0.015)) + 0.05 * p.dip * decay((since - 0.03).abs(), 0.05)) * if t.held { 1.0 } else { decay(p.dying, 0.05) };
             let live = if power > 0.0 { MOST.min(count + 4) } else { 0 };
             for i in 0..CONTROL {
                 p.phase += inc * p.long;
@@ -340,7 +342,7 @@ impl Vocal {
                 }
                 // 성대가 열려 있는 동안 숨이 더 샌다.
                 let n = p.rng.bipolar() * leak * if p.phase < 0.6 { 1.0 } else { 0.35 };
-                for (b, (c, g)) in p.band.iter_mut().zip(bands.iter().zip([1.0, 1.3, 1.6])) {
+                for (b, (c, g)) in p.band.iter_mut().zip(bands.iter().zip([0.5, 0.9, 1.5])) {
                     y += b.run(c, n).1 * g;
                 }
                 out[2 * i] += y * p.left;

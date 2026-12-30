@@ -398,8 +398,9 @@ impl Voice {
     }
 
     /// 가사를 부르는 목소리가 된다.
-    pub fn singing(mut self, syl: Option<Syllable>, seed: u32) -> Voice {
-        self.singer = Some(Box::new(Singer::new(syl, self.vel, seed)));
+    pub fn singing(mut self, syl: Option<Syllable>, act: bool, seed: u32) -> Voice {
+        let s = Singer::new(syl, self.vel, seed);
+        self.singer = Some(Box::new(if act { s.acting() } else { s }));
         self
     }
 
