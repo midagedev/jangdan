@@ -1,12 +1,12 @@
 //! 성우처럼 부르는 목소리의 입 모양. `sing`의 자음과 박자는 그대로 쓰고, 모음의 음색만 여기서 낸다.
 //!
-//! 배음을 하나씩 더한다. 숨은 따로 얹지 않는다. 배음마다 크기가 잘게 흐트러지는 것이 숨이라서, 늘 목소리의 크기와 입 모양을 따라간다.
+//! 배음을 하나씩 더한다. 숨은 따로 얹지 않는다. 크기는 그 순간의 배음에서 읽고, 터지는 때는 성대의 주기를 따른다(`Air`).
 //! 모음마다 주파수별 크기를 적어 두고, 입이 움직이는 동안에는 공명 자리에 맞춰 그 모양을 늘이고 줄인다.
 //! 또렷하게 들리는 까닭은 4~5 kHz의 윤기와, 2 kHz 아래가 깨끗하고 위에서만 새는 숨이다.
 
 use crate::RATE;
 use crate::math::{Rng, cos1, decay, gain, log2, sin1};
-use crate::voice::CONTROL;
+use crate::voice::{CONTROL, Coef, Svf};
 
 const MOST: usize = 56;
 const TOP: f32 = 13000.0;
@@ -48,16 +48,65 @@ pub struct Act {
     shake: [f32; MOST],
     next: usize,
     even: f32,
-    /// 배음마다의 흐트러짐.
-    rough: [f32; MOST],
+    air: Air,
+    coef: [Coef; 5],
 }
 
-/// 배음마다 따로 노는 잡음을 한 걸음 옮긴다. 이웃 배음까지만 번진다. 크기(rms)는 1쯤이다.
-pub fn stir(rough: &mut [f32], hz: f32, rng: &mut Rng) {
-    let c = 1.0 - decay(CONTROL as f32 / RATE, 0.3 / hz.max(60.0));
-    let even = c * (3.0 * (2.0 - c) / c).sqrt();
-    for r in rough.iter_mut() {
-        *r += even * rng.bipolar() - c * *r;
+/// 목소리에 섞이는 숨.
+///
+/// 숨은 고르게 새지 않는다. 성대가 열리고 닫힐 때마다 터졌다가 꺼진다. 고르게 깔면 귀는 그것을 목소리와
+/// 다른 소리로 듣는다. 터지는 때와 모양은 성우와 성악가의 녹음에서 잰 것이다: 목소리의 봉우리 바로 뒤에서
+/// 가장 크고, 반 주기 뒤에는 거의 없다.
+#[derive(Clone, Copy, Default)]
+pub struct Air {
+    band: [Svf; 5],
+    /// 대역마다 모인 힘과, 지금 크기.
+    power: [f32; 5],
+    size: [f32; 5],
+    step: [f32; 5],
+    /// 이번 주기에 터지는 크기.
+    burst: f32,
+}
+
+impl Air {
+    /// 이 주파수의 배음에 붙는 숨의 크기를 모은다.
+    #[inline]
+    pub fn gather(&mut self, hz: f32, size: f32) {
+        let k = if hz < 2000.0 { 0 } else if hz < 3700.0 { 1 } else if hz < 5600.0 { 2 } else if hz < 8000.0 { 3 } else { 4 };
+        self.power[k] += size * size;
+    }
+
+    /// 모은 힘으로 이 토막의 크기를 정한다.
+    pub fn ready(&mut self) {
+        for k in 0..5 {
+            let to = self.power[k].sqrt() * [3.4, 2.7, 2.1, 1.8, 1.2][k];
+            self.step[k] = (to - self.size[k]) / CONTROL as f32;
+            self.power[k] = 0.0;
+        }
+    }
+
+    /// 새 주기가 열린다.
+    pub fn open(&mut self, rng: &mut Rng) {
+        self.burst = 1.0 + 0.35 * rng.bipolar();
+    }
+
+    /// `tied`는 성대가 울리는 정도. 0이면 고르게 새는 숨(ㅎ)이다.
+    #[inline]
+    pub fn run(&mut self, coef: &[Coef; 5], phase: f32, tied: f32, rng: &mut Rng) -> f32 {
+        let c = (0.5 + 0.5 * cos1(phase + 0.96)).max(0.0);
+        let pulse = (0.36 + 1.12 * c * c.sqrt()) * self.burst;
+        let n = rng.bipolar() * (1.0 + (pulse - 1.0) * tied);
+        let mut y = 0.0;
+        for k in 0..5 {
+            self.size[k] += self.step[k];
+            let b = self.band[k].run(&coef[k], n);
+            y += self.size[k] * if k < 4 { b.1 } else { b.2 };
+        }
+        y
+    }
+
+    pub fn coefs() -> [Coef; 5] {
+        [Coef::new(1400.0, 0.3), Coef::new(2800.0, 0.4), Coef::new(4600.0, 0.45), Coef::new(6700.0, 0.4), Coef::new(8600.0, 0.2)]
     }
 }
 
@@ -101,7 +150,7 @@ impl Act {
                     .collect()
             })
             .collect();
-        Act { mix, shape, phase: 0.0, long: 1.0, amp: [0.0; MOST], shake: [0.0; MOST], next: 0, even: 0.0, rough: [0.0; MOST] }
+        Act { mix, shape, phase: 0.0, long: 1.0, amp: [0.0; MOST], shake: [0.0; MOST], next: 0, even: 0.0, air: Air::default(), coef: Air::coefs() }
     }
 
     pub fn play(&mut self, m: &Mouth, rng: &mut Rng, out: &mut [f32; CONTROL]) {
@@ -156,7 +205,6 @@ impl Act {
         self.next = (self.next + 1) % count;
         let step = 1.0 / CONTROL as f32;
         let mut by = [0.0f32; MOST];
-        stir(&mut self.rough[..count], hz, rng);
         let airy = m.husk * 1.25 * (1.45 - 0.6 * m.vel) * (1.0 + 0.7 * decay(m.since, 0.05));
         for k in 0..MOST {
             let f = hz * (k + 1) as f32;
@@ -166,15 +214,18 @@ impl Act {
             let part = 1.0 / (1.0 + h * h).sqrt();
             // 성대가 쉬는 동안의 숨은 낮은 쪽이 비어 있다.
             let whisper = 0.5 * (f / 3500.0).min(1.0) * m.puff;
-            let much = m.hum * part * (1.0 + h * self.rough[k]) + whisper * self.rough[k];
-            by[k] = (to[k] * level * much - self.amp[k]) * step;
+            by[k] = (to[k] * level * m.hum * part - self.amp[k]) * step;
+            let (a, b) = (m.hum * part * h, whisper);
+            self.air.gather(f, to[k] * level * (a * a + b * b).sqrt());
         }
+        self.air.ready();
         let live = MOST.min(count + 4);
         for o in out.iter_mut() {
             self.phase += m.inc * self.long;
             if self.phase >= 1.0 {
                 self.phase -= 1.0;
                 self.long = 1.0 + 0.003 * rng.bipolar();
+                self.air.open(rng);
             }
             let (mut s, mut was) = (sin1(self.phase), 0.0f32);
             let two = 2.0 * cos1(self.phase);
@@ -184,7 +235,7 @@ impl Act {
                 y += *a * s;
                 (was, s) = (s, two * s - was);
             }
-            *o = y;
+            *o = y + self.air.run(&self.coef, self.phase, m.hum, rng);
         }
         for a in self.amp[live..].iter_mut() {
             *a = 0.0;
