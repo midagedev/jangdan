@@ -53,7 +53,7 @@ lead:   C#5:6! C#5:2? Eb5:2~ C#5:6! | Ab4:3! Ab4:3 Ab4:6! -:4 | ...
 lead.lp: 800 17000
 ```
 
-**It never starts from a blank page.** `jd make lofi 9` writes a finished song: fourteen genres, each with its own rules for harmony, groove, hooks, arrangement and mix. Then the agent changes only what you asked for. A new tune over the same drums is one number.
+**It never starts from a blank page.** `jd make lofi 9` writes a finished song: fifteen genres, each with its own rules for harmony, groove, hooks, arrangement and mix. Then the agent changes only what you asked for. A new tune over the same drums is one number.
 
 **It cuts to the picture.** One line makes the song end on the second and drop on the second. Add `bed` and the tune steps aside for a voice.
 
@@ -91,7 +91,7 @@ To keep the skill, copy [`skills/jangdan`](skills/jangdan) into `~/.claude/skill
 
 | Command | |
 |---|---|
-| `jd make GENRE SEED out.jd` | Write a song: electronica, twostep, house, techno, synthwave, futurebass, dubstep, trance, vocaloid, chiptune, dnb, trap, lofi, ambient |
+| `jd make GENRE SEED out.jd` | Write a song: electronica, twostep, house, techno, synthwave, futurebass, dubstep, trance, vocaloid, chiptune, dnb, trap, lofi, ambient, aria |
 | `jd again in.jd out.jd melody=7` | Rewrite one branch: harmony, rhythm, melody, form, sound or direct |
 | `jd show song.jd` | The map: sections, bars, chords, who plays where |
 | `jd chords song.jd CHORD [parts]` | Chords that could replace this one |

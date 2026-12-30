@@ -64,7 +64,7 @@ pub fn drop_of(score: &Score) -> usize {
 /// 말하는 악기인가. `bed`가 뺀다.
 fn speaks(score: &Score, i: usize) -> bool {
     let p = &score.parts[i];
-    p.patch.front > 0.0 || ["lead", "song", "voice", "one", "twin", "reply", "high"].contains(&p.name.as_str()) || p.layer_of.is_some_and(|of| speaks(score, of))
+    p.patch.front > 0.0 || ["lead", "song", "voice", "one", "twin", "second", "reply", "high"].contains(&p.name.as_str()) || p.layer_of.is_some_and(|of| speaks(score, of))
 }
 
 /// 네 마디 토막마다 킥이 넉넉히 치는가. 킥이 없는 곡은 모두 그렇다고 본다.

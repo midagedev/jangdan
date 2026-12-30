@@ -38,6 +38,7 @@ A file has three parts in this order: the header, the sections, and lines that w
 | `mix.lp: 17000 900 \| 300` | The whole song: `lp hp res vol`, `rep` (repeat the last slice), `stop` (tape stop) |
 
 After a length: `!` loud, `?` soft, `~` tie (same note) or slide (other note).
+The bowed sounds `violin violins cello` change bow on every note; with `~` the next note stays in the same bow. `piano` is a struck string and rings on; `hush` is the same with felt on the hammers.
 `F1:8@6` opens and closes the filter six times in 8 steps (a wobble; depth is the sound's `wdep`). `F1:4x8` splits 4 steps into 8 hits.
 `C5:4=ra` sings "ra" with the voice sound `idol`; `=음` hums.
 Fractions such as `4/3` work as lengths. A bar with only `-` rests. A line that starts with `|` continues the line before. `# ` starts a comment.

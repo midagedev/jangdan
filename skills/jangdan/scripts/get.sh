@@ -1,7 +1,7 @@
 #!/bin/sh
 # Download the jd program for this computer, check it, and print where it is.
 #   sh get.sh            the newest version
-#   sh get.sh 0.4.0      that version (the same version always writes the same songs)
+#   sh get.sh 0.5.0      that version (the same version always writes the same songs)
 set -eu
 version=${1:-latest}
 base=${JANGDAN_URL:-https://github.com/midagedev/jangdan/releases}

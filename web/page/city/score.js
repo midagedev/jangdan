@@ -1,5 +1,5 @@
 // 악보를 다섯 채의 창으로 읽는다. 층 = 열여섯 박, 줄 = 북의 갈래나 음의 높이.
-const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|pad|stab|piano|strings|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;
+const DRUM = [/kick|tap|sub/, /snare|clap|snap|rim|tom|conga|fill/, /hat|shaker|ride|metal/], AIR = /crash|rise|riser|fall|swell|climb|radio|far|shout|boom/, TUNE = /violin|second|lead|song|twin|voice|harmony|line|reply|melody|crown|gem/, HARM = /bass|sub|keys|pad|stab|piano|strings|cello|wall|choir|bed|bloom|gate|gt|chop|harp|grr|talk|bite|zap/;
 export const hash = (a, b = 0) => { const x = Math.sin(a * 127.1 + b * 311.7) * 43758.5; return x - Math.floor(x); };
 export function read(song) {
   const G = [[], [], [], [], []], bars = song.bars, B = Array.from({ length: 5 }, () => Array.from({ length: bars }, () => new Float32Array(64))), cl = (x) => Math.max(0, Math.min(3, x));

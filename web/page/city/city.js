@@ -16,7 +16,7 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), D2R = Math.PI / 
 export { NAMES };
 const tones = () => [...U.uSky.value, U.uEarth.value, ...U.uFace.value, ...U.uLight.value, ...U.uWarm.value];
 // 장르마다 도시의 높이와 비의 양
-const MOOD = { house: [1, 1], lofi: [0.62, 1], synthwave: [1.25, 0], futurebass: [1.1, 0], dubstep: [1.45, 0.7], trance: [1.3, 0], vocaloid: [1.05, 0], chiptune: [0.7, 0], dnb: [1.35, 1], trap: [0.9, 0.35], techno: [1.5, 0.5], ambient: [0.5, 0.25], electronica: [0.75, 0], twostep: [1.1, 0.2] };
+const MOOD = { house: [1, 1], lofi: [0.62, 1], synthwave: [1.25, 0], futurebass: [1.1, 0], dubstep: [1.45, 0.7], trance: [1.3, 0], vocaloid: [1.05, 0], chiptune: [0.7, 0], dnb: [1.35, 1], trap: [0.9, 0.35], techno: [1.5, 0.5], ambient: [0.5, 0.25], electronica: [0.75, 0], twostep: [1.1, 0.2], aria: [0.85, 0] };
 export class City {
   constructor(canvas, { genre = 'house', still = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
     this.p = new Painter(canvas); this.still = still; this.scene = new T.Scene(); NIGHT.uBrush.value = brushes(); paint(genre);

@@ -13,7 +13,7 @@ export function district(x, z, spots, tall) {
 }
 /** 구역 나누기: 앞마당을 cols 줄로, 모자란 마지막 줄은 넓게 */
 export const cut = (a, d, N, cols) => { const c = Math.min(cols, N), rows = Math.ceil(N / c), r = Math.min(Math.floor(d * rows), rows - 1), last = r === rows - 1 ? N - r * c : c; return r * c + Math.min(last - 1, Math.floor(a * last)); };
-const KICK = /kick|tap/, WAVE = /bass|sub|boom|tom|growl|grr/, HAT = /hat|shaker|ride|metal|clave|cow|bell|conga/, HIT = /clap|snare|snap|rim|crash|fill|shout|stab|chop|zap/, HOLD = /pad|strings|wall|choir|bed|bloom|haze|swell|rise|air|crackle|rain|far|radio|climb/;
+const KICK = /kick|tap/, WAVE = /bass|sub|boom|tom|growl|grr/, HAT = /hat|shaker|ride|metal|clave|cow|bell|conga/, HIT = /clap|snare|snap|rim|crash|fill|shout|stab|chop|zap/, HOLD = /pad|strings|cello|wall|choir|bed|bloom|haze|swell|rise|air|crackle|rain|far|radio|climb/;
 export class Life {
   constructor(spots, tall, blocks) {
     this.spots = spots; this.tall = tall; this.sides = tall ? 2 : 3; this.blocks = blocks; this.data = new Float32Array(W * 4 * 4); this.tex = new T.DataTexture(this.data, W, 4, T.RGBAFormat, T.FloatType); this.tex.needsUpdate = true;
