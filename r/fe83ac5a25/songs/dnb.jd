@@ -1,0 +1,294 @@
+# jd make dnb 11
+title Blue Train
+tempo 175
+loudness -8.5
+swing 54
+space 2.2
+plate 2.6
+pump 0.1
+dip 1.4
+drums 0.5
+clip 2
+multi 0.55
+mono 130
+wide 0.6
+tone 1.7 -0.1 0.8 2.3 -4.0
+
+inst  song:            rhodes a=0.004 cut=3000 rev=0 plt=0.45 del=0.4 drive=0.25 front=1 pres=-2 duck=0 gain=-13.9
+layer shade of song:   choir a=0.06 r=0.3 cut=1800 duck=0 gain=-21.7
+inst  keys:            lantern give=0.6 mud=-3 gain=-10.7
+inst  drops:           glass rev=0 plt=0.6 del=0.45 cut=5000 give=0.5 gain=-16.6
+inst  roll:            felt a=0.003 cut=4200 rev=0 plt=0.3 del=0.25 give=0.6 mud=-4 spread=1 hp=200 gain=-6.0
+inst  pad:             strings rev=0 plt=0.6 cut=1400 duck=0.1 give=0.8 mud=-5 spread=1 hp=280 gain=-18.5
+inst  sub:             round late=0 loose=0 duck=0.35 drive=0.6 gain=-1.6
+inst  growl:           reese r=0.03 cut=1900 ott=0.6 wdep=2.2 spread=1 duck=0.35 gain=-4.9
+inst  kick:            bang live=0.4 tune=1 pres=2 gain=-7.4
+inst  snare:           snap live=0.6 tune=2 plt=0.1 pres=3 shine=2 gain=-7.3
+layer crack of snare:  snare live=0.5 rev=0 gat=0.03 cho=0.3 gain=-8.4
+inst  soft:            snap live=1 tune=3 cut=6000 plt=0.05 pan=0.1 gain=-10.3
+inst  ride:            ride live=0.8 pan=-0.3 cho=0.3 gain=-12.5
+inst  hat:             metal live=1 pan=0.25 gain=-6.9
+inst  shaker:          shaker live=1 pan=-0.4 gain=-7.6
+inst  conga:           conga live=1 tune=3 pan=0.35 gain=-13.0
+inst  tom:             tom live=0.8 plt=0.2 gain=-13.7
+inst  crash:           crash plt=0.3 cho=0.4 gain=-16.3
+inst  back:            swell gain=-7.9
+inst  fall:            boom gain=-16.3
+lfo   keys: cut 1200 4200 tri 512
+lfo   growl: cut 800 3200 sine 256
+arp   drops: updown 2 2 x..x..x.
+
+[1-in 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+keys.lp: 441 496 | 562 643 | 743 866 | 1019 1210
+keys.lpq: 0.14! | - | - | -
+
+[2-in 4]
+chords: Em9 | Em7 | Gmaj7 | %
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+ride: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+conga: ...x..x.o....x.. | % | % | %
+kick: - | % | % | X.........x.x...
+back: - | % | % | x...............
+keys+pad+ride+shaker+conga+kick.vol: 0! | - | - | 0! 0! -60! -60!
+keys.lp: 1450 1755 | 2143 2642 | 3286 4127 | 5230 6691
+keys.lpq: 0.14! | - | - | -
+pad.lp: 309 404 | 550 780 | 1152 1773 | 2843 4751
+pad.lpq: 0.85! | - | - | -
+
+[3-drop_deep 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+song: - | % | -:2 E5:2? D5:6 A5:2? E5:4 | D5:6! B4:6! -:4
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+sub: C2:10 -:2 C2:4 | C2:12 -:2 C3:2? | B1:10 -:2 B1:4 | B1:12 -:2 B2:2?
+growl: C2:3@1! -:3 C2:3@1! -:1 C2:6@2 | -:4 C2:6@3! C3:2~! C2:4@2 | B1:3@1! -:3 B1:3@1! -:1 B1:6@2 | B1:4@2 -:2 B1:4@4 -:2 B1:4@4
+kick: X.x.......x..... | % | % | X...............
+snare: ....X.......X... | % | % | %
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x.xo...xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+
+[4-drop_deep 4]
+chords: Em9 | Em7 | Gmaj7 | %
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+song: - | % | -:2 B4:2? A4:6~ B4:2? A4:4 | B4:12! -:4
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+sub: E1:10 -:2 E1:4 | E1:12 -:2 E2:2? | G1:10 -:2 G1:4 | -
+growl: E1:3@1! -:3 E1:3@1! -:1 E1:6@2 | -:4 E1:6@3! E2:2~! E1:4@2 | G1:3@1! -:3 G1:3@1! -:1 G1:6@2 | -
+kick: X.x.......x..... | % | % | -
+snare: ....X.......X... | % | % | ....X...X...X...
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x...x..xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+tom: - | % | % | ..........x.x.xx
+keys.lp: 9752 7050 | 5096 3684 | 2663 1925 | 1392 1006
+keys.lpq: 0.24! | - | - | -
+
+[5-drop_song 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+song: B4:6! A4:2? E5:8! | E5:12! -:2 D5:2? | -:2 E5:2? D5:6 A5:2? E5:4 | D5:6! B4:6! -:4
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+sub: C2:10 -:2 C2:4 | C2:12 -:2 C3:2? | B1:10 -:2 B1:4 | B1:12 -:2 B2:2?
+kick: X.x.......x..... | % | % | X...............
+snare: ....X.......X... | % | % | %
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x.xo...xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+ride: X.x.X.x.X.x.X.x. | % | % | %
+crash: X............... | - | % | %
+keys.lp: 727 1006 | 1392 1925 | 2663 3684 | 5096 7050
+keys.lpq: 0.24! | - | - | -
+
+[6-drop_song 4]
+chords: Em9 | Em7 | Gmaj7 | %
+song: B4:6! A4:2? E5:8! | D5:6! E5:6! -:2 B4:2? | -:2 B4:2? A4:6~ B4:2? A4:4 | B4:12! -:4
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+sub: E1:10 -:2 E1:4 | E1:12 -:2 E2:2? | G1:10 -:2 G1:4 | -
+kick: X.x.......x..... | % | % | -
+snare: ....X.......X... | % | % | ....X...X...X...
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x...x..xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+tom: - | % | % | ..........x.x.xx
+ride: X.x.X.x.X.x.X.x. | % | % | %
+conga: ...x..x.o....x.. | % | % | %
+keys.lp: 11963 8576 | 6148 4408 | 3160 2265 | 1624 1164
+keys.lpq: 0.14! | - | - | -
+
+[7-drop 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+roll: G4:2 D4:2? -:1 E4:1? B3:2? E4:2 -:1 D4:1? G4:2? E4:2? | C4:2 G4:2? -:1 E4:1? B4:2? G4:2 -:1 B4:1? E4:2? G4:2? | A4:2 D4:2? -:1 F#4:1? B3:2? F#4:2 -:1 D4:1? A4:2? F#4:2? | B3:2 F#4:2? -:1 D4:1? A4:2? F#5:2 -:1 A5:1? D5:2? F#5:2?
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+sub: C2:10 -:2 C2:4 | C2:12 -:2 C3:2? | B1:10 -:2 B1:4 | B1:12 -:2 B2:2?
+kick: X.x.......x..... | % | % | X...............
+snare: ....X.......X... | % | % | %
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x.xo...xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+keys.lp: 835 1164 | 1624 2265 | 3160 4408 | 6148 8576
+keys.lpq: 0.14! | - | - | -
+
+[8-drop 4]
+chords: Em9 | Em7 | Gmaj7 | %
+roll: B4:2 D4:2? -:1 F#4:1? G3:2? F#4:2 -:1 D4:1? B4:2? F#4:2? | G3:2 E4:2? -:1 D4:1? B4:2? E4:2 -:1 B4:1? D4:2? E4:2? | B4:2 D4:2? -:1 F#4:1? G3:2? F#4:2 -:1 D4:1? B4:2? F#4:2? | G3:2 F#4:2? -:1 D4:1? B4:2? F#5:2 -:1 B5:1? D5:2? F#5:2?
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+sub: E1:10 -:2 E1:4 | E1:12 -:2 E2:2? | G1:10 -:2 G1:4 | G1:12 -:2 G2:2?
+kick: X.x.......x..... | % | % | X.x.............
+snare: ....X.......X... | % | % | ....X...X...X...
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x...x..xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+tom: - | % | % | ..........x.x.xx
+snare+crack.plt: 0.10! | - | - | 0.10! 0.10! 0.10! 0.9!
+
+[9-break 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+drops: [B3 D4 E4 G4]:16 | [C4 E4 G4 B4]:16 | [B3 D4 F#4 A4]:16 | %
+keys: [B3 D4 E4 G4]:16 | [C4 E4 G4 B4]:16 | [B3 D4 F#4 A4]:16 | %
+fall: X............... | - | % | %
+tom: - | % | % | ..........x.x.xx
+pad.lp: 439 492 | 557 636 | 733 853 | 1001 1186
+pad.lpq: 0.38! | - | - | -
+
+[10-break 4]
+chords: Em9 | Em7 | Gmaj7 | %
+song: B4:6! A4:2? E5:8! | D5:6! E5:6! -:2 B4:2? | -:2 B4:2? A4:6~ B4:2? A4:4 | B4:12! -:4
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+drops: [G3 D4 F#4 B4]:16 | [G3 D4 E4 B4]:16 | [G3 D4 F#4 B4]:16 | %
+keys: [G3 D4 F#4 B4]:16 | [G3 D4 E4 B4]:16 | [G3 D4 F#4 B4]:16 | %
+shaker: xoxoxoxoxoxoxoxo | % | % | xoxoxoxo........
+kick: - | % | X...X...X...X... | X.X.X.X.........
+back: - | % | % | x...............
+song+shade+pad+drops+keys+shaker+kick.vol: 0! | - | - | 0! 0! 0! -60!
+pad.lp: 1418 1711 | 2084 2561 | 3176 3976 | 5022 6402
+pad.lpq: 0.38! | - | - | -
+
+[11-drop_half 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+song: - | % | -:2 E5:2? D5:6 A5:2? E5:4 | D5:6! B4:6! -:4
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+drops: [B3 D4 E4 G4]:16 | [C4 E4 G4 B4]:16 | [B3 D4 F#4 A4]:16 | %
+sub: C2:10 -:2 C2:4 | C2:12 -:2 C3:2? | B1:10 -:2 B1:4 | B1:12 -:2 B2:2?
+growl: C2:3@1! -:3 C2:3@1! -:1 C2:6@2 | -:4 C2:6@3! C3:2~! C2:4@2 | B1:3@1! -:3 B1:3@1! -:1 B1:6@2 | B1:4@2 -:2 B1:4@4 -:2 B1:4@4
+kick: X.........x..... | % | % | %
+snare: ........X....... | % | % | %
+soft: ...o.......x..o. | % | % | %
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+
+[12-drop_half 4]
+chords: Em9 | Em7 | Gmaj7 | %
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+song: - | % | -:2 B4:2? A4:6~ B4:2? A4:4 | B4:12! -:4
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+drops: [G3 D4 F#4 B4]:16 | [G3 D4 E4 B4]:16 | [G3 D4 F#4 B4]:16 | %
+sub: E1:10 -:2 E1:4 | E1:12 -:2 E2:2? | G1:10 -:2 G1:4 | G1:12 -:2 G2:2?
+growl: E1:3@1! -:3 E1:3@1! -:1 E1:6@2 | -:4 E1:6@3! E2:2~! E1:4@2 | G1:3@1! -:3 G1:3@1! -:1 G1:6@2 | G1:4@2 -:2 G1:4@4 -:2 G1:4@4
+kick: X.........x..... | % | % | %
+snare: ........X....... | % | % | %
+soft: ...o.......x..o. | % | % | %
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+tom: - | % | % | ..........x.x.xx
+mix.rep: 0! | - | - | 0! 0! 0! 0! 0! 0! 2! 1!
+
+[13-peak 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+sub: C2:10 -:2 C2:4 | C2:12 -:2 C3:2? | B1:10 -:2 B1:4 | -
+growl: C2:3@1! -:3 C2:3@1! -:1 C2:6@2 | -:4 C2:6@3! C3:2~! C2:4@2 | B1:3@1! -:3 B1:3@1! -:1 B1:6@2 | -
+kick: X.x.......x..... | % | % | -
+snare: ....X.......X... | % | % | %
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x.xo...xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+ride: X.x.X.x.X.x.X.x. | % | % | %
+conga: ...x..x.o....x.. | % | % | %
+crash: X............... | - | % | %
+
+[14-peak 4]
+chords: Em9 | Em7 | Gmaj7 | %
+roll: B4:2 D4:2? -:1 F#4:1? G3:2? F#4:2 -:1 D4:1? B4:2? F#4:2? | G3:2 E4:2? -:1 D4:1? B4:2? E4:2 -:1 B4:1? D4:2? E4:2? | B4:2 D4:2? -:1 F#4:1? G3:2? F#4:2 -:1 D4:1? B4:2? F#4:2? | G3:2 F#4:2? -:1 D4:1? B4:2? F#5:2 -:1 B5:1? D5:2? F#5:2?
+song: B4:6! A4:2? E5:8! | D5:6! E5:6! -:2 B4:2? | -:2 B4:2? A4:6~ B4:2? A4:4 | B4:12! -:4
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+sub: E1:10 -:2 E1:4 | E1:12 -:2 E2:2? | G1:10 -:2 G1:4 | G1:12 -:2 G2:2?
+growl: E1:3@1! -:3 E1:3@1! -:1 E1:6@2 | -:4 E1:6@3! E2:2~! E1:4@2 | G1:3@1! -:3 G1:3@1! -:1 G1:6@2 | G1:4@2 -:2 G1:4@4 -:2 G1:4@4
+kick: X.x.......x..... | % | % | X.x.............
+snare: ....X.......X... | % | % | ....X...X...X...
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x...x..xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+tom: - | % | % | ..........x.x.xx
+ride: X.x.X.x.X.x.X.x. | % | % | %
+conga: ...x..x.o....x.. | % | % | %
+keys.lp: 7136 5352 | 4014 3010 | 2258 1693 | 1270 953
+keys.lpq: 0.29! | - | - | -
+
+[15-peak_last 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+roll: G4:2 D4:2? -:1 E4:1? B3:2? E4:2 -:1 D4:1? G4:2? E4:2? | C4:2 G4:2? -:1 E4:1? B4:2? G4:2 -:1 B4:1? E4:2? G4:2? | A4:2 D4:2? -:1 F#4:1? B3:2? F#4:2 -:1 D4:1? A4:2? F#4:2? | B3:2 F#4:2? -:1 D4:1? A4:2? F#5:2 -:1 A5:1? D5:2? F#5:2?
+song: B4:6! A4:2? E5:8! | E5:12! -:2 D5:2? | -:2 E5:2? D5:6 A5:2? E5:4 | D5:6! B4:6! -:4
+drops: [B3 D4 E4 G4]:16 | [C4 E4 G4 B4]:16 | [B3 D4 F#4 A4]:16 | %
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | -
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | -
+sub: C2:10 -:2 C2:4 | C2:12 -:2 C3:2? | B1:10 -:2 B1:4 | -
+growl: C2:3@1! -:3 C2:3@1! -:1 C2:6@2 | -:4 C2:6@3! C3:2~! C2:4@2 | B1:3@1! -:3 B1:3@1! -:1 B1:6@2 | -
+kick: X.x.......x..... | % | % | -
+snare: ....X.......X... | % | % | -
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | -
+hat: X.xoX.xoX.xoX.xo | % | % | -
+shaker: xoxoxoxoxoxoxoxo | % | % | -
+ride: X.x.X.x.X.x.X.x. | % | % | -
+conga: ...x..x.o....x.. | % | % | -
+crash: X............... | - | % | %
+fall: X............... | - | % | %
+roll+song+shade+drops+keys+pad+sub+growl+kick+snare+crack+soft+hat+shaker+tom+ride+conga.vol: 0! | - | - | 0! 0! 0! -60!
+keys.lp: 714 953 | 1270 1693 | 2258 3010 | 4014 5352
+keys.lpq: 0.29! | - | - | -
+
+[16-peak_last 4]
+chords: Em9 | Em7 | Gmaj7 | %
+roll: B4:2 D4:2? -:1 F#4:1? G3:2? F#4:2 -:1 D4:1? B4:2? F#4:2? | G3:2 E4:2? -:1 D4:1? B4:2? E4:2 -:1 B4:1? D4:2? E4:2? | B4:2 D4:2? -:1 F#4:1? G3:2? F#4:2 -:1 D4:1? B4:2? F#4:2? | G3:2 F#4:2? -:1 D4:1? B4:2? F#5:2 -:1 B5:1? D5:2? F#5:2?
+song: B4:6! A4:2? E5:8! | D5:6! E5:6! -:2 B4:2? | -:2 B4:2? A4:6~ B4:2? A4:4 | B4:12! -:4
+drops: [G3 D4 F#4 B4]:16 | [G3 D4 E4 B4]:16 | [G3 D4 F#4 B4]:16 | %
+keys: [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | [G3 D4 E4 B4]:6 -:4 [G3 D4 E4 B4]:3? -:3 | [G3 D4 F#4 B4]:6 -:4 [G3 D4 F#4 B4]:3? -:3 | %
+pad: [G3 B3 D4 F#4]:16 | [G3 B3 D4 E4]:16 | [G3 B3 D4 F#4]:16 | %
+sub: E1:10 -:2 E1:4 | E1:12 -:2 E2:2? | G1:10 -:2 G1:4 | G1:12 -:2 G2:2?
+growl: E1:3@1! -:3 E1:3@1! -:1 E1:6@2 | -:4 E1:6@3! E2:2~! E1:4@2 | G1:3@1! -:3 G1:3@1! -:1 G1:6@2 | G1:4@2 -:2 G1:4@4 -:2 G1:4@4
+kick: X.x.......x..... | % | % | X.x.............
+snare: ....X.......X... | % | % | ....X...X...X...
+soft: .......x.xo...x. | ...o...x.xo...xo | .......x.xo...x. | ...o...x...x..xo
+hat: X.xoX.xoX.xoX.xo | % | % | %
+shaker: xoxoxoxoxoxoxoxo | % | % | %
+tom: - | % | % | ..........x.x.xx
+ride: X.x.X.x.X.x.X.x. | % | % | %
+conga: ...x..x.o....x.. | % | % | %
+
+[17-out 4]
+chords: Cmaj9 | Cmaj7 | Bm7 | %
+keys: [B3 D4 E4 G4]:6 -:4 [B3 D4 E4 G4]:3? -:3 | [C4 E4 G4 B4]:6 -:4 [C4 E4 G4 B4]:3? -:3 | [B3 D4 F#4 A4]:6 -:4 [B3 D4 F#4 A4]:3? -:3 | %
+pad: [G3 B3 D4 E4]:16 | [G3 C4 E4 B4]:16 | [F#3 B3 D4 A4]:16 | %
+ride: X.xoX.xoX.xoX.xo | % | % | X...............
+shaker: xoxoxoxoxoxoxoxo | % | % | -
+sub: C2:16 | -:16 | B1:16 | -:16
+kick: X............... | - | % | %
+
+play 1-in 2-in 3-drop_deep 4-drop_deep 5-drop_song 6-drop_song 7-drop 8-drop 9-break 10-break 11-drop_half 12-drop_half 13-peak 14-peak 15-peak_last 16-peak_last 17-out
