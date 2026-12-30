@@ -5,6 +5,7 @@
 //! 음높이가 떨리면 배음들이 그 모양 위를 오르내려서, 비브라토마다 음색도 함께 흔들린다.
 
 use crate::RATE;
+use crate::act::stir;
 use crate::math::{Rng, cos1, decay, exp2, gain, log2, sin1};
 use crate::voice::{CONTROL, Coef, Svf};
 
@@ -108,6 +109,8 @@ struct Singer {
     /// 배음마다의 크기(지금)와 저마다 흔들리는 정도(dB).
     amp: [f32; MOST],
     shake: [f32; MOST],
+    /// 배음마다의 흐트러짐. 이것이 숨이다.
+    rough: [f32; MOST],
     next: usize,
     even: f32,
     dying: f32,
@@ -175,6 +178,7 @@ impl Vocal {
                     roam: [[0.0; 2]; 2],
                     amp: [0.0; MOST],
                     shake: [0.0; MOST],
+                    rough: [0.0; MOST],
                     next: 0,
                     even: 0.0,
                     dying: 0.0,
@@ -226,10 +230,10 @@ impl Vocal {
                 // 들이쉬는 숨: 부풀다가 노래 바로 앞에서 그친다.
                 let x = 1.0 + p.air / p.gasp.max(0.01);
                 if p.gasp > 0.0 && x > 0.0 {
-                    let loud = t.husk * (0.09 + 0.12 * p.want) * sin1(0.5 * x.min(1.0) * x.min(1.0));
+                    let loud = t.husk * (0.05 + 0.07 * p.want) * sin1(0.5 * x.min(1.0) * x.min(1.0));
                     for frame in out.chunks_exact_mut(2) {
                         let n = p.rng.bipolar() * loud;
-                        let y: f32 = p.band.iter_mut().zip(bands.iter().zip([0.7, 1.0, 1.1])).map(|(b, (c, g))| b.run(c, n).1 * g).sum();
+                        let y: f32 = p.band.iter_mut().zip(bands.iter().zip([0.8, 0.8, 0.3])).map(|(b, (c, g))| b.run(c, n).1 * g).sum();
                         frame[0] += y * p.left;
                         frame[1] += y * p.right;
                     }
@@ -316,12 +320,23 @@ impl Vocal {
             p.next = (p.next + 1) % count;
             let step = 1.0 / CONTROL as f32;
             let mut move_by = [0.0f32; MOST];
-            for k in 0..MOST {
-                move_by[k] = (to[k] * level - p.amp[k]) * step;
+            // 숨은 배음이 흐트러지는 것이다. 위로 갈수록, 여릴수록 많고, 첫소리는 "하" 하고 숨이 먼저 나온다.
+            stir(&mut p.rough[..count], hz, &mut p.rng);
+            let airy = t.husk * 3.0 * (1.3 - 0.6 * force) * (1.0 + p.dip * decay((since - 0.03).abs(), 0.05));
+            let sigh = t.husk * 1.1 * (0.4 + 0.6 * p.want) * decay(p.air, 0.05) * (1.0 - decay(p.air, 0.015)) * p.even * 0.8 * p.want;
+            for k in 0..count {
+                let f = hz * (k + 1) as f32;
+                let x = f / 5200.0;
+                let h = (x * x * x).min(1.3) * airy;
+                let part = 1.0 / (1.0 + h * h).sqrt();
+                // 이 사이로 흩어지는 숨은 입 모양과 상관없이 얇게 남는다.
+                let thin = 0.0016 * airy * ((f - 3000.0) / 2500.0).clamp(0.0, 1.0);
+                let breath = to[k] * h * part * level + thin * level + to[k] * (f / 3500.0).min(1.0) * sigh;
+                move_by[k] = (to[k] * level * part + breath * p.rough[k] - p.amp[k]) * step;
             }
-            // 숨은 소리가 서기 전에 먼저 샌다.
-            // 첫소리는 "하" 하고 숨부터 뱉고, 부르는 내내 숨이 함께 나온다. 여릴수록 숨이 많다.
-            let leak = t.husk * ((0.035 + 0.06 * force) * start + 0.22 * (0.4 + p.want) * decay(p.air, 0.07) * (1.0 - decay(p.air, 0.015)) + 0.05 * p.dip * decay((since - 0.03).abs(), 0.05)) * if t.held { 1.0 } else { decay(p.dying, 0.05) };
+            for k in count..MOST {
+                move_by[k] = -p.amp[k] * step;
+            }
             let live = if power > 0.0 { MOST.min(count + 4) } else { 0 };
             for i in 0..CONTROL {
                 p.phase += inc * p.long;
@@ -339,11 +354,6 @@ impl Vocal {
                     let next = two * s - was;
                     was = s;
                     s = next;
-                }
-                // 성대가 열려 있는 동안 숨이 더 샌다.
-                let n = p.rng.bipolar() * leak * if p.phase < 0.6 { 1.0 } else { 0.35 };
-                for (b, (c, g)) in p.band.iter_mut().zip(bands.iter().zip([0.5, 0.9, 1.5])) {
-                    y += b.run(c, n).1 * g;
                 }
                 out[2 * i] += y * p.left;
                 out[2 * i + 1] += y * p.right;

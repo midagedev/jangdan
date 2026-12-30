@@ -1,11 +1,12 @@
 //! 성우처럼 부르는 목소리의 입 모양. `sing`의 자음과 박자는 그대로 쓰고, 모음의 음색만 여기서 낸다.
 //!
-//! 배음을 하나씩 더한다. 모음마다 주파수별 크기를 적어 두고, 입이 움직이는 동안에는 공명 자리에 맞춰 그 모양을 늘이고 줄인다.
+//! 배음을 하나씩 더한다. 숨은 따로 얹지 않는다. 배음마다 크기가 잘게 흐트러지는 것이 숨이라서, 늘 목소리의 크기와 입 모양을 따라간다.
+//! 모음마다 주파수별 크기를 적어 두고, 입이 움직이는 동안에는 공명 자리에 맞춰 그 모양을 늘이고 줄인다.
 //! 또렷하게 들리는 까닭은 4~5 kHz의 윤기와, 2 kHz 아래가 깨끗하고 위에서만 새는 숨이다.
 
 use crate::RATE;
 use crate::math::{Rng, cos1, decay, gain, log2, sin1};
-use crate::voice::{CONTROL, Coef, Svf};
+use crate::voice::CONTROL;
 
 const MOST: usize = 56;
 const TOP: f32 = 13000.0;
@@ -47,7 +48,17 @@ pub struct Act {
     shake: [f32; MOST],
     next: usize,
     even: f32,
-    band: [Svf; 4],
+    /// 배음마다의 흐트러짐.
+    rough: [f32; MOST],
+}
+
+/// 배음마다 따로 노는 잡음을 한 걸음 옮긴다. 이웃 배음까지만 번진다. 크기(rms)는 1쯤이다.
+pub fn stir(rough: &mut [f32], hz: f32, rng: &mut Rng) {
+    let c = 1.0 - decay(CONTROL as f32 / RATE, 0.3 / hz.max(60.0));
+    let even = c * (3.0 * (2.0 - c) / c).sqrt();
+    for r in rough.iter_mut() {
+        *r += even * rng.bipolar() - c * *r;
+    }
 }
 
 /// 이 순간의 목과 입.
@@ -62,10 +73,13 @@ pub struct Mouth<'a> {
     pub open: f32,
     pub throat: f32,
     pub vel: f32,
-    /// 성대가 울리는 크기와 새는 숨, 이 토막의 처음과 끝.
-    pub hum: [f32; 2],
-    pub puff: [f32; 2],
+    /// 성대가 울리는 크기와 새는 숨.
+    pub hum: f32,
+    pub puff: f32,
+    /// 부르는 소리에 섞이는 숨. 0.6이면 숨 많은 성우쯤.
     pub husk: f32,
+    /// 모음이 열린 뒤의 시간(초). 첫머리에 숨이 조금 더 섞인다.
+    pub since: f32,
 }
 
 impl Act {
@@ -87,7 +101,7 @@ impl Act {
                     .collect()
             })
             .collect();
-        Act { mix, shape, phase: 0.0, long: 1.0, amp: [0.0; MOST], shake: [0.0; MOST], next: 0, even: 0.0, band: [Svf::default(); 4] }
+        Act { mix, shape, phase: 0.0, long: 1.0, amp: [0.0; MOST], shake: [0.0; MOST], next: 0, even: 0.0, rough: [0.0; MOST] }
     }
 
     pub fn play(&mut self, m: &Mouth, rng: &mut Rng, out: &mut [f32; CONTROL]) {
@@ -142,13 +156,21 @@ impl Act {
         self.next = (self.next + 1) % count;
         let step = 1.0 / CONTROL as f32;
         let mut by = [0.0f32; MOST];
+        stir(&mut self.rough[..count], hz, rng);
+        let airy = m.husk * 1.25 * (1.45 - 0.6 * m.vel) * (1.0 + 0.7 * decay(m.since, 0.05));
         for k in 0..MOST {
-            by[k] = (to[k] * level * m.hum[1] - self.amp[k]) * step;
+            let f = hz * (k + 1) as f32;
+            // 위로 갈수록 배음이 숨으로 바뀐다. 2 kHz 아래는 깨끗하다.
+            let x = f / 5200.0;
+            let h = (x * x * x).min(1.3) * airy;
+            let part = 1.0 / (1.0 + h * h).sqrt();
+            // 성대가 쉬는 동안의 숨은 낮은 쪽이 비어 있다.
+            let whisper = 0.5 * (f / 3500.0).min(1.0) * m.puff;
+            let much = m.hum * part * (1.0 + h * self.rough[k]) + whisper * self.rough[k];
+            by[k] = (to[k] * level * much - self.amp[k]) * step;
         }
         let live = MOST.min(count + 4);
-        let air = [Coef::new(now[1].min(4000.0), 0.6), Coef::new(now[2].min(4500.0), 0.6), Coef::new(4700.0, 0.55), Coef::new(10500.0, 0.3)];
-        for (i, o) in out.iter_mut().enumerate() {
-            let x = (i + 1) as f32 * step;
+        for o in out.iter_mut() {
             self.phase += m.inc * self.long;
             if self.phase >= 1.0 {
                 self.phase -= 1.0;
@@ -161,15 +183,6 @@ impl Act {
                 *a += b;
                 y += *a * s;
                 (was, s) = (s, two * s - was);
-            }
-            let hum = m.hum[0] + (m.hum[1] - m.hum[0]) * x;
-            let puff = m.puff[0] + (m.puff[1] - m.puff[0]) * x;
-            // 성대가 열려 있는 동안 숨이 샌다. 자음 뒤의 숨은 입 모양대로 울린다.
-            let n = rng.bipolar();
-            let leak = n * m.husk * hum * (0.4 + 0.6 * m.vel) * if self.phase < 0.6 { 1.0 } else { 0.4 };
-            let puff = n * puff * 0.5;
-            for (b, (c, (g, q))) in self.band.iter_mut().zip(air.iter().zip([(0.012, 0.5), (0.014, 0.4), (0.075, 0.3), (0.085, 0.16)])) {
-                y += b.run(c, leak * g + puff * q).1;
             }
             *o = y;
         }

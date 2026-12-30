@@ -274,7 +274,9 @@ impl Singer {
         // 성대와 바람
         let hum = if consonant { w.hum } else { 1.0 };
         let puff = if !consonant { 0.0 } else if shut { 0.0 } else { w.puff };
-        let wind = if consonant && !shut { w.wind } else { 0.0 };
+        // 성우는 모음이 서기 조금 전에 바람을 거둔다.
+        let early = if self.act.is_some() && w.len > 0.08 { 0.016 } else { 0.0 };
+        let wind = if consonant && !shut && self.since < w.len - early { w.wind } else { 0.0 };
         let (rise, fall) = (1.0 - decay(DT, 0.009), 1.0 - decay(DT, 0.006));
         let ease = |now: f32, to: f32| now + (to - now) * if to > now { rise } else { fall };
         let hum = ease(self.hum, hum);
@@ -299,11 +301,20 @@ impl Singer {
         let (h0, p0, w0) = (self.hum, self.puff, self.wind);
         if let Some(act) = self.act.as_mut() {
             let closed = consonant && w.hum > 0.0 && (w.shut > 0.2 && self.since < w.len * w.shut);
-            let mouth = Mouth { inc, now: &self.now, vowel: self.vowel, shut: closed, open: tau, throat, vel: self.vel * alive.clamp(0.6, 1.3), hum: [h0, hum], puff: [p0, puff], husk };
+            let mouth = Mouth { inc, now: &self.now, vowel: self.vowel, shut: closed, open: tau, throat, vel: self.vel * alive.clamp(0.6, 1.3), hum, puff, husk, since: (self.since - w.len).max(0.0) };
             act.play(&mouth, &mut self.rng, out);
+            // 이 사이로 새는 바람. ㅅ은 9 kHz 위에만, 시와 치는 4 kHz부터 선다. 터지는 소리는 거의 숨이다.
+            let (mid, top) = match w.names[0] {
+                "s" | "z" | "ts" => (0.03, 0.40),
+                "sh" | "ch" | "j" => (0.38, 0.26),
+                _ => (0.02, 0.05),
+            };
+            let (teeth, edge) = (Coef::new(4700.0, 0.35), Coef::new(9000.0, 0.3));
             for (i, o) in out.iter_mut().enumerate() {
                 let x = (i + 1) as f32 * step;
-                *o += self.blow.run(&band, self.rng.bipolar()).1 * (w0 + (wind - w0) * x) * 0.75 * (0.5 + 0.5 * self.vel);
+                let n = self.rng.bipolar() * (w0 + (wind - w0) * x) * (0.35 + 0.65 * self.vel);
+                let high = self.hole.run(&edge, self.air.run(&edge, n).2).2;
+                *o += self.blow.run(&teeth, n).1 * mid + high * top;
             }
             (self.hum, self.puff, self.wind) = (hum, puff, wind);
             self.since += DT;
