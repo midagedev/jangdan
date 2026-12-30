@@ -18,6 +18,8 @@ pub enum Osc {
     Bow,
     /// 해머가 때리는 현.
     Hammer,
+    /// 모음으로 길게 노래하는 성악가.
+    Vocal,
 }
 
 /// 목소리마다 하나씩 있는 필터의 꼴. `cut`과 `res`가 움직인다.
@@ -187,11 +189,12 @@ params! {
     lp = 0.0, "이 파트 전체에 거는 가파른 로우패스(Hz). 0이면 끔. 손잡이로 돌리라고 있다";
     lpq = 0.0, "그 로우패스의 공명 0~1";
     vol = 0.0, "gain에 더하는 음량(dB). 믹싱을 건드리지 않고 올리고 내린다";
-    husk = 0.2, "singer: 숨소리, bow: 활이 긁는 소리 0~1";
+    husk = 0.2, "singer, vocal: 숨소리, bow: 활이 긁는 소리 0~1";
     bite = 1.0, "hammer: 나무통을 두드리는 소리 0~3";
     body = 1.0, "bow: 울림통. 1 바이올린, 0.8 비올라, 0.45 첼로";
     warm = 0.0, "hammer: 낮은 배음을 북돋는 정도(dB)";
-    throat = 1.0, "singer: 목의 크기. 1보다 크면 어린 목소리, 작으면 굵은 목소리";
+    ah = 1.0, "vocal: 입을 벌린 정도 0(우)~0.5(오)~1(아). 음 뒤에 =a =o =u를 붙이면 그 음만 바꾼다";
+    throat = 1.0, "singer, vocal: 목의 크기. 1보다 크면 어린 목소리, 작으면 굵은 목소리";
     mud = 0.0, "330 Hz 언저리의 이득(dB). 뭉치면 내린다";
     pres = 0.0, "3.2 kHz 언저리의 이득(dB). 올리면 앞으로 나온다";
     shine = 0.0, "7.5 kHz 위의 이득(dB)";
@@ -288,6 +291,8 @@ pub const PRESETS: &[(&str, &str, &str)] = &[
     ("choir", "sing uni=6 det=16 spread=1 a=0.12 d=0.6 s=0.9 r=0.35 hp=200 vib=9 duck=0.35 plt=0.6 gain=-15", "멀리서 받치는 합창"),
     ("phonk", "fm ratio=1.48 index=1.5 idxd=0.12 idxs=0.55 ratio2=2.96 index2=0.7 a=0.001 d=0.3 s=0.12 r=0.09 cut=5200 hp=330 drive=0.55 plt=0.14 del=0.2 gain=-11", "음을 가진 카우벨 가락"),
     ("crunchy", "saw uni=2 det=9 spread=0.9 a=0.002 d=0.5 s=0.8 r=0.04 cut=3600 hp=130 grit=0.9 drive=0.35 gate=0.86 gain=-14", "근음과 5음을 긁는 전기 기타 자리"),
+    ("soprano", "vocal a=0.05 r=0.3 vib=75 vibr=5.6 vibd=0.18 glide=0.13 husk=0.25 loose=4 hp=140 rev=0.45 plt=0.3 gain=-6", "가사 없이 노래하는 소프라노"),
+    ("sopranos", "vocal uni=6 det=10 spread=0.9 ah=0.8 a=0.11 r=0.45 vib=45 vibr=5.4 vibd=0.25 glide=0.12 husk=0.4 loose=8 hp=160 rev=0.45 plt=0.4 gain=-9", "여럿이 함께 부르는 소프라노"),
     ("piano", "hammer damp=0.05 det=0.9 spread=0.6 d=1 s=1 r=0.3 loose=6 hp=80 mud=-3 rev=0.14 plt=0.14 gain=-6", "그랜드피아노"),
     ("hush", "hammer damp=0.85 det=0.7 spread=0.5 warm=4 bite=1.4 d=1 s=1 r=0.5 loose=9 rev=0.3 plt=0.15 gain=-5", "천을 덧댄 여리고 두툼한 피아노"),
     ("grand", "string damp=0.3 det=2 spread=0.5 a=0.001 d=1.5 s=1 r=0.16 cut=6500 hp=90 plt=0.12 gain=-8", "밝은 피아노 자리의 현"),
@@ -364,6 +369,7 @@ impl Patch {
                 "singer" => self.osc = Osc::Singer,
                 "bow" => self.osc = Osc::Bow,
                 "hammer" => self.osc = Osc::Hammer,
+                "vocal" => self.osc = Osc::Vocal,
                 "low" => self.filter = Filter::Low,
                 "steep" => self.filter = Filter::Steep,
                 "band" => self.filter = Filter::Band,

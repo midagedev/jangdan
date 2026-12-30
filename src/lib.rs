@@ -26,6 +26,7 @@ pub mod score;
 pub mod sing;
 pub mod swap;
 pub mod theory;
+pub mod vocal;
 pub mod voice;
 pub mod wav;
 

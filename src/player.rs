@@ -880,6 +880,9 @@ fn events(score: &Score, index: usize, step: f64) -> Vec<Event> {
     if p.osc == Osc::Bow {
         bowed(&mut events, index as u32 + 1);
     }
+    if p.osc == Osc::Vocal {
+        breathed(&mut events, index as u32 + 1);
+    }
     // 다음 음이 이어지면(slur) 그때까지 손을 떼지 않는다.
     for i in 1..events.len() {
         if events[i].slur {
@@ -922,6 +925,30 @@ fn bowed(events: &mut [Event], seed: u32) {
             }
         }
     }
+}
+
+/// 성악가가 가락을 읽는다: 붙은 음들은 한 숨에 잇고, 올라가는 데서 힘을 싣고, 음이 박에 닿도록 조금 먼저 옮겨 간다.
+fn breathed(events: &mut [Event], seed: u32) {
+    let mut rng = Rng(seed.wrapping_mul(2_891_336_453) | 1);
+    rng.next_u32();
+    let (mut mean, mut lean) = (events.first().map_or(0.0, |e| e.pitch as f32), 0.0f32);
+    for i in 1..events.len() {
+        if events[i].frame - (events[i - 1].frame + events[i - 1].hold) < (0.09 * RATE) as i64 {
+            events[i].slur = true;
+        }
+    }
+    for e in events.iter_mut() {
+        let here = e.pitch as f32;
+        mean += (here - mean) * 0.2;
+        lean += (rng.bipolar() - lean) * 0.4;
+        e.vel = (e.vel * (1.0 + 0.02 * (here - mean).clamp(-7.0, 7.0) + 0.04 * lean)).clamp(0.05, 1.0);
+        let free = (e.hold as f32 / RATE * 2.0).min(1.0);
+        let early = free * (if e.slur { 0.05 } else { 0.06 } - 0.01 * lean);
+        let shift = ((early * RATE) as i64).min(e.frame);
+        e.frame -= shift;
+        e.hold += shift;
+    }
+    events.sort_by_key(|e| e.frame);
 }
 
 /// 자음은 박보다 먼저 나오고 모음이 박에 열린다. 바짝 붙은 음들은 한 숨에 부른다.
@@ -1074,7 +1101,7 @@ impl Track {
                 self.hits.push(Hit { at: now - e.frame, vel: e.vel, own });
                 continue;
             }
-            if e.slur && matches!(self.patch.osc, Osc::Singer | Osc::Bow) {
+            if e.slur && matches!(self.patch.osc, Osc::Singer | Osc::Bow | Osc::Vocal) {
                 if let Some(v) = self.voices.iter_mut().rev().find(|v| v.held()) {
                     v.say(e.pitch, 12.0 * self.patch.oct, e.vel, e.hold, e.syl);
                     continue;
@@ -1095,7 +1122,7 @@ impl Track {
             }
             *seed = seed.wrapping_add(1);
             let v = Voice::new(&self.patch, e.pitch, e.vel, e.hold, e.wob, *seed).alive(life, *seed);
-            self.voices.push(if self.patch.osc == Osc::Singer { v.singing(e.syl, *seed) } else { v });
+            self.voices.push(if self.patch.osc == Osc::Singer { v.singing(e.syl, *seed) } else { v.vowel(e.syl) });
         }
         self.most = self.most.max(self.voices.len());
         let busy = !self.voices.is_empty() || !self.hits.is_empty() || !self.fingers.is_empty();
