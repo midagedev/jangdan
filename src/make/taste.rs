@@ -192,7 +192,7 @@ pub(super) fn of(genre: &str) -> Option<&'static Taste> {
         "trap" => &TRAP,
         "lofi" => &LOFI,
         "electronica" | "twostep" => &FILM,
-        "aria" => &ARIA,
+        "aria" | "vesper" => &ARIA,
         // 앰비언트는 길이가 다른 고리들이 겹치며 스스로 흘러간다.
         _ => return None,
     })
