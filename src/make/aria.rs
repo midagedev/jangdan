@@ -31,7 +31,7 @@ const SONG: hook::Voice = hook::Voice {
 };
 
 /// 활의 글. 마디를 넘는 음은 잇고, 붙어 있는 짧은 음은 한 활에 켠다.
-fn bowing(m: &[Tone], bars: u32, mark: &str) -> String {
+pub(super) fn bowing(m: &[Tone], bars: u32, mark: &str) -> String {
     let mut out = Vec::new();
     for b in 0..bars {
         let (from, to) = (b * 16, b * 16 + 16);
@@ -62,7 +62,7 @@ fn bowing(m: &[Tone], bars: u32, mark: &str) -> String {
 }
 
 /// 노래 아래에 붙는 둘째 소리: 3도나 6도쯤 아래의 화음 음.
-fn under(m: &[Tone], h: &Harmony) -> Vec<Tone> {
+pub(super) fn under(m: &[Tone], h: &Harmony) -> Vec<Tone> {
     m.iter()
         .filter_map(|t| {
             let p = (3..=9).map(|k| t.pitch - k).find(|p| (0..t.len).all(|c| h.slot(t.at + c).chord.has(*p) && h.rough(t.at + c, *p) == 0))?;
@@ -72,7 +72,7 @@ fn under(m: &[Tone], h: &Harmony) -> Vec<Tone> {
 }
 
 /// 화음 음을 아래에서 위로.
-fn rungs(h: &Harmony, at: u32, low: i32, high: i32) -> Vec<i32> {
+pub(super) fn rungs(h: &Harmony, at: u32, low: i32, high: i32) -> Vec<i32> {
     (low..=high).filter(|p| h.slot(at).chord.has(*p) && h.rough(at, *p) == 0).collect()
 }
 
@@ -92,7 +92,7 @@ fn rolling(h: &Harmony, n: usize, order: &[usize; 8], mark: &str) -> String {
 }
 
 /// 16분음표로 달리는 무늬. 세 음이나 다섯 음을 돌아 박과 어긋난다.
-fn running(h: &Harmony, n: usize, order: &[usize], low: i32) -> String {
+pub(super) fn running(h: &Harmony, n: usize, order: &[usize], low: i32) -> String {
     let bars: Vec<String> = (0..n as u32)
         .map(|b| {
             let set = rungs(h, b * 16, low, low + 16);
@@ -260,7 +260,7 @@ pub fn aria(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
 }
 
 /// `%`를 편다.
-fn unrolled(x: &str) -> String {
+pub(super) fn unrolled(x: &str) -> String {
     let mut out: Vec<&str> = Vec::new();
     for bar in x.split(" | ") {
         let bar = if bar == "%" { out[out.len() - 1] } else { bar };
