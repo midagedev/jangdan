@@ -23,6 +23,7 @@ const MURMUR: Voice = Voice {
     jump: &[(2, 2.0), (3, 2.0), (4, 1.0)],
     stay: 1.6,
     fresh: 0.2,
+    early: 0.0,
 };
 
 /// 거슬리지 않는 화음 음들을 아래에서 위로.

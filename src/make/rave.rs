@@ -21,6 +21,7 @@ const BLAZE: Voice = Voice {
     jump: &[(4, 2.0), (5, 1.5), (7, 2.5)],
     stay: 1.6,
     fresh: 0.0,
+    early: 0.3,
 };
 
 /// 유로비트의 후렴: 긴 음으로 시원하게 내지른다.
@@ -33,6 +34,7 @@ const CRY: Voice = Voice {
     jump: &[(3, 1.5), (4, 3.0), (5, 1.5)],
     stay: 1.6,
     fresh: 0.3,
+    early: 0.45,
 };
 
 /// 다 같이 외치는 짧은 말. 8분보다 잘게 쓰지 않는다.
@@ -45,6 +47,7 @@ const SHOUT: Voice = Voice {
     jump: &[(3, 1.5), (4, 3.0), (5, 2.0)],
     stay: 2.2,
     fresh: 0.0,
+    early: 0.3,
 };
 
 const KICK: &str = "X...X...X...X...";

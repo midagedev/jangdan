@@ -16,6 +16,8 @@ pub(super) enum Act {
     F,
     /// 통째로 올려 부른다. 꼭대기가 여기 온다.
     S,
+    /// 다른 리듬으로 받는다. 곡 안에서 늘 같은 말이다.
+    Q,
     /// 앞머리에서 으뜸화음의 음으로 내려앉는다. 끝 화음에 그 음이 없으면 가까운 화음 음으로.
     K,
 }
@@ -74,6 +76,9 @@ fn attempt(d: &mut Dice, v: &Habit, h: &Harmony, form: &Form) -> Option<(Vec<Ton
     let pitch = |deg: i32| 60 + h.tonic + scale[deg.rem_euclid(7) as usize] + 12 * deg.div_euclid(7);
     let beats = read(d.pick(v.say));
     let fig = figure(d, &beats);
+    let reply = (0..6).map(|_| read(d.pick(v.say))).find(|b| *b != beats)?;
+    let turn = figure(d, &reply);
+    let aside = d.pick(&[(0, 2.0), (1, 1.5), (2, 1.5), (-1, 1.0)]);
     // 동기의 첫 음: 음역의 아래 절반에서, 올려 부를 자리를 남기고.
     let can: Vec<i32> = (-14..21).filter(|g| (v.low..=v.low + 11).contains(&pitch(*g))).collect();
     let home = can[d.below(can.len())];
@@ -93,7 +98,8 @@ fn attempt(d: &mut Dice, v: &Habit, h: &Harmony, form: &Form) -> Option<(Vec<Ton
     for (b, act) in form.iter().enumerate() {
         let from = b as u32 * 16;
         let up = if *act == S { lift } else { 0 };
-        let whole = matches!(act, R | S | E);
+        let whole = matches!(act, R | S | E | Q);
+        let (beats, fig, up) = if *act == Q { (&reply, &turn, aside) } else { (&beats, &fig, up) };
         let n = if whole { beats.len() } else { head - 1 };
         for k in 0..n {
             let (at, len) = (from + beats[k].0, beats[k].1);
@@ -190,7 +196,7 @@ pub(super) fn tune(d: &mut Dice, v: &Habit, h: &Harmony) -> Vec<Tone> {
 /// 묻고 비운다. 작은 말이라 마디의 뒤를 넉넉히 남긴다.
 pub(super) const SMALL: Habit = Habit {
     say: &[("x--x--x---......", 2.0), ("x-x---x---......", 1.5), ("..x-x---x---....", 1.5), ("x---x-x-----....", 2.0), ("x--x--x-----x---", 1.0), ("x-x-x-----......", 1.0)],
-    forms: &[([R, F, R, E, R, F, S, K], 2.0), ([R, R, R, F, R, R, S, K], 1.5), ([R, F, R, F, S, F, R, K], 1.0)],
+    forms: &[([R, F, R, Q, R, F, S, K], 2.0), ([R, Q, R, F, R, Q, S, K], 1.5), ([R, F, R, Q, S, F, R, K], 1.0)],
     low: 67,
     high: 84,
 };
@@ -198,7 +204,7 @@ pub(super) const SMALL: Habit = Habit {
 /// 손을 들게 하는 한 마디. 거의 그대로 돈다.
 pub(super) const ANTHEM: Habit = Habit {
     say: &[("x--x--x-x--x--x-", 2.0), ("x-----x-x-----x-", 2.0), ("x---x-x-x---x-x-", 1.5), ("x-----x---x-----", 2.0), ("x--x--x---x-x---", 2.0), ("x--x--x---------", 1.0)],
-    forms: &[([R, R, R, E, R, R, S, K], 2.0), ([R, E, R, F, R, E, S, K], 1.5), ([R, R, R, F, S, R, S, K], 1.0)],
+    forms: &[([R, Q, R, E, R, Q, S, K], 2.0), ([R, R, Q, F, R, R, Q, K], 1.5), ([R, E, R, Q, S, E, R, K], 1.0)],
     low: 67,
     high: 86,
 };
@@ -206,7 +212,7 @@ pub(super) const ANTHEM: Habit = Habit {
 /// 밤길의 후렴. 길게 끄는 음이 얼굴이다.
 pub(super) const NEON: Habit = Habit {
     say: &[("x-----x-x-------", 2.0), ("x--x--x---------", 1.5), ("x-----x-x-----x-", 1.5), ("x---x-x-----x---", 1.5), ("..x-x-x-----x---", 1.0), ("x-x---x-----x---", 1.0)],
-    forms: &[([R, F, R, E, R, F, S, K], 2.0), ([R, R, S, F, R, R, S, K], 1.5), ([R, E, R, F, S, E, R, K], 1.0)],
+    forms: &[([R, F, R, Q, R, F, S, K], 2.0), ([R, Q, R, F, R, Q, S, K], 1.5), ([R, Q, R, F, S, E, R, K], 1.0)],
     low: 65,
     high: 83,
 };

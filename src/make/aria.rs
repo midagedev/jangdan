@@ -10,180 +10,25 @@ use super::*;
 const FIRST: &[&str] = &["Tidal", "Coral", "Silver", "Distant", "Pearl", "Sunken", "Northern", "Weightless"];
 const SECOND: &[&str] = &["Aria", "Voyage", "Lantern", "Horizon", "Current", "Cathedral", "Meridian", "Garden"];
 
-/// 두 마디의 말. x 켜기, - 끌기, . 쉬기. 긴 음과 짧은 음이 섞여야 노래가 된다.
-const WORDS: &[(&str, f32)] = &[
-    ("x-----x---------x---x---x-------", 2.0),
-    ("x-------x---x---x-----------x---", 2.0),
-    ("x-----x-x-------x-----x-x-------", 1.5),
-    ("x-----------x---x-----x-x-------", 2.0),
-    ("x---x---x-------x---x---x-------", 1.0),
-    ("....x---x---x---x---------------", 1.5),
-    ("x-----x---x-----x-----------....", 1.5),
-];
-/// 한 마디짜리 디딤. 같은 말을 한 계단 올려 되풀이하며 밀어 올린다.
-const STAIRS: &[(&str, f32)] = &[("x-----x-x-------", 2.0), ("x-----x---x-----", 1.5), ("x---x---x-------", 1.0), ("x-------x---x---", 1.5)];
-/// 꼭대기와 내려오는 길.
-const CROWNS: &[(&str, f32)] = &[
-    ("x---------x---x-x---------------", 2.0),
-    ("x-------x---x---x---------------", 2.0),
-    ("x-----------x---x---x-----------", 1.5),
-    ("x-----x---x-----x---------------", 1.0),
-];
-
-fn read(word: &str) -> Vec<(u32, u32)> {
-    let mut out: Vec<(u32, u32)> = Vec::new();
-    for (i, c) in word.chars().enumerate() {
-        match c {
-            'x' => out.push((i as u32, 1)),
-            '-' => out.last_mut().unwrap().1 += 1,
-            _ => {}
-        }
-    }
-    out
-}
-
-/// 한 벌의 말. 이것만 정하면 여덟 마디가 정해진다.
-struct Words {
-    word: Vec<(u32, u32)>,
-    shape: Vec<i32>,
-    stair: Vec<(u32, u32)>,
-    climb: Vec<i32>,
-}
-
-impl Words {
-    fn draw(d: &mut Dice) -> Words {
-        let word = read(d.pick(WORDS));
-        // 얼굴은 위로 뛰는 도약 하나다. 나머지는 대개 걸어서 내려온다.
-        let leap = 1 + d.below((word.len() - 1).min(3));
-        let mut shape = vec![0];
-        for k in 1..word.len() {
-            let step = if k == leap { d.pick(&[(3, 2.0), (4, 2.0), (5, 1.5), (7, 0.7)]) } else { d.pick(&[(-1, 4.0), (1, 1.8), (-2, 1.2), (2, 0.5)]) };
-            shape.push(shape[k - 1] + step);
-        }
-        let stair = read(d.pick(STAIRS));
-        let mut climb = vec![0];
-        for k in 1..stair.len() {
-            climb.push(climb[k - 1] + d.pick(&[(1, 3.0), (-1, 1.5), (2, 1.5), (3, 0.7)]));
-        }
-        Words { word, shape, stair, climb }
-    }
-}
-
-/// 여덟 마디: 묻고(두 마디), 답하고(두 마디), 계단을 두 번 오르고, 꼭대기에서 걸어 내려온다.
-fn sing(d: &mut Dice, w: &Words, h: &Harmony, low: i32, high: i32) -> Option<Vec<Tone>> {
-    let scale = h.scale();
-    let pitch = |g: i32| 60 + h.tonic + scale[g.rem_euclid(7) as usize] + 12 * g.div_euclid(7);
-    let worst = |at: u32, len: u32, p: i32| (0..len).map(|c| h.rough(at + c, p)).max().unwrap();
-    let can: Vec<i32> = (-14..14).filter(|g| (low..=low + 9).contains(&pitch(*g))).collect();
-    let home = can[d.below(can.len())];
-    let answer = d.pick(&[(0, 2.0), (-1, 1.5), (1, 1.5), (-2, 0.7)]);
-    let up = d.pick(&[(1, 2.0), (2, 1.5)]);
-    let foot = home + d.pick(&[(1, 1.0), (2, 1.5), (3, 1.5), (4, 1.0)]);
-    let crown = read(d.pick(CROWNS));
-    let mut plan: Vec<(u32, u32, i32)> = Vec::new();
-    for (k, (at, len)) in w.word.iter().enumerate() {
-        plan.push((*at, *len, home + w.shape[k]));
-    }
-    for (k, (at, len)) in w.word.iter().enumerate() {
-        let bend = if k + 1 == w.word.len() { d.pick(&[(-1, 1.0), (1, 1.0), (2, 0.7), (-2, 0.7)]) } else { 0 };
-        plan.push((32 + at, *len, home + w.shape[k] + answer + bend));
-    }
-    for turn in 0..2 {
-        for (k, (at, len)) in w.stair.iter().enumerate() {
-            plan.push((64 + 16 * turn + at, *len, foot + w.climb[k] + up * turn as i32));
-        }
-    }
-    let mut g = plan.iter().map(|p| p.2).max().unwrap() + d.pick(&[(1, 2.0), (2, 1.5), (3, 0.7)]);
-    for (at, len) in &crown {
-        plan.push((96 + at, *len, g));
-        g += d.pick(&[(-1, 4.0), (-2, 1.5), (1, 0.8)]);
-    }
-    // 길게 머무는 음은 그때의 화음에, 스치는 음은 음계에 둔다.
-    let mut out: Vec<Tone> = Vec::new();
-    let last = plan.len() - 1;
-    for (i, (at, len, want)) in plan.into_iter().enumerate() {
-        let long = len >= 6 || at % 16 == 0;
-        let ok = |g: &i32| {
-            let p = pitch(*g);
-            (low..=high).contains(&p) && worst(at, len, p) <= if long { 0 } else { 1 } && (i != last || matches!((p - h.tonic).rem_euclid(12), 0 | 4))
-        };
-        let reach = if i == last { 3 } else { 1 };
-        let g = (0..=reach).flat_map(|k| [want - k, want + k]).find(ok)?;
-        out.push(Tone { at, len, pitch: pitch(g) });
-    }
-    Some(out)
-}
-
-/// 못 부를 것은 버리고 남은 것을 견준다.
-fn judge(m: &[Tone], h: &Harmony) -> Option<f32> {
-    let leaps: Vec<i32> = m.windows(2).map(|w| w[1].pitch - w[0].pitch).collect();
-    let top = m.iter().map(|t| t.pitch).max()?;
-    let floor = m.iter().map(|t| t.pitch).min()?;
-    let bad = leaps.iter().any(|l| matches!(l.abs(), 6 | 10 | 11) || l.abs() > 12)
-        || leaps.windows(2).any(|w| w[0].abs() >= 5 && w[1].abs() >= 5 && w[0] * w[1] > 0)
-        || leaps.windows(2).any(|w| w[0] == 0 && w[1] == 0);
-    if bad {
-        return None;
-    }
-    let mut s = 0.0;
-    // 꼭대기는 일곱째 마디에 한 번.
-    s += if m.iter().filter(|t| t.pitch == top).all(|t| t.at >= 96) { 3.0 } else { -3.0 };
-    s += 1.5 * near((top - floor) as f32, 17.0, 3.0);
-    // 위로 뛰는 도약은 넷 안팎, 뛴 다음에는 거꾸로 걷는다.
-    let jumps = leaps.iter().filter(|l| **l >= 5).count();
-    s += 1.5 * near(jumps as f32, 3.5, 1.2);
-    s -= 1.5 * leaps.iter().filter(|l| **l <= -7).count() as f32;
-    s -= 1.0 * leaps.windows(2).filter(|w| w[0] >= 5 && w[1] > 0).count() as f32;
-    s -= 0.7 * leaps.iter().filter(|l| **l == 0).count() as f32;
-    // 긴장하는 음이 조금은 있어야 화음 연습처럼 들리지 않는다.
-    let tense = m.iter().filter(|t| h.rough(t.at, t.pitch) > 0).count() as f32 / m.len() as f32;
-    s += near(tense, 0.18, 0.1);
-    s += match (m[0].pitch - h.tonic).rem_euclid(12) { 4 | 7 => 1.0, 0 => -0.3, _ => 0.0 };
-    // 끝은 으뜸음으로 걸어 들어간다.
-    s += if (m[m.len() - 1].pitch - h.tonic).rem_euclid(12) == 0 { 1.0 } else { 0.0 };
-    s += if leaps[leaps.len() - 1].abs() <= 2 { 1.0 } else { -1.5 };
-    Some(s)
-}
-
-/// 앞의 네 마디는 같고 오르는 길과 꼭대기가 다른 노래 두 벌.
-fn songs(d: &mut Dice, h: &Harmony, low: i32, high: i32) -> [Vec<Tone>; 2] {
-    let mut all: Vec<(f32, Vec<Tone>)> = Vec::new();
-    for _ in 0..30_000 {
-        let w = Words::draw(d);
-        if let Some(m) = sing(d, &w, h, low, high)
-            && let Some(s) = judge(&m, h)
-        {
-            all.push((s, m));
-        }
-        if all.len() >= 500 {
-            break;
-        }
-    }
-    if all.is_empty() {
-        let m = hook::hook(d, &hook::ANTHEM, h);
-        return [m.clone(), m];
-    }
-    all.sort_by(|a, b| b.0.total_cmp(&a.0));
-    let n = (all.len() / 25).max(1);
-    // E6보다 높이 오래 머물면 바이올린이 얇고 날카롭다. 첫 노래는 F#6까지, 더 높이 오르는 둘째 노래도 E6에서 멈춘다.
-    let peak = |m: &[Tone]| m.iter().map(|t| t.pitch).max().unwrap();
-    let first = d.below(n);
-    let one = all[first..].iter().chain(&all[..first]).find(|m| peak(&m.1) <= 90).map_or(&all[first], |m| m).1.clone();
-    // 두 번째 노래: 앞은 그대로, 뒤는 더 높이 오르는 다른 노래에서 빌린다.
-    let front: Vec<Tone> = one.iter().filter(|t| t.at < 64).copied().collect();
-    let mut two = one.clone();
-    let mut best = f32::MIN;
-    for (_, m) in &all {
-        let mix: Vec<Tone> = front.iter().chain(m.iter().filter(|t| t.at >= 64)).copied().collect();
-        if let Some(s) = judge(&mix, h) {
-            let s = s + if (1..=4).contains(&(peak(&mix) - peak(&one))) { 2.0 } else { 0.0 } - if peak(&mix) > 88 { 6.0 } else { 0.0 };
-            if s > best && mix != one {
-                (best, two) = (s, mix);
-            }
-        }
-    }
-    [one, two]
-}
+/// 바이올린의 노래. 긴 음과 짧은 음이 섞여야 노래가 된다.
+const SONG: hook::Voice = hook::Voice {
+    say: &[
+        ("x-----x---------", 1.5), ("x-------x---x---", 2.0), ("x-----x-x-------", 2.0), ("x-----------x---", 1.5),
+        ("x---x---x-------", 1.0), ("....x---x---x---", 1.5), ("x-----x---x-----", 1.5), ("x-----x---x-x---", 1.5),
+    ],
+    breathe: &[
+        ("x---x---x-------", 1.5), ("x-----x-x-------", 1.5), ("x-------x---....", 2.0), ("x-----------....", 2.0),
+        ("x---x-------....", 2.0), ("x-----x-----....", 1.5),
+    ],
+    close: &[("x-----------....", 2.0), ("x---x-----------", 1.5), ("x-----x---------", 1.5)],
+    low: 69,
+    // E6보다 높이 오래 머물면 바이올린이 얇고 날카롭다.
+    high: 88,
+    jump: &[(3, 2.0), (4, 2.5), (5, 1.5), (7, 0.7)],
+    stay: 1.0,
+    fresh: 0.5,
+    early: 0.6,
+};
 
 /// 활의 글. 마디를 넘는 음은 잇고, 붙어 있는 짧은 음은 한 활에 켠다.
 fn bowing(m: &[Tone], bars: u32, mark: &str) -> String {
@@ -310,13 +155,18 @@ pub fn aria(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
         ([3, 0, 4, 5, 3, 0, 4, 0], 1.5),
     ]);
     let h = spelled(g, &line, &CLEAR, tonic);
-    let [one, two] = songs(&mut Dice::new(seed("melody"), 2 + 1000 * salt), &h, 69, 93);
+    let [one, two] = hook::pair(&mut Dice::new(seed("melody"), 2 + 1000 * salt), &SONG, &h);
     let down: Vec<Tone> = one.iter().map(|t| Tone { pitch: t.pitch - 12, ..*t }).collect();
 
     let r = &mut Dice::new(seed("rhythm"), 3);
     let order: &[usize; 8] = r.pick(&[(&[0, 1, 3, 4, 6, 4, 3, 1], 2.0), (&[0, 2, 4, 5, 7, 5, 4, 2], 1.5), (&[0, 1, 2, 4, 5, 4, 2, 4], 1.5)]);
     let spin: &[usize] = r.pick(&[(&[0, 2, 4][..], 2.0), (&[4, 2, 1, 3, 0], 1.5), (&[0, 3, 1, 4], 1.0)]);
-    let walk: &str = r.pick(&[("-:2 N:2 -:2 N:2 -:2 N:2 -:2 N:2", 2.0), ("-:2 N:2 N:2 -:2 N:2 N:2 -:2 U:2", 1.5), ("-:1 N:1 N:2 -:1 N:1 N:2 -:1 N:1 N:2 -:1 N:1 U:2", 1.0)]);
+    // 넷째 마디는 옥타브로 들썩이고, 여덟째 마디는 다음 화음으로 걸어 들어간다.
+    let [walk, bob, go]: [&str; 3] = r.pick(&[
+        (["-:2 N:2 -:2 N:2 -:2 N:2 -:2 N:2", "-:2 N:2 -:2 U:2 -:2 N:2 N:2 U:2", "-:2 N:2 -:2 N:2 -:2 U:2 N:2 T:2"], 2.0),
+        (["-:2 N:2 N:2 -:2 N:2 N:2 -:2 U:2", "-:2 N:2 U:2 -:2 N:2 U:2 -:2 N:2", "-:2 N:2 N:2 -:2 U:2 N:2 N:2 T:2"], 1.5),
+        (["-:1 N:1 N:2 -:1 N:1 N:2 -:1 N:1 N:2 -:1 N:1 U:2", "-:1 N:1 U:2 -:1 N:1 N:2 -:1 N:1 U:2 -:1 N:1 N:2", "-:1 N:1 N:2 -:1 N:1 N:2 -:1 N:1 U:2 -:1 N:1 T:2"], 1.0),
+    ]);
     let comp: [&str; 2] = r.pick(&[
         (["*:6 *:6? *:4?", "*:6 *:4? *:2? *:4?"], 2.0),
         (["*:3 *:3? *:4? *:6?", "*:3 *:3? *:4? *:2? *:4?"], 1.5),
@@ -361,7 +211,7 @@ pub fn aria(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
             (0..16).map(|k| if c[k] == 'x' && !set.is_empty() { format!("{}:1{}", pitch_name(set[set.len() - 1 - (k / 4 % 2).min(set.len() - 1)]), if k % 4 == 0 { "" } else { "?" }) } else { "-:1".to_string() }).collect::<Vec<_>>().join(" ")
         }).collect::<Vec<_>>())
     };
-    let bassline = |n: usize| super::more::rooted(&h, &vec![walk; n]);
+    let bassline = |n: usize| super::more::led(&h, &(0..n).map(|b| match b % 8 { 3 => bob, 7 => go, _ => walk }).collect::<Vec<_>>());
     let deep = |n: usize| (0..n as u32).map(|b| format!("{}:16", pitch_name(h.slot(b * 16).bass + 12))).collect::<Vec<_>>().join(" | ");
     let pads = |n: usize| filled(&times("*:16", n), &h.slots, |s| &s.pad);
     let half = |n: usize, x: String| vec!["-"; n / 2].join(" | ") + " | " + &unrolled(&x).split(" | ").skip(n / 2).collect::<Vec<_>>().join(" | ");
@@ -424,19 +274,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_song_answers_itself_and_peaks_near_the_end() {
-        let mut crowned = 0;
-        for seed in 0..60 {
+    fn the_second_song_shares_the_first_words_and_ends_apart() {
+        let mut apart = 0;
+        for seed in 0..40 {
             let h = spelled(&mut Dice::new(seed, 1), &[5, 3, 0, 4, 5, 3, 4, 0], &CLEAR, 2);
-            for m in songs(&mut Dice::new(seed, 2), &h, 67, 90) {
-                let beat = |a: u32| m.iter().filter(|t| t.at / 32 == a).map(|t| (t.at % 32, t.len)).collect::<Vec<_>>();
-                assert_eq!(beat(0), beat(1));
+            let [one, two] = hook::pair(&mut Dice::new(seed, 2), &SONG, &h);
+            let front = |m: &[Tone]| m.iter().filter(|t| t.at < 88).map(|t| (t.at, t.pitch)).collect::<Vec<_>>();
+            assert_eq!(front(&one), front(&two));
+            apart += (one != two) as u32;
+            for m in [one, two] {
                 assert!(m.windows(2).all(|w| w[0].at + w[0].len <= w[1].at));
-                assert!(m.iter().all(|t| (67..=90).contains(&t.pitch)));
-                let top = m.iter().map(|t| t.pitch).max().unwrap();
-                crowned += m.iter().filter(|t| t.pitch == top).all(|t| t.at >= 96) as u32;
+                assert!(m.iter().all(|t| (69..=88).contains(&t.pitch)));
             }
         }
-        assert!(crowned >= 100, "{crowned}/120");
+        assert!(apart >= 38, "{apart}/40");
     }
 }

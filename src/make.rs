@@ -795,6 +795,7 @@ const LAZY: hook::Voice = hook::Voice {
     jump: &[(2, 1.0), (3, 2.0), (4, 2.0), (5, 0.7)],
     stay: 1.3,
     fresh: 0.35,
+    early: 0.35,
 };
 
 /// 로파이가 도는 네 마디. 으뜸음에서 잰 반음과 화음 종류, 한 마디에 하나나 둘.
@@ -988,31 +989,8 @@ fn lofi(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let long = f.yes(0.5);
 
     let d = &mut Dice::new(seed("melody"), 2 + 1000 * salt);
-    let style = Style {
-        lengths: &[(1, 0.7), (2, 5.0), (3, 2.6), (4, 2.0), (6, 1.0)],
-        lead: &[(0, 4.0), (2, 2.0), (4, 1.5), (3, 0.7)],
-        rest: &[(0, 1.5), (2, 2.0), (4, 2.0), (6, 1.0)],
-        low: 67,
-        high: 86,
-        dense: d.between(3.2, 4.5),
-        push: 0.22,
-        span: 12.5,
-        forms: FORMS,
-    };
-    let (one, two) = if d.yes(0.6) {
-        // 다시 부를 때는 앞 네 마디를 그대로 두고 뒤를 새로 잇는다. 잇는 데서 멀리 뛰지 않는 것을 고른다.
-        let one = hook::hook(d, &LAZY, &h);
-        let end = one.iter().rev().find(|t| t.at < 64).map_or(74, |t| t.pitch);
-        let more: Vec<Vec<Tone>> = (0..4).map(|_| hook::hook(d, &LAZY, &h)).collect();
-        let far = |m: &Vec<Tone>| m.iter().find(|t| t.at >= 64).map_or(99, |t| (t.pitch - end).abs());
-        let more = more.iter().min_by_key(|m| far(m)).unwrap();
-        let two = one.iter().filter(|t| t.at < 64).chain(more.iter().filter(|t| t.at >= 64)).copied().collect();
-        (one, two)
-    } else {
-        let (one, t) = melody(d, &style, &h, None, 500);
-        let (two, _) = melody(d, &style, &h, Some(t), 120);
-        (one, two)
-    };
+    // 다시 부를 때는 맺는 말만 새로 짓는다.
+    let [one, two] = hook::pair(d, &LAZY, &h);
     let two = dressed(d, &h, &two);
     let (reply, reply2) = (answer(d, &h, &one, 69), answer(d, &h, &two, 69));
     let hook: Vec<Tone> = one.iter().filter(|x| x.at / 16 % 2 == 0).copied().collect();

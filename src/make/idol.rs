@@ -180,6 +180,7 @@ const BREATH: Voice = Voice {
     jump: &[(3, 1.5), (4, 3.0), (5, 1.5)],
     stay: 1.6,
     fresh: 0.0,
+    early: 0.0,
 };
 
 /// 가락의 마디마다 같은 리듬의 화음을 찾는다. (화음 무늬, 가락 줄, 목소리의 칸)
@@ -463,6 +464,7 @@ const LICK: Voice = Voice {
     jump: &[(3, 1.5), (4, 3.0), (5, 2.0), (7, 1.0)],
     stay: 1.8,
     fresh: 0.0,
+    early: 0.3,
 };
 
 pub fn vocaloid(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
@@ -507,33 +509,33 @@ pub fn vocaloid(seed: &dyn Fn(&str) -> u32, salt: u32) -> Song {
     let fill = r.pick(&[("..........x.x.x.", 1.0), ("........x.xxx.x.", 1.0), ("........x..x..x.", 1.0)]);
 
     let s = &mut Dice::new(seed("sound"), 4);
-    let voice_def = format!("idol front=1 cut=6500 throat={:.2} husk={:.2} vib={}", s.between(1.0, 1.12), s.between(0.55, 0.8), s.between(28.0, 45.0) as u32);
-    let face = ["brass a=0.008 rev=0 plt=0.18 del=0.2 cut=1900", "chip duty=0.25 cut=9000 rev=0 plt=0.12 dly=0 del=0.2", "grand oct=0 d=1.2 damp=0.2 cut=9000 plt=0.25 del=0.2"][band];
+    let voice_def = format!("heroine front=1 throat={:.2} husk={:.2} vib={}", s.between(1.0, 1.08), s.between(0.55, 0.8), s.between(28.0, 45.0) as u32);
+    let face = ["brass a=0.008 rev=0 plt=0.18 del=0.2 cut=1900", "chip duty=0.25 cut=9000 rev=0 plt=0.12 dly=0 del=0.2", "piano plt=0.25 del=0.2"][band];
     let guitar = [-19.0, -22.5, -20.5][band];
     let insts = vec![
         inst("voice", voice_def, -11.0),
-        layer("voice", "left", "idol cut=5500 throat=1.09 husk=1 vib=22 pan=-0.75 late=11 plt=0.4", -19.5),
-        layer("voice", "right", "idol cut=5500 throat=0.97 husk=0.9 vib=50 vibr=5.1 pan=0.75 late=17 plt=0.4", -19.5),
-        inst("harmony", "idol cut=5500 throat=0.96 husk=0.6 plt=0.4 pan=-0.3 give=0.4".to_string(), -22.5),
+        layer("voice", "left", "heroine cut=9000 throat=1.06 husk=1 vib=22 pan=-0.75 late=11 plt=0.4", -19.5),
+        layer("voice", "right", "heroine cut=9000 throat=0.98 husk=0.9 vib=50 vibr=5.1 pan=0.75 late=17 plt=0.4", -19.5),
+        inst("harmony", "heroine cut=9000 throat=0.97 husk=0.6 plt=0.4 pan=-0.3 give=0.4".to_string(), -22.5),
         inst("riff", face.to_string(), -17.0),
         layer("riff", "glow", "super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0", -21.0),
         // 솔로의 주인공. 이름이 lead라야 디렉터가 앞 네 마디에서 숨기지 않는다.
         inst("lead", face.to_string(), -15.5),
         layer("lead", "halo", "super uni=5 det=14 cut=7000 hp=350 plt=0.25 del=0.2 duck=0", -19.5),
-        inst("piano", "grand give=0.7 mud=-3 plt=0.18".to_string(), if band == 2 { -18.8 } else { -20.5 }),
-        inst("gtl", "crunchy pan=-0.7 give=0.7 mud=-3 shine=2".to_string(), guitar),
-        layer("gtl", "gtr", "crunchy pan=0.7 det=13 cut=4200 late=9 give=0.7 mud=-3 shine=2", guitar),
+        inst("piano", "piano give=0.5".to_string(), if band == 2 { -18.8 } else { -20.5 }),
+        inst("gtl", "guitar pan=-0.8 give=0.4".to_string(), guitar),
+        layer("gtl", "gtr", "guitar pan=0.8 det=4 damp=0.22 amp=0.65 late=11 give=0.4", guitar),
         inst("stab", "super det=14 cut=6000 a=0.001 d=0.14 s=0.25 r=0.06 plt=0.2 del=0 duck=0.3 give=1 mud=-2 pres=-2".to_string(), -24.0),
         // 사비 뒤를 채우는 따뜻한 겹톱니. 목소리가 울리면 비켜 준다.
         inst("bed", "aurora hp=220 cut=4200 plt=0.3 del=0 duck=0.3 give=1 mud=-2".to_string(), -22.0),
         inst("climb", "climb".to_string(), -26.0),
         inst("swell", "swell".to_string(), -25.0),
-        inst("strings", "strings rev=0 plt=0.35 a=0.05 cut=5200 duck=0.1 give=0.6 mud=-2".to_string(), -24.5),
+        inst("strings", "violins a=0.08 rev=0 plt=0.35 duck=0.1 give=0.6 mud=-2".to_string(), -24.5),
         // 노래 위에서 천천히 걷는 현의 대선율.
-        inst("line", "strings uni=5 rev=0 plt=0.45 a=0.04 cut=7000 hp=400 duck=0 give=0.5 pan=0.3".to_string(), -25.0),
+        inst("line", "violins uni=4 rev=0 plt=0.45 duck=0 give=0.5 pan=0.3".to_string(), -25.0),
         inst("bells", "bell rev=0 plt=0.3 dly=0 del=0.3 pan=0.35 give=0.4".to_string(), -25.0),
         inst("arp", "chiparp rev=0 plt=0.12 dly=0".to_string(), -29.0),
-        inst("bass", if band == 1 { "slap" } else { s.pick(&[("finger", 2.0), ("slap", 1.0)]) }.to_string(), -17.8),
+        inst("bass", if band == 1 { "slap" } else { s.pick(&[("picked", 2.0), ("slap", 1.0)]) }.to_string(), -17.8),
         inst("kick", "bang live=0.5 tune=2".to_string(), -17.0),
         inst("snare", "snap live=0.8 plt=0.12 pres=2".to_string(), -17.2),
         inst("hat", "metal live=1 pan=0.25".to_string(), -26.5),

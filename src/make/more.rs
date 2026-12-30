@@ -53,6 +53,22 @@ pub(super) fn rooted(h: &Harmony, patterns: &[&str]) -> String {
     bars.join(" | ")
 }
 
+/// `rooted`와 같되 `T`는 다음 마디의 근음으로 걸어 들어가는 음계 음이다.
+pub(super) fn led(h: &Harmony, patterns: &[&str]) -> String {
+    let scale = h.scale();
+    let bars: Vec<String> = patterns
+        .iter()
+        .enumerate()
+        .map(|(b, p)| {
+            let (n, to) = (h.slot(b as u32 * 16).bass, h.slot((b as u32 + 1) % 8 * 16).bass);
+            let side = if n > to { [1, 2, -2, -1] } else { [-2, -1, 1, 2] };
+            let step = side.into_iter().map(|k| to + k).find(|p| scale.contains(&(p - h.tonic).rem_euclid(12)) && h.rough(b as u32 * 16 + 14, *p) <= 1).unwrap_or(n);
+            p.replace('N', &pitch_name(n)).replace('U', &pitch_name(n + 12)).replace('T', &pitch_name(step))
+        })
+        .collect();
+    bars.join(" | ")
+}
+
 pub(super) fn hits(at: &[usize]) -> String {
     let mut c = ['.'; 16];
     for (k, a) in at.iter().enumerate() {
