@@ -81,6 +81,8 @@ struct Singer {
     /// 이 음이 시작한 뒤의 시간과 숨을 내쉬기 시작한 뒤의 시간.
     since: f32,
     air: f32,
+    /// 들이쉬는 숨의 길이(초).
+    gasp: f32,
     len: f32,
     want: f32,
     vel: f32,
@@ -118,7 +120,7 @@ impl Singer {
     /// 음마다 조금씩 다르게 부른다.
     fn mood(&mut self) {
         self.wait = 0.6 + 0.9 * self.rng.unit();
-        self.deep = 0.8 + 0.4 * self.rng.unit();
+        self.deep = 0.65 + 0.6 * self.rng.unit();
         self.rate = 1.0 + 0.05 * self.rng.bipolar();
         self.peak = 0.35 + 0.35 * self.rng.unit();
         self.fall = 0.22 + 0.22 * self.rng.unit();
@@ -133,7 +135,8 @@ pub struct Vocal {
 }
 
 impl Vocal {
-    pub fn new(pitch: f32, vel: f32, hold: i64, many: usize, det: f32, spread: f32, seed: u32) -> Vocal {
+    /// `breath`초 동안 숨을 들이쉬고 시작한다.
+    pub fn new(pitch: f32, vel: f32, hold: i64, breath: f32, many: usize, det: f32, spread: f32, seed: u32) -> Vocal {
         let mut rng = Rng(seed.wrapping_mul(747_796_405) | 1);
         rng.next_u32();
         let norm = 1.0 / (many as f32).sqrt();
@@ -148,9 +151,10 @@ impl Vocal {
                     pitch,
                     from: pitch,
                     to: pitch,
-                    since: -late,
-                    air: -late,
-                    len: length(hold),
+                    since: -late - breath,
+                    air: -late - breath,
+                    gasp: breath,
+                    len: (length(hold) - breath).max(0.05),
                     want: vel,
                     vel,
                     own: if many == 1 { 0.0 } else { det * 0.01 * rng.bipolar() },
@@ -218,6 +222,17 @@ impl Vocal {
             p.since += DT;
             p.air += DT;
             if p.air <= 0.0 {
+                // 들이쉬는 숨: 부풀다가 노래 바로 앞에서 그친다.
+                let x = 1.0 + p.air / p.gasp.max(0.01);
+                if p.gasp > 0.0 && x > 0.0 {
+                    let loud = t.husk * (0.03 + 0.05 * p.want) * sin1(0.5 * x.min(1.0) * x.min(1.0));
+                    for frame in out.chunks_exact_mut(2) {
+                        let n = p.rng.bipolar() * loud;
+                        let y: f32 = p.band.iter_mut().zip(bands.iter().zip([0.7, 1.0, 1.1])).map(|(b, (c, g))| b.run(c, n).1 * g).sum();
+                        frame[0] += y * p.left;
+                        frame[1] += y * p.right;
+                    }
+                }
                 continue;
             }
             let since = p.since.max(0.0);
@@ -235,11 +250,11 @@ impl Vocal {
             p.sway += DT * t.vibr * p.rate * (1.0 + 1.8 * p.drift) * (0.97 + 0.05 * since.min(1.5));
             if p.sway >= 1.0 {
                 p.sway -= 1.0;
-                p.turn = 1.0 + 0.14 * p.rng.bipolar();
-                p.rate = (p.rate + 0.025 * p.rng.bipolar()).clamp(0.9, 1.1);
+                p.turn = 1.0 + 0.24 * p.rng.bipolar();
+                p.rate = (p.rate + 0.05 * p.rng.bipolar()).clamp(0.86, 1.13);
             }
             let wave = sin1(p.sway);
-            let vib = t.vib * 0.01 * p.deep * p.turn * p.grown * wave;
+            let vib = t.vib * 0.01 * p.deep * p.turn * p.grown * (0.55 + 0.6 * p.vel) * wave;
             // 첫소리는 살짝 아래에서 올라붙는다.
             let scoop = -0.7 * decay(p.air, 0.045);
             let inc = (440.0 * exp2((p.pitch + p.own + vib + scoop + 0.7 * p.drift - 69.0) / 12.0) / RATE).min(0.2);
@@ -264,7 +279,8 @@ impl Vocal {
                 }
                 r[0] += (r[1] - r[0]) * (1.0 - decay(DT, 0.18));
             }
-            let want = self.vowel.unwrap_or(t.ah);
+            // 높은 음은 입 안을 둥글게 모아 덮는다.
+            let want = (self.vowel.unwrap_or(t.ah) - 0.02 * (p.to - 74.0).clamp(0.0, 14.0)).max(0.0);
             if p.mouth < 0.0 {
                 p.mouth = want - 0.25;
             }
@@ -347,7 +363,7 @@ mod tests {
     use super::*;
 
     fn sung(pitch: f32, vel: f32, ah: f32) -> Vec<f32> {
-        let mut v = Vocal::new(pitch, vel, 2 * RATE as i64, 1, 0.0, 0.0, 7);
+        let mut v = Vocal::new(pitch, vel, 2 * RATE as i64, 0.0, 1, 0.0, 0.0, 7);
         let t = Breath { vib: 0.0, vibr: 5.6, vibd: 0.2, glide: 0.12, rise: 0.03, husk: 0.2, ah, throat: 1.0, held: true };
         let mut all = Vec::new();
         for _ in 0..3000 {

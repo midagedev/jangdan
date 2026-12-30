@@ -3,6 +3,7 @@
 //! 같은 소스가 `rustc`와 Rattle 양쪽에서 컴파일된다. 그래서 외부 의존이 없고, 순서가 정해지지 않은
 //! 해시맵을 쓰지 않으며, 초월함수는 `math`에 직접 둔다(플랫폼의 libm이 달라도 소리가 같다).
 
+pub mod amp;
 pub mod arp;
 pub mod bow;
 pub mod desk;

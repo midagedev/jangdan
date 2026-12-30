@@ -1,5 +1,6 @@
 //! 악보를 블록 단위로 연주한다. 명령줄과 웹이 같은 코드를 쓴다.
 
+use crate::amp::Amp;
 use crate::bow;
 use crate::desk::{Bands, Ear, Give, Tone, Width};
 use crate::fx::{CEILING, Chorus, Crusher, Delay, Echo, Flanger, Gator, Hand, Master, Phaser, Punch, Reverb, Smash, Squash, Tape, Vinyl, pair};
@@ -56,6 +57,7 @@ struct Track {
     phaser: Option<Phaser>,
     flanger: Option<Flanger>,
     crusher: Option<Crusher>,
+    amp: Option<Box<Amp>>,
     delay: Option<Delay>,
     ring: f32,
     chop: f32,
@@ -171,6 +173,7 @@ impl Player {
             let phaser = on("pha").then(Phaser::new);
             let flanger = on("fla").then(Flanger::new);
             let crusher = on("crush").then(Crusher::new);
+            let amp = on("amp").then(|| Box::new(Amp::new()));
             let cell = step * TICKS as f64;
             let delay = on("del").then(|| Delay::new((p.delt.clamp(0.25, 16.0) as f64 * cell) as f32 / RATE));
             let (chorus, squash) = (on("cho").then(Chorus::new), on("ott").then(Squash::new));
@@ -202,6 +205,7 @@ impl Player {
                 phaser,
                 flanger,
                 crusher,
+                amp,
                 delay,
                 ring: 0.0,
                 chop: 1.0,
@@ -309,6 +313,7 @@ impl Player {
             t.chorus.get_or_insert_with(Chorus::new);
             t.delay.get_or_insert_with(|| Delay::new((t.patch.delt.clamp(0.25, 16.0) * cell) / RATE));
             t.crusher.get_or_insert_with(Crusher::new);
+            t.amp.get_or_insert_with(|| Box::new(Amp::new()));
             t.phaser.get_or_insert_with(Phaser::new);
             t.rings = true;
             if t.patch.drum.is_some() {
@@ -937,7 +942,16 @@ fn breathed(events: &mut [Event], seed: u32) {
             events[i].slur = true;
         }
     }
-    for e in events.iter_mut() {
+    for i in 0..events.len() {
+        // 쉰 뒤에는 숨을 들이쉬고 시작한다. 들이쉴 틈은 쉼표에서 얻고, 얼마나 쉬는지는 `wob`에 싣는다.
+        let mut gap = if i == 0 { events[0].frame } else { events[i].frame - events[i - 1].frame - events[i - 1].hold };
+        // 쉼표가 짧으면 앞 음을 조금 일찍 놓는다.
+        if i > 0 && !events[i].slur && gap < RATE as i64 / 2 && events[i - 1].hold > RATE as i64 / 2 {
+            let less = (RATE as i64 / 2 - gap).min(events[i - 1].hold / 5);
+            events[i - 1].hold -= less;
+            gap += less;
+        }
+        let e = &mut events[i];
         let here = e.pitch as f32;
         mean += (here - mean) * 0.2;
         lean += (rng.bipolar() - lean) * 0.4;
@@ -945,6 +959,10 @@ fn breathed(events: &mut [Event], seed: u32) {
         let free = (e.hold as f32 / RATE * 2.0).min(1.0);
         let early = free * (if e.slur { 0.05 } else { 0.06 } - 0.01 * lean);
         let shift = ((early * RATE) as i64).min(e.frame);
+        let room = (gap - shift) as f32 / RATE - 0.06;
+        let breath = if e.slur || room < 0.1 { 0.0 } else { room.min(0.34 + 0.05 * lean) };
+        e.wob = breath;
+        let shift = shift + (breath * RATE) as i64;
         e.frame -= shift;
         e.hold += shift;
     }
@@ -1171,6 +1189,10 @@ impl Track {
         let back = 1.0 / (1.0 + 2.2 * p.drive);
         for (i, f) in bus.chunks_exact_mut(2).enumerate() {
             let (mut l, mut r) = (f[0], f[1]);
+            if let Some(a) = self.amp.as_mut().filter(|_| p.amp > 0.0) {
+                l = a.run(0.5 * (l + r), p.amp.min(1.0));
+                r = l;
+            }
             if p.drive > 0.0 {
                 l = soft(l * push) * back;
                 r = soft(r * push) * back;

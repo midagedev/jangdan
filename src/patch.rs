@@ -155,6 +155,7 @@ params! {
     cho = 0.0, "코러스";
     duck = 0.0, "킥에 눌리는 정도 0~1";
     drive = 0.0, "왜곡 0~1";
+    amp = 0.0, "기타 앰프와 스피커 통 0~1. 0.2 살짝 거칠게, 0.8 꽉 찬 디스토션. string과 함께";
     wdep = 0.0, "워블(@)이 닫는 깊이(옥타브)";
     grit = 0.0, "필터 앞에서 음마다 거는 왜곡 0~1";
     ott = 0.0, "다대역 압축 0~1. 꽉 찬 요즘 소리";
@@ -293,6 +294,9 @@ pub const PRESETS: &[(&str, &str, &str)] = &[
     ("crunchy", "saw uni=2 det=9 spread=0.9 a=0.002 d=0.5 s=0.8 r=0.04 cut=3600 hp=130 grit=0.9 drive=0.35 gate=0.86 gain=-14", "근음과 5음을 긁는 전기 기타 자리"),
     ("soprano", "vocal a=0.05 r=0.3 vib=75 vibr=5.6 vibd=0.18 glide=0.13 husk=0.25 loose=4 hp=140 rev=0.45 plt=0.3 gain=-6", "가사 없이 노래하는 소프라노"),
     ("sopranos", "vocal uni=6 det=10 spread=0.9 ah=0.8 a=0.11 r=0.45 vib=45 vibr=5.4 vibd=0.25 glide=0.12 husk=0.4 loose=8 hp=160 rev=0.45 plt=0.4 gain=-9", "여럿이 함께 부르는 소프라노"),
+    ("guitar", "string damp=0.18 det=1.5 spread=0 a=0.001 d=2.2 s=1 r=0.05 amp=0.75 loose=5 gain=-20", "앰프에 꽂아 일그러뜨린 전기 기타. 근음과 5음으로 친다"),
+    ("jangle", "string damp=0.12 det=2.5 spread=0.3 a=0.001 d=2 s=1 r=0.12 amp=0.16 cho=0.2 loose=6 rev=0.1 plt=0.1 gain=-9", "맑게 튕기는 전기 기타"),
+    ("picked", "string damp=0.5 det=0.6 spread=0 a=0.001 d=2.4 s=1 r=0.05 cut=420 env=2.2 envd=0.09 drive=0.5 hp=32 duck=0.25 loose=4 gain=2", "피크로 튕기는 전기 베이스"),
     ("piano", "hammer damp=0.05 det=0.9 spread=0.6 d=1 s=1 r=0.3 loose=6 hp=80 mud=-3 rev=0.14 plt=0.14 gain=-6", "그랜드피아노"),
     ("hush", "hammer damp=0.85 det=0.7 spread=0.5 warm=4 bite=1.4 d=1 s=1 r=0.5 loose=9 rev=0.3 plt=0.15 gain=-5", "천을 덧댄 여리고 두툼한 피아노"),
     ("grand", "string damp=0.3 det=2 spread=0.5 a=0.001 d=1.5 s=1 r=0.16 cut=6500 hp=90 plt=0.12 gain=-8", "밝은 피아노 자리의 현"),

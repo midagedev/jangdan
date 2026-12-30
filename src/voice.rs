@@ -333,7 +333,7 @@ impl Voice {
                 let key = Key { felt: p.damp, ring: p.d, det: p.det, spread: p.spread, knock: p.bite, warm: p.warm };
                 Box::new(Hammer::new(pitch as f32 + 12.0 * p.oct, vel, &key, seed))
             }),
-            vocal: (p.osc == Osc::Vocal).then(|| Box::new(Vocal::new(pitch as f32 + 12.0 * p.oct, vel, hold, n, p.det, p.spread, seed))),
+            vocal: (p.osc == Osc::Vocal).then(|| Box::new(Vocal::new(pitch as f32 + 12.0 * p.oct, vel, hold, wob, n, p.det, p.spread, seed))),
             life: 0.0,
             tint: 0.0,
             bend: 1.0,
